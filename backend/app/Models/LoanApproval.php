@@ -24,11 +24,11 @@ class LoanApproval extends Model
 
     public function application()
     {
-        return $this->belongsTo(LoanApplication,loan_application_id::class);
+        return $this->belongsTo(LoanApplication::class, 'loan_application_id');
     }
 
     public function approver()
     {
-        return $this->belongsTo(User,approver_id::class);
+        return $this->belongsTo(User::class, 'approver_id');
     }
 }

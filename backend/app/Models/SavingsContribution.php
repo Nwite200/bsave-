@@ -26,7 +26,7 @@ class SavingsContribution extends Model
 
     public function goal()
     {
-        return $this->belongsTo(SavingsGoal,savings_goal_id::class);
+        return $this->belongsTo(SavingsGoal::class, 'savings_goal_id');
     }
 
     public function customer()

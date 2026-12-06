@@ -1,0 +1,57 @@
+# System Architecture
+
+## Shape
+
+Budget S is a two-tier modular monolith: a Laravel JSON API and a React single-page application. The same API is intended for the future Flutter/PWA client; no financial data is duplicated per client.
+
+```
+Browser / PWA / future Flutter
+          |
+   React SPA (Vite, 5180)  --cookie/session/CSRF-->  Laravel API (8000)
+                                                       |
+                             PostgreSQL 16  |  Redis-ready cache/queue  |  private local/S3 documents
+                                                       |
+                                             scheduled reminders + status refresh
+                                                       |
+                             provider adapters (KYC, payments, SMS, WhatsApp, email, AI)
+```
+
+## Domain modules
+
+- **Identity & access:** roles, granular permissions, Sanctum session auth, email/phone verification, 2FA challenge, audit trail.
+- **Customers & KYC:** customers, addresses, consents, businesses, guarantors, private documents, KYC records, verification requests, provider integrations.
+- **Lending:** products, applications with pricing snapshots, maker-checker approvals, agreements, loans, schedules, transactions, deposits, insurance.
+- **Money:** idempotent payments, component allocations, double-entry ledger, reversals, refunds, trial balance, exports.
+- **Operations:** collections, reminder engine, communications, complaints/support, reports.
+- **Savings & Goals:** planning-only goals and planned contributions. Never a deposit account.
+- **AI:** deterministic intent/tool layer, optional self-hosted model, conversation and action logs.
+
+## Key services
+
+| Service | Responsibility |
+| --- | --- |
+| `LoanCalculator` | BCMath pricing, schedule generation, rounding adjustment, early settlement quote |
+| `LoanApplicationService` | Product validation, snapshot capture, approval/rejection, agreement acceptance and loan creation |
+| `RepaymentService` | Locked, idempotent payment confirmation, oldest-first allocation, reversal and recomputation, deposit refunds |
+| `LedgerService` | Balanced journal posting, disbursement/repayment/refund journals, reversals |
+| `RegulatoryGate` | Live-lending and savings-collection gates using an out-of-band compliance key |
+| `ReminderService` | Configured offsets, channel templates, dedupe keys, communication logs |
+| `AssistantService` | Intent detection, permission-scoped tools, masked data, optional Ollama, sensitive-action refusal |
+| `AuditLogger` | Actor, action, before/after, IP, user agent and request ID |
+
+## Non-negotiable invariants
+
+1. Money is stored and calculated as decimals. No floating point arithmetic in financial services.
+2. Posted ledger and payment records are immutable. Corrections use reversals.
+3. Every financial posting has a unique idempotency key.
+4. A loan's pricing snapshot never changes after application.
+5. Live disbursement requires both an approved regulatory status and a server-held compliance key.
+6. Customers are scoped to their own records at query level.
+7. The AI cannot approve, disburse, transfer, deduct, refund or change permissions.
+8. Provider checks and message deliveries are never claimed unless a provider confirms them.
+
+## Future phases
+
+- Phase 2: activated KYC/payment/SMS/WhatsApp/email adapters with sandbox credentials, reconciliation, credit bureau.
+- Phase 3: production Ollama/Piper/Whisper deployment, PWA offline shell, Flutter app, device biometrics.
+- Phase 4: savings/dividends only under an authorised legal and financial structure, plus multi-branch expansion.

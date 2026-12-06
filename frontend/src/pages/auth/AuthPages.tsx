@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowRight, BadgeCheck, Eye, EyeOff, KeyRound, LockKeyhole, ShieldCheck } from 'lucide-react'
 import { BrandLogo } from '../../components/BrandLogo'
@@ -57,10 +57,11 @@ export function LoginPage() {
 
   const destination = (isAdmin: boolean) => params.get('next') ?? (isAdmin ? '/admin' : '/portal')
 
-  if (user && !challenge) {
-    navigate(destination(user.is_admin), { replace: true })
-    return null
-  }
+  useEffect(() => {
+    if (user && !challenge) navigate(destination(user.is_admin), { replace: true })
+  }, [user, challenge])
+
+  if (user && !challenge) return null
 
   const submit = async (event: FormEvent) => {
     event.preventDefault(); setBusy(true); setError('')
@@ -128,7 +129,8 @@ export function RegisterPage() {
   const [form, setForm] = useState<RegisterPayload>({ first_name: '', last_name: '', email: '', phone: '', password: '', password_confirmation: '', terms: false, privacy: false })
   const [debug, setDebug] = useState<string | null>(null)
 
-  if (user) { navigate('/portal', { replace: true }); return null }
+  useEffect(() => { if (user) navigate('/portal', { replace: true }) }, [user])
+  if (user) return null
 
   const update = <K extends keyof RegisterPayload>(key: K, value: RegisterPayload[K]) => setForm((current) => ({ ...current, [key]: value }))
 

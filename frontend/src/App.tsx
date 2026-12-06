@@ -21,7 +21,14 @@ import { ProfilePage } from './pages/portal/Profile'
 import { SavingsDetailPage, SavingsPage as PortalSavingsPage } from './pages/portal/Savings'
 import { NotificationsPage } from './pages/portal/Notifications'
 import { PortalSupportPage } from './pages/portal/Support'
-import { PendingPage } from './pages/PendingPage'
+import { AdminDashboardPage } from './pages/admin/AdminDashboard'
+import { AdminApplicationDetailPage, AdminApplicationsPage } from './pages/admin/Applications'
+import { AdminKycDetailPage, AdminKycPage } from './pages/admin/Kyc'
+import { AdminCustomerDetailPage, AdminCustomersPage } from './pages/admin/Customers'
+import { AdminLoanDetailPage, AdminLoansPage } from './pages/admin/Loans'
+import { AdminCalculatorPage, AdminProductsPage } from './pages/admin/Products'
+import { AdminAuditPage, AdminCollectionsPage, AdminCommunicationsPage, AdminDepositsPage, AdminGuarantorsPage, AdminInsurancePage, AdminOverduePage, AdminPaymentsPage, AdminReportsPage, AdminSupportPage } from './pages/admin/Operations'
+import { AdminAssistantPage, AdminSettingsPage, AdminStaffPage } from './pages/admin/StaffSettings'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -82,31 +89,31 @@ export default function App() {
               </Route>
 
               <Route path="/admin" element={<AdminOnly />}>
-                <Route index element={<PendingPage />} />
-                <Route path="assistant" element={<PendingPage />} />
-                <Route path="applications" element={<PendingPage />} />
-                <Route path="applications/:id" element={<PendingPage />} />
-                <Route path="kyc" element={<PendingPage />} />
-                <Route path="kyc/:id" element={<PendingPage />} />
-                <Route path="loans" element={<PendingPage />} />
-                <Route path="loans/:id" element={<PendingPage />} />
-                <Route path="products" element={<PendingPage />} />
-                <Route path="calculator" element={<PendingPage />} />
-                <Route path="customers" element={<PendingPage />} />
-                <Route path="customers/:id" element={<PendingPage />} />
-                <Route path="payments" element={<PendingPage />} />
-                <Route path="collections" element={<PendingPage />} />
-                <Route path="overdue" element={<PendingPage />} />
-                <Route path="guarantors" element={<PendingPage />} />
-                <Route path="deposits" element={<PendingPage />} />
-                <Route path="insurance" element={<PendingPage />} />
-                <Route path="reports" element={<PendingPage />} />
-                <Route path="communications" element={<PendingPage />} />
-                <Route path="support" element={<PortalSupportPage />} />
-                <Route path="staff" element={<PendingPage />} />
-                <Route path="permissions" element={<PendingPage />} />
-                <Route path="audit" element={<PendingPage />} />
-                <Route path="settings" element={<PendingPage />} />
+                <Route index element={<AdminDashboardPage />} />
+                <Route path="assistant" element={<AdminAssistantPage />} />
+                <Route path="applications" element={<AdminApplicationsPage />} />
+                <Route path="applications/:id" element={<AdminApplicationDetailPage />} />
+                <Route path="kyc" element={<AdminKycPage />} />
+                <Route path="kyc/:id" element={<AdminKycDetailPage />} />
+                <Route path="loans" element={<AdminLoansPage />} />
+                <Route path="loans/:id" element={<AdminLoanDetailPage />} />
+                <Route path="products" element={<AdminProductsPage />} />
+                <Route path="calculator" element={<AdminCalculatorPage />} />
+                <Route path="customers" element={<AdminCustomersPage />} />
+                <Route path="customers/:id" element={<AdminCustomerDetailPage />} />
+                <Route path="payments" element={<AdminPaymentsPage />} />
+                <Route path="collections" element={<AdminCollectionsPage />} />
+                <Route path="overdue" element={<AdminOverduePage />} />
+                <Route path="guarantors" element={<AdminGuarantorsPage />} />
+                <Route path="deposits" element={<AdminDepositsPage />} />
+                <Route path="insurance" element={<AdminInsurancePage />} />
+                <Route path="reports" element={<AdminReportsPage />} />
+                <Route path="communications" element={<AdminCommunicationsPage />} />
+                <Route path="support" element={<AdminSupportPage />} />
+                <Route path="staff" element={<AdminStaffPage />} />
+                <Route path="permissions" element={<AdminStaffPage permissionsMode />} />
+                <Route path="audit" element={<AdminAuditPage />} />
+                <Route path="settings" element={<AdminSettingsPage />} />
               </Route>
 
               <Route path="*" element={<Navigate to="/" replace />} />

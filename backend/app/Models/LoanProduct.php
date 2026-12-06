@@ -32,6 +32,11 @@ class LoanProduct extends Model
         ];
     }
 
+    public function applications()
+    {
+        return $this->hasMany(LoanApplication::class);
+    }
+
     public function pricing(): array
     {
         return [

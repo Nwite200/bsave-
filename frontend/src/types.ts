@@ -4,8 +4,17 @@ export interface Role {
   name: string
 }
 
+export interface Permission {
+  id: number
+  slug: string
+  name: string
+  group_name: string
+}
+
 export interface CustomerSummary {
   id: number
+  first_name?: string
+  last_name?: string
   reference: string
   full_name: string
   phone: string
@@ -87,6 +96,7 @@ export interface LoanSchedule {
   total_due: string
   amount_paid: string
   status: string
+  loan?: Loan
 }
 
 export interface LoanApplication {

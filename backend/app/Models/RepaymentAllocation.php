@@ -22,11 +22,11 @@ class RepaymentAllocation extends Model
 
     public function payment()
     {
-        return $this->belongsTo(PaymentRecord,payment_record_id::class);
+        return $this->belongsTo(PaymentRecord::class, 'payment_record_id');
     }
 
     public function schedule()
     {
-        return $this->belongsTo(LoanSchedule,loan_schedule_id::class);
+        return $this->belongsTo(LoanSchedule::class, 'loan_schedule_id');
     }
 }

@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -139,9 +139,9 @@ export function CalculatorPage() {
   const { data: quote, isFetching } = useQuote(amount, months, productId)
   const selected = products?.find((product) => product.id === productId) ?? products?.[0]
 
-  if (products && !productId && products[0]) {
-    setProductId(products[0].id)
-  }
+  useEffect(() => {
+    if (products && !productId && products[0]) setProductId(products[0].id)
+  }, [products, productId])
 
   return (
     <div className="shell py-12 lg:py-16">

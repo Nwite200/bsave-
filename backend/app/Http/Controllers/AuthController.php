@@ -74,7 +74,9 @@ class AuthController extends Controller
         });
 
         auth()->login($user);
-        $request->session()->regenerate();
+        if ($request->hasSession()) {
+            $request->session()->regenerate();
+        }
         $this->audit->record('auth.registered', 'Customer account created', $user);
         $this->notifications->inApp($user, 'Welcome to Budget S', 'Your account is ready. Complete your profile and KYC to apply for a loan.', 'welcome');
         $this->issueEmailCode($user, 'verify');
@@ -117,7 +119,9 @@ class AuthController extends Controller
         }
 
         auth()->login($user, $request->boolean('remember'));
-        $request->session()->regenerate();
+        if ($request->hasSession()) {
+            $request->session()->regenerate();
+        }
         $user->update(['last_login_at' => now()]);
         $this->audit->record('auth.login', 'User signed in', $user);
 
@@ -147,7 +151,9 @@ class AuthController extends Controller
         DB::table('two_factor_challenges')->where('id', $challenge->id)->update(['consumed_at' => now()]);
         $user = User::findOrFail($challenge->user_id);
         auth()->login($user);
-        $request->session()->regenerate();
+        if ($request->hasSession()) {
+            $request->session()->regenerate();
+        }
         $user->update(['last_login_at' => now()]);
         $this->audit->record('auth.2fa_success', 'Two-factor verification passed', $user);
 

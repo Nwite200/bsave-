@@ -36,6 +36,6 @@ class VerificationRequest extends Model
 
     public function provider()
     {
-        return $this->belongsTo(ProviderIntegration,provider_integration_id::class);
+        return $this->belongsTo(ProviderIntegration::class, 'provider_integration_id');
     }
 }

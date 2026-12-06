@@ -1,0 +1,123 @@
+# Budget S
+
+A production-structured digital lending and financial planning platform for the Nigerian market. Phase 1 delivers a working public website, customer portal, administration command centre, deterministic loan engine, KYC workflow, repayment/ledger accounting, reminders, reports, audit logs, regulatory controls, and a zero-paid-API AI assistant with voice support.
+
+> **Regulatory status: unapproved / simulation.** Budget S is not a licensed bank, microfinance bank, or deposit-taking institution. Live disbursement and savings collection are disabled. The platform must not be presented as authorised to lend or accept deposits.
+
+## Live local preview
+
+| Interface | URL |
+| --- | --- |
+| Public website | http://localhost:5180 |
+| Customer portal | http://localhost:5180/login → `/portal` |
+| Admin command centre | http://localhost:5180/admin |
+| Laravel API | http://localhost:8000/api |
+| Health check | http://localhost:8000/up |
+
+`5173` is intentionally not used for this project in this workspace because another local project occupies it. Budget S runs on **5180**.
+
+## Demo accounts (simulation data only)
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Super Administrator | `admin@budgets.ng` | `BudgetS!Admin2026` |
+| Credit Officer | `credit@budgets.ng` | `BudgetS!Credit2026` |
+| Collections Officer | `collections@budgets.ng` | `BudgetS!Collect2026` |
+| Compliance Officer | `compliance@budgets.ng` | `BudgetS!Comply2026` |
+| Customer | `customer@budgets.ng` | `BudgetS!Demo2026` |
+
+Additional customers use `BudgetS!Demo2026`. All seeded loans are marked `is_test = true` and are labelled **Simulation** in the UI. Seed KYC statuses are explicitly documented as demonstration data, not real verification.
+
+## Stack
+
+- **Backend:** Laravel 12 API, PHP 8.5, Sanctum SPA session auth, PostgreSQL 16, database queue/cache drivers by default (Redis-ready).
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, TanStack Query, Recharts, React Router.
+- **AI:** deterministic rule engine by default; optional self-hosted Ollama; browser SpeechRecognition/SpeechSynthesis; optional Whisper.cpp/Piper adapters.
+- **Accounting:** decimal-only BCMath calculations and balanced double-entry ledger with idempotency keys and reversals.
+
+## Quick start
+
+```bash
+# PostgreSQL
+createdb budget_s
+createdb budget_s_test
+
+# API
+cd backend
+composer install
+cp .env.example .env
+php artisan key:generate
+# configure DB_* and SANCTUM_STATEFUL_DOMAINS in .env
+php artisan migrate:fresh --seed
+php artisan serve --host=127.0.0.1 --port=8000
+
+# Web app (second terminal)
+cd frontend
+npm install
+npm run dev -- --host 0.0.0.0 --port 5180 --strictPort
+```
+
+Production web build: `cd frontend && npm run build`. Serve `frontend/dist` behind the same origin as the API, or configure `CORS_ALLOWED_ORIGINS` and `SANCTUM_STATEFUL_DOMAINS` for a split origin.
+
+## What works
+
+- Registration, login, email/phone verification codes, optional email 2FA challenge, password reset, RBAC and audit logging.
+- Public calculator using the same backend pricing service as every application.
+- Personal/business products, immutable pricing snapshots, applications, maker-checker approval, customer agreement acceptance.
+- KYC profile, private document upload/review, manual verification with provider checks explicitly left in `awaiting_provider` state.
+- Loan schedules with rounding-adjusted final instalment, security deposits tracked separately, repayments, partial payments, idempotent posting, reversals, early-settlement quotes, deposit refunds.
+- Double-entry ledger, trial balance, daily/monthly reports and CSV exports.
+- Customer dashboard, loans, receipts, savings goals planner, notifications, complaints.
+- Admin dashboard with live database metrics, customers, KYC, applications, loans, payments, collections, overdue, guarantors, deposits, insurance, products, reports, staff, permissions, audit logs and settings.
+- Configurable reminder engine (`reminders:dispatch`) with dedupe and communication logs; scheduler registered in `routes/console.php`.
+- AI assistant in public, customer and admin modes with deterministic tools, role checks, sensitive-action refusal and optional Ollama fallback.
+
+## Deliberately not live
+
+- Real BVN/NIN/liveness provider checks.
+- Payment gateway initiation, provider callbacks and automated reconciliation.
+- Live loan disbursement (blocked by `RegulatoryGate` / `COMPLIANCE_GATE_KEY`).
+- Savings deposits, dividends, wallet transfers.
+- SMS/WhatsApp delivery. Messages are queued and logged, never marked delivered without a provider.
+- Self-hosted AI infrastructure. Ollama is optional; the assistant remains useful without it.
+
+## Repository
+
+```
+backend/   Laravel API, migrations, seeders, services, tests
+frontend/  React SPA (public site, customer portal, admin)
+docs/      architecture, schema, API, security, deployment, testing and guides
+```
+
+## Tests
+
+```bash
+cd backend && php artisan test
+cd frontend && npm run build   # TypeScript build check
+```
+
+Latest result: **15 tests, 63 assertions passing**, including the mandatory ₦100,000 / 6-month calculation, idempotent payments, customer isolation, maker-checker enforcement, regulatory blocking, balanced ledger and AI refusal of sensitive actions.
+
+## Visual previews
+
+- [Landing page](docs/previews/landing.png)
+- [Customer dashboard](docs/previews/customer-dashboard.png)
+- [Admin dashboard](docs/previews/admin-dashboard.png)
+- [Admin reports](docs/previews/admin-reports.png)
+
+## Documentation
+
+- [System architecture](docs/SYSTEM_ARCHITECTURE.md)
+- [Database schema](docs/DATABASE_SCHEMA.md)
+- [API documentation](docs/API_DOCUMENTATION.md)
+- [Security](docs/SECURITY.md)
+- [Deployment guide](docs/DEPLOYMENT_GUIDE.md)
+- [Environment setup](docs/ENVIRONMENT_SETUP.md)
+- [Testing report](docs/TESTING_REPORT.md)
+- [Admin guide](docs/ADMIN_USER_GUIDE.md)
+- [Customer guide](docs/CUSTOMER_USER_GUIDE.md)
+- [Regulatory launch checklist](docs/REGULATORY_LAUNCH_CHECKLIST.md)
+
+## Important product note
+
+Pricing must receive legal and consumer-protection review before commercial activation. The refundable 10% security deposit is held separately and is never recognised as revenue. Historical applications and loans retain their pricing snapshot; later product edits cannot rewrite them.

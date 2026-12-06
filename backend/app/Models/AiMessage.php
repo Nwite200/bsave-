@@ -23,6 +23,6 @@ class AiMessage extends Model
 
     public function conversation()
     {
-        return $this->belongsTo(AiConversation,ai_conversation_id::class);
+        return $this->belongsTo(AiConversation::class, 'ai_conversation_id');
     }
 }

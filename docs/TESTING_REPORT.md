@@ -1,0 +1,36 @@
+# Testing Report
+
+## Automated backend tests
+
+`cd backend && php artisan test` → **15 passed, 63 assertions**.
+
+Covered:
+- Mandatory ₦100,000 / 6-month quote: interest ₦36,000; insurance ₦5,000; annual charge ₦2,500; total ₦143,500; deposit ₦10,000; monthly ₦23,916.67; final ₦23,916.65.
+- Schedule component reconciliation and deposit exclusion from revenue.
+- Zero, negative and excessive inputs rejected.
+- Public quote API.
+- Payment idempotency (replay returns original, one payment row), ledger entry creation and balanced books.
+- Customer data isolation across loan endpoints and dashboard.
+- Maker-checker: assigned credit officer cannot approve; independent admin can; approval audit recorded.
+- Regulatory gate blocks live disbursement with HTTP 423.
+- Dashboard counts from seeded records; environment simulation flag.
+- Customer registration, scoped profile creation and consent records.
+- AI refuses approve/disburse commands.
+
+## Frontend verification
+
+`npm run build` succeeds (TypeScript + Vite production build). Browser smoke test via headless Chrome: login as admin succeeds, `/admin` renders live KPI data, charts and queues; no page exception observed. Public page and calculator verified against API numbers. Some earlier console noise came from React render-time navigation and was corrected.
+
+## Manual checks still recommended
+
+- Full responsive sweep on physical iOS/Android.
+- Upload every permitted file type and test PDF preview.
+- Replay duplicate payment provider callbacks under concurrent load.
+- Run a VAPT and accessibility audit (WCAG 2.2 AA).
+- Load test with 100k customers/loans and verify index/query plans.
+- Test reminder scheduling and provider delivery with real sandbox credentials.
+- Validate exported CSVs in spreadsheet tooling and reconcile to ledger.
+
+## Not tested / blocked
+
+Real KYC, payment gateway, SMS/WhatsApp delivery, live disbursement, production Ollama/Piper/Whisper, savings collection and dividend flows are not active and therefore not integration-tested.
