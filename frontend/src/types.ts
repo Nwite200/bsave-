@@ -1,0 +1,434 @@
+export interface Role {
+  id: number
+  slug: string
+  name: string
+}
+
+export interface CustomerSummary {
+  id: number
+  reference: string
+  full_name: string
+  phone: string
+  kyc_status: string
+  phone_verified_at?: string | null
+  onboarding_step?: string
+}
+
+export interface User {
+  id: number
+  name: string
+  email: string
+  phone?: string | null
+  status: string
+  email_verified_at?: string | null
+  two_factor_enabled?: boolean
+  role?: Role
+  permissions: string[]
+  is_admin: boolean
+  branch?: { id: number; name: string; code: string } | null
+  customer?: CustomerSummary | null
+}
+
+export interface Quote {
+  principal: string
+  duration_months: number
+  interest_amount: string
+  insurance_amount: string
+  annual_charge_amount: string
+  total_cost: string
+  total_repayment: string
+  security_deposit_amount: string
+  monthly_instalment: string
+  final_instalment: string
+  net_disbursement: string
+  total_cash_repayment: string
+  deposit_withheld: boolean
+  schedule: LoanSchedule[]
+  pricing_snapshot: Record<string, unknown>
+  disclosure: string
+}
+
+export interface SettlementQuote {
+  principal_outstanding: string
+  interest_adjustment: string
+  insurance_adjustment: string
+  annual_charge_adjustment: string
+  settlement_amount: string
+  rebate_rate: string
+}
+
+export interface LoanProduct {
+  id: number
+  name: string
+  slug: string
+  category: 'personal' | 'business'
+  description?: string
+  min_amount: string
+  max_amount: string
+  min_duration_months: number
+  max_duration_months: number
+  monthly_interest_rate: string
+  insurance_rate: string
+  annual_charge_rate: string
+  security_deposit_rate: string
+  requires_guarantor: boolean
+  is_active: boolean
+  applications_count?: number
+}
+
+export interface LoanSchedule {
+  id?: number
+  installment_no: number
+  due_date: string
+  principal_due: string
+  interest_due: string
+  insurance_due: string
+  annual_charge_due: string
+  total_due: string
+  amount_paid: string
+  status: string
+}
+
+export interface LoanApplication {
+  id: number
+  reference: string
+  customer_id: number
+  customer?: Partial<Customer> & { first_name?: string; last_name?: string }
+  product_name: string
+  category: string
+  principal: string
+  duration_months: number
+  purpose: string
+  status: string
+  is_test?: boolean
+  interest_amount: string
+  insurance_amount: string
+  annual_charge_amount: string
+  total_repayment: string
+  security_deposit_amount: string
+  monthly_instalment: string
+  net_disbursement: string
+  pricing_snapshot?: Record<string, unknown>
+  created_at: string
+  submitted_at?: string
+  decision_at?: string
+  decision_notes?: string
+  rejection_reason?: string
+  assigned_officer_id?: number
+  officer?: { id: number; name: string }
+  approvals?: Array<{ id: number; level: number; decision: string; notes?: string; decided_at: string; approver?: { name: string } }>
+  loan?: Loan
+  guarantor?: Guarantor
+  metadata?: Record<string, unknown>
+}
+
+export interface Loan {
+  id: number
+  reference: string
+  customer_id: number
+  customer?: Partial<Customer> & { first_name?: string; last_name?: string; phone?: string }
+  principal: string
+  interest_amount: string
+  insurance_amount: string
+  annual_charge_amount: string
+  total_repayment: string
+  security_deposit_amount: string
+  monthly_instalment: string
+  amount_disbursed: string
+  total_paid: string
+  outstanding_balance: string
+  status: string
+  is_test: boolean
+  environment: string
+  first_due_date?: string
+  maturity_date?: string
+  disbursed_at?: string
+  schedules?: LoanSchedule[]
+  payments?: Payment[]
+  securityDeposit?: SecurityDeposit
+  insurance?: { id: number; policy_number?: string; premium_amount: string; cover_amount: string; status: string }
+  transactions?: Array<Record<string, unknown>>
+  application?: LoanApplication
+  product?: LoanProduct
+  created_at: string
+}
+
+export interface Payment {
+  id: number
+  reference: string
+  receipt_number?: string
+  amount: string
+  method: string
+  status: string
+  paid_at?: string
+  created_at: string
+  loan?: { id?: number; reference: string; status?: string }
+  customer?: CustomerSummary
+  allocations?: Array<{ id: number; component: string; amount: string }>
+  notes?: string
+}
+
+export interface SecurityDeposit {
+  id: number
+  reference: string
+  amount_required: string
+  amount_collected: string
+  status: string
+  collected_at?: string
+  refunded_at?: string
+  refund_reference?: string
+  loan?: { reference: string }
+  customer?: Partial<Customer>
+}
+
+export interface Customer {
+  id: number
+  reference: string
+  first_name: string
+  middle_name?: string
+  last_name: string
+  full_name?: string
+  email: string
+  phone: string
+  date_of_birth?: string
+  gender?: string
+  marital_status?: string
+  employment_type: string
+  employer_name?: string
+  job_title?: string
+  monthly_income: string
+  other_monthly_income?: string
+  business_name?: string
+  business_registration_number?: string
+  business_sector?: string
+  business_address?: string
+  kyc_status: string
+  credit_score?: number
+  phone_verified_at?: string | null
+  onboarding_step?: string
+  next_of_kin_name?: string
+  next_of_kin_phone?: string
+  next_of_kin_relationship?: string
+  is_blacklisted: boolean
+  notes?: string
+  user?: User
+  branch?: { id: number; name: string }
+  addresses?: CustomerAddress[]
+  documents?: CustomerDocument[]
+  kycRecord?: Record<string, unknown>
+  applications?: LoanApplication[]
+  loans?: Loan[]
+  guarantors?: Guarantor[]
+  businesses?: Array<Record<string, unknown>>
+  savingsGoals?: SavingsGoal[]
+  created_at: string
+}
+
+export interface CustomerAddress {
+  id: number
+  type: string
+  line1: string
+  line2?: string
+  city: string
+  state: string
+  country: string
+  is_primary: boolean
+  verified_at?: string
+}
+
+export interface CustomerDocument {
+  id: number
+  type: string
+  title?: string
+  original_name: string
+  mime_type?: string
+  size: number
+  status: string
+  review_notes?: string
+  created_at: string
+}
+
+export interface Guarantor {
+  id: number
+  full_name: string
+  phone: string
+  email?: string
+  relationship: string
+  occupation?: string
+  employer?: string
+  address?: string
+  id_type?: string
+  status: string
+  consent_at?: string
+  customer?: Partial<Customer>
+}
+
+export interface SavingsGoal {
+  id: number
+  reference: string
+  name: string
+  category: string
+  target_amount: string
+  contribution_amount: string
+  contribution_frequency: string
+  target_date: string
+  status: string
+  notes?: string
+  property_details?: PropertyDetails
+  planned_total: string
+  remaining_amount: string
+  progress_percent: number
+  suggested_contribution: string
+  contributions?: SavingsContribution[]
+  planner_only: boolean
+}
+
+export interface SavingsContribution {
+  id: number
+  amount: string
+  status: string
+  contributed_at: string
+  note?: string
+}
+
+export interface PropertyDetails {
+  property_type?: string
+  location?: string
+  estimated_cost?: number
+  agency_fee?: number
+  legal_fee?: number
+  survey_fee?: number
+}
+
+export interface NotificationItem {
+  id: string
+  type: string
+  title: string
+  body: string
+  read_at?: string | null
+  created_at: string
+  data?: Record<string, unknown>
+}
+
+export interface Meta {
+  current_page: number
+  last_page: number
+  total: number
+  per_page: number
+  from?: number
+  to?: number
+}
+
+export interface Paginated<T> {
+  data: T[]
+  meta?: Meta
+  current_page?: number
+  last_page?: number
+  total?: number
+  per_page?: number
+}
+
+export interface AiReply {
+  session_token: string
+  conversation_id: number
+  intent: string
+  mode: string
+  message: string
+  data?: unknown
+  suggestions: string[]
+  disclaimer: string
+}
+
+export interface ApiConfig {
+  brand: {
+    name: string
+    legal_name: string
+    tagline: string
+    logo_url: string
+    support_email: string
+    support_phone: string
+    address: string
+  }
+  currency: string
+  currency_symbol: string
+  regulatory: {
+    status: string
+    live_lending_enabled: boolean
+    simulation_mode: boolean
+    notice: string
+  }
+  limits: { min_principal: number; max_principal: number; min_months: number; max_months: number }
+  default_pricing: Record<string, string | boolean>
+  savings: { collection_enabled: boolean; planner_only: boolean }
+  ai: { provider: string; mode: string }
+}
+
+export interface AdminDashboardData {
+  cards: {
+    total_customers: number
+    new_customers: number
+    pending_applications: number
+    approved_applications: number
+    rejected_applications: number
+    active_loans: number
+    total_principal_disbursed: number
+    total_outstanding: number
+    total_repayments: number
+    overdue_loans: number
+    upcoming_repayments: number
+    security_deposits_held: number
+    collection_rate: number
+    test_loans: number
+  }
+  trend: Array<{ month: string; applications: number; disbursed: number; repayments: number }>
+  recent_applications: LoanApplication[]
+  recent_loans: Loan[]
+  recent_payments: Payment[]
+  queues: { kyc_review: number; overdue: number; applications: number }
+  environment: { simulation_mode: boolean; regulatory_status: string; note: string }
+}
+
+export interface CustomerDashboardData {
+  customer: { reference: string; name: string; kyc_status: string; phone_verified: boolean; email_verified: boolean }
+  active_loan: null | {
+    reference: string
+    status: string
+    principal: string
+    outstanding_balance: string
+    total_repayment: string
+    monthly_instalment: string
+    next_due_date?: string
+    next_due_amount?: string
+    remaining_instalments: number
+    total_paid: string
+  }
+  applications: { total: number; pending: number; latest_status?: string }
+  security_deposit: null | { reference: string; status: string; amount_required: string; amount_held: string }
+  savings: { goals: number; active_goals: number; target_total: string; planner_only: boolean }
+  recent_activities: NotificationItem[]
+}
+
+export interface SystemSetting {
+  id: number
+  key: string
+  value: string | null
+  type: string
+  group_name: string
+  label: string
+  description?: string
+  is_public: boolean
+  updated_at: string
+}
+
+export interface StaffUser {
+  id: number
+  name: string
+  email: string
+  phone?: string
+  status: string
+  staff_code?: string
+  two_factor_enabled: boolean
+  last_login_at?: string
+  role?: Role
+  branch?: { id: number; name: string; code: string }
+}

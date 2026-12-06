@@ -1,0 +1,206 @@
+import { useEffect, useRef, useState } from 'react'
+import { Bot, Loader2, Mic, MicOff, Send, Sparkles, Volume2, VolumeX, X } from 'lucide-react'
+import { api, apiErrorMessage } from '../lib/api'
+import { cn } from '../lib/format'
+import { useAuth } from '../context/AuthContext'
+import { useToast } from '../context/ToastContext'
+import type { AiReply } from '../types'
+import { BrandLogo } from './BrandLogo'
+
+interface SpeechRecognitionResultLike {
+  results: ArrayLike<{ 0: { transcript: string }; isFinal: boolean }>
+  resultIndex: number
+}
+interface SpeechRecognitionLike {
+  lang: string
+  continuous: boolean
+  interimResults: boolean
+  onresult: ((event: SpeechRecognitionResultLike) => void) | null
+  onend: (() => void) | null
+  onerror: (() => void) | null
+  start: () => void
+  stop: () => void
+}
+type SpeechConstructor = new () => SpeechRecognitionLike
+
+interface Message { role: 'user' | 'assistant'; content: string; suggestions?: string[] }
+
+const starter: Message[] = [{
+  role: 'assistant',
+  content: 'Hello. I am the Budget S assistant. I can calculate repayments, explain requirements, check authorised account records and prepare operational summaries. I never approve or move money.',
+  suggestions: ['Calculate ₦100,000 for 6 months', 'What documents do I need?', 'How do I apply?'],
+}]
+
+export function AiAssistant() {
+  const { user } = useAuth()
+  const { push } = useToast()
+  const [open, setOpen] = useState(false)
+  const [messages, setMessages] = useState<Message[]>(starter)
+  const [input, setInput] = useState('')
+  const [sending, setSending] = useState(false)
+  const [listening, setListening] = useState(false)
+  const [speakReplies, setSpeakReplies] = useState(false)
+  const [sessionToken, setSessionToken] = useState<string | null>(() => localStorage.getItem('bs_ai_session'))
+  const [suggestions, setSuggestions] = useState<string[]>(starter[0].suggestions ?? [])
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null)
+
+  const mode = user?.is_admin ? 'admin' : user?.customer ? 'customer' : 'public'
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' })
+  }, [messages, open])
+
+  useEffect(() => {
+    return () => {
+      recognitionRef.current?.stop()
+      window.speechSynthesis?.cancel()
+    }
+  }, [])
+
+  const speak = (text: string) => {
+    if (!speakReplies || !window.speechSynthesis) return
+    window.speechSynthesis.cancel()
+    const utterance = new SpeechSynthesisUtterance(text)
+    utterance.lang = 'en-NG'
+    utterance.rate = 0.98
+    window.speechSynthesis.speak(utterance)
+  }
+
+  const send = async (text: string) => {
+    const trimmed = text.trim()
+    if (!trimmed || sending) return
+    setMessages((current) => [...current, { role: 'user', content: trimmed }])
+    setInput('')
+    setSending(true)
+    try {
+      const response = await api.post('/ai/chat', { message: trimmed, session_token: sessionToken, mode })
+      const reply = response.data as AiReply
+      setSessionToken(reply.session_token)
+      localStorage.setItem('bs_ai_session', reply.session_token)
+      setMessages((current) => [...current, { role: 'assistant', content: reply.message }])
+      setSuggestions(reply.suggestions ?? [])
+      speak(reply.message)
+    } catch (error) {
+      push(apiErrorMessage(error), 'error')
+      setMessages((current) => [...current, { role: 'assistant', content: 'I could not reach the assistant service. Please try again, or contact support if the issue continues.' }])
+    } finally {
+      setSending(false)
+    }
+  }
+
+  const toggleVoice = () => {
+    if (listening) {
+      recognitionRef.current?.stop()
+      setListening(false)
+      return
+    }
+
+    const speechWindow = window as unknown as { SpeechRecognition?: SpeechConstructor; webkitSpeechRecognition?: SpeechConstructor }
+    const Constructor = speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition
+    if (!Constructor) {
+      push('Voice input is not supported in this browser. You can type your question instead.', 'info')
+      return
+    }
+
+    const recognition = new Constructor()
+    recognition.lang = 'en-NG'
+    recognition.continuous = false
+    recognition.interimResults = false
+    recognition.onresult = (event) => {
+      const transcript = event.results[event.resultIndex]?.[0]?.transcript
+      if (transcript) void send(transcript)
+    }
+    recognition.onend = () => setListening(false)
+    recognition.onerror = () => {
+      setListening(false)
+      push('Voice input stopped. Check microphone permission and try again.', 'info')
+    }
+    recognitionRef.current = recognition
+    recognition.start()
+    setListening(true)
+  }
+
+  return (
+    <>
+      <button
+        onClick={() => setOpen(true)}
+        className={cn('no-print fixed bottom-5 right-5 z-[70] flex items-center gap-2 rounded-full bg-ink py-3 pl-3 pr-4 text-white shadow-[0_18px_45px_rgba(7,40,25,0.28)] transition hover:-translate-y-0.5 hover:bg-emerald-deep', open && 'hidden')}
+        aria-label="Open Budget S assistant"
+      >
+        <span className="relative grid h-8 w-8 place-items-center rounded-full bg-gold text-ink">
+          <Sparkles className="h-4 w-4" />
+          <span className="absolute -right-0.5 -top-0.5 h-2 w-2 animate-pulse rounded-full bg-white ring-2 ring-gold" />
+        </span>
+        <span className="text-[11px] font-bold uppercase tracking-[0.1em]">Ask Budget S</span>
+      </button>
+
+      {open && (
+        <div className="no-print fixed inset-0 z-[100] flex items-end justify-end bg-ink/25 backdrop-blur-[2px] sm:p-5" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false) }}>
+          <div className="flex h-[92dvh] w-full flex-col overflow-hidden rounded-t-[1.5rem] border bg-paper shadow-2xl sm:h-[min(720px,88dvh)] sm:max-w-[430px] sm:rounded-[1.5rem]">
+            <div className="flex items-center justify-between border-b bg-ink px-5 py-4 text-white">
+              <div className="flex items-center gap-3">
+                <BrandLogo to={user?.is_admin ? '/admin' : user?.customer ? '/portal' : '/'} wordmark={false} size="sm" onClick={() => setOpen(false)} />
+                <div>
+                  <p className="text-[13px] font-bold">Budget S Assistant</p>
+                  <p className="flex items-center gap-1.5 text-[10px] text-white/55"><span className="h-1.5 w-1.5 rounded-full bg-[#6ee7a8]" /> Private rules engine · voice ready</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-1">
+                <button onClick={() => { setSpeakReplies((v) => !v); if (speakReplies) window.speechSynthesis?.cancel() }} className="grid h-8 w-8 place-items-center rounded-full text-white/70 hover:bg-white/10 hover:text-white" aria-label={speakReplies ? 'Disable spoken replies' : 'Enable spoken replies'}>
+                  {speakReplies ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+                </button>
+                <button onClick={() => { setOpen(false); window.speechSynthesis?.cancel() }} className="grid h-8 w-8 place-items-center rounded-full text-white/70 hover:bg-white/10 hover:text-white" aria-label="Close assistant">
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            <div ref={scrollRef} className="scrollbar-thin flex-1 space-y-4 overflow-y-auto px-4 py-5">
+              {messages.map((message, index) => (
+                <div key={index} className={cn('flex gap-2.5', message.role === 'user' && 'justify-end')}>
+                  {message.role === 'assistant' && <div className="mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-emerald-soft text-emerald"><Bot className="h-3.5 w-3.5" /></div>}
+                  <div className={cn('max-w-[86%] rounded-2xl px-4 py-3 text-[12.5px] leading-6', message.role === 'user' ? 'rounded-br-md bg-emerald text-white' : 'rounded-bl-md border bg-cream/70 text-ink')}>
+                    {message.content}
+                  </div>
+                </div>
+              ))}
+              {sending && (
+                <div className="flex items-center gap-2 pl-9 text-[11px] text-muted"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Checking authorised records…</div>
+              )}
+              {!sending && suggestions.length > 0 && (
+                <div className="flex flex-wrap gap-2 pl-9">
+                  {suggestions.slice(0, 4).map((suggestion) => (
+                    <button key={suggestion} onClick={() => void send(suggestion)} className="rounded-full border bg-white px-3 py-1.5 text-[10.5px] font-semibold text-muted transition hover:border-emerald/30 hover:text-emerald">
+                      {suggestion}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="border-t bg-paper px-4 pb-4 pt-3">
+              <div className="flex items-end gap-2 rounded-2xl border bg-white p-2 focus-within:border-emerald/40 focus-within:ring-4 focus-within:ring-emerald/5">
+                <button onClick={toggleVoice} className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-full transition', listening ? 'bg-danger/10 text-danger' : 'bg-cream text-emerald hover:bg-emerald-soft')} aria-label={listening ? 'Stop voice input' : 'Speak your question'}>
+                  {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                </button>
+                <textarea
+                  value={input}
+                  onChange={(event) => setInput(event.target.value)}
+                  onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void send(input) } }}
+                  rows={1}
+                  placeholder={listening ? 'Listening…' : 'Ask about loans, repayments or operations…'}
+                  className="max-h-24 min-h-9 flex-1 resize-none bg-transparent px-1 py-2 text-[12px] outline-none placeholder:text-muted/60"
+                />
+                <button onClick={() => void send(input)} disabled={!input.trim() || sending} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-emerald text-white transition hover:bg-emerald-deep disabled:opacity-40" aria-label="Send message">
+                  <Send className="h-4 w-4" />
+                </button>
+              </div>
+              <p className="mt-2 text-center text-[9.5px] leading-4 text-muted/70">I cannot approve loans, move money or change permissions. Sensitive actions need a human.</p>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  )
+}

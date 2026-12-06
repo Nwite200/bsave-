@@ -1,0 +1,14 @@
+.DS_Store
+*.log
+*.pem
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+build/
+coverage/
+.idea/
+.vscode/
+.opencode/
+/tmp/

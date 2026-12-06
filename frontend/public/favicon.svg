@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0a8c50"/><stop offset=".6" stop-color="#087A45"/><stop offset="1" stop-color="#05492b"/></linearGradient>
+    <linearGradient id="y" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#c98a00"/><stop offset=".5" stop-color="#E6A800"/><stop offset="1" stop-color="#ffd772"/></linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#g)"/>
+  <path d="M15 44c15 1 24-3 31-13" fill="none" stroke="url(#y)" stroke-width="5" stroke-linecap="round"/>
+  <path d="M40 31l8-5 1 10" fill="url(#y)"/>
+  <path d="M42 17c-4-4-11-4-16 0-6 5-5 12 1 16l8 6c4 3 3 8-2 9-5 2-10 0-13-3" fill="none" stroke="#fff" stroke-width="6.4" stroke-linecap="round"/>
+  <g transform="translate(43 16)"><circle r="9.4" fill="url(#y)"/><text x="0" y="3.2" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff" font-family="sans-serif">₦</text></g>
+</svg>
