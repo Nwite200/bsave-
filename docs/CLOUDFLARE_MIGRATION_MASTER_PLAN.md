@@ -269,6 +269,7 @@ Infrastructure as code will use Wrangler configuration per environment and gener
 - **Staging deployment:** `https://budget-s-api-staging.blisslegacyfiles.workers.dev`
 - Endpoints: `/health`, `/api/health`, `/api/migration/status`; all financial paths return 404.
 - The status endpoint explicitly reports `d1Approved: false` and `production.deployed: false`.
+- Health and migration-status responses verified through Cloudflare edge IP `104.16.230.132`; the local network blocked the resolver's `188.114.96.2` anycast address. A phone/custom route should be used if the `workers.dev` host is unreachable.
 - No D1, R2, Queue, Workflow, Durable Object, DNS or production resource created yet.
 - **Gate:** architecture/environment review before the D1 financial prototype.
 

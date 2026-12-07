@@ -4,6 +4,10 @@ This is a **non-financial infrastructure smoke test**, not the production Budget
 
 It exists to validate the Cloudflare Workers project, environment configuration, type generation and deployment path. It exposes only `/health`, `/api/health` and `/api/migration/status`.
 
+**Deployed staging URL:** https://budget-s-api-staging.blisslegacyfiles.workers.dev
+
+This is not the Budget S financial application. It contains no customer data, no D1 database and no financial endpoints.
+
 ## Deploy staging
 
 ```bash
@@ -14,6 +18,8 @@ npx wrangler deploy --env staging
 ```
 
 No D1, R2, Queue, Workflow, Durable Object or secret is required for this skeleton. Production is deliberately not deployed.
+
+In the audit environment, the local resolver returned a Cloudflare anycast address that was blocked by the network; the Worker was verified through Cloudflare edge IP 104.16.230.132. If a test phone cannot resolve the `workers.dev` host, use a named custom domain/route instead of changing the Worker.
 
 ## Safety
 
