@@ -191,6 +191,8 @@ Latest result: **27 tests, 129 assertions passing**, including the mandatory ₦
 - [Admin guide](docs/ADMIN_USER_GUIDE.md)
 - [Customer guide](docs/CUSTOMER_USER_GUIDE.md)
 - [Sandra AI assistant](docs/AI_ASSISTANT.md)
+- [Cloudflare migration master plan](docs/CLOUDFLARE_MIGRATION_MASTER_PLAN.md)
+- [Cloudflare-native architecture audit](docs/CLOUDFLARE_NATIVE_ARCHITECTURE.md)
 - [Android application](docs/ANDROID.md)
 - [Android QA report](docs/ANDROID_QA_REPORT.md)
 - [Standalone staging QA APK](docs/ANDROID_STAGING_QA.md)
