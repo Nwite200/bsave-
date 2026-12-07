@@ -15,7 +15,9 @@ Base path: `/api`. Authentication is Sanctum SPA session cookies. Fetch `/sanctu
 
 ## Authentication
 
-`POST /auth/register`, `POST /auth/login`, `POST /auth/two-factor/verify`, `POST /auth/forgot-password`, `POST /auth/reset-password`. Authenticated: `GET /auth/me`, `POST /auth/logout`, email/phone code send and verify.
+`POST /auth/register`, `POST /auth/login`, `POST /auth/staff/login` (staff-only, rejects customer roles), `POST /auth/two-factor/verify`, `POST /auth/forgot-password`, `POST /auth/reset-password`. Authenticated: `GET /auth/me`, `POST /auth/logout`, email/phone code send and verify.
+
+WebAuthn: `GET /auth/webauthn` (credential state), `POST /auth/webauthn/register/options` and `/register` (enrollment), `POST /auth/webauthn/login/options` and `/login` (portal = customer or staff), `DELETE /auth/webauthn/{credential}`. Ceremonies use signed, short-lived, single-use tokens instead of session CSRF.
 
 ## Customer (auth + customer middleware)
 

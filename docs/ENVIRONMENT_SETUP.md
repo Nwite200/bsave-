@@ -53,6 +53,10 @@ npm run dev -- --port 5180 --strictPort
 
 Tests use the `budget_s_test` PostgreSQL database (`backend/phpunit.xml`). Python/Node are not runtime dependencies.
 
+## Biometric sign-in
+
+WebAuthn requires HTTPS in production (localhost is allowed in development). The relying-party ID is derived from the request host, so do not switch between `localhost` and `127.0.0.1` after enrolling a device. Browsers expose Face ID, Touch ID, Android fingerprint and Windows Hello through the platform authenticator; no paid biometric API is used.
+
 ## Optional self-hosted AI
 
 Run Ollama separately, pull a small instruction model, set `AI_PROVIDER=ollama`; the deterministic assistant remains the fallback. Whisper.cpp/Piper endpoints are optional. No paid AI API is required.

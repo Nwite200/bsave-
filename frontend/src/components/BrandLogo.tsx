@@ -1,5 +1,5 @@
 import { useState, type MouseEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { cn } from '../lib/format'
 
 interface Props {
@@ -21,18 +21,29 @@ interface Props {
  */
 export function BrandLogo({ to = '/', size = 'md', wordmark = true, variant = 'dark', full = false, className, onClick }: Props) {
   const [celebrating, setCelebrating] = useState(false)
+  const navigate = useNavigate()
   const markDimensions = size === 'sm' ? 38 : size === 'lg' ? 60 : 46
   const fullHeight = size === 'sm' ? 44 : size === 'lg' ? 116 : 62
   const wordSize = size === 'sm' ? 'text-[16px]' : size === 'lg' ? 'text-[26px]' : 'text-[20px]'
 
   const celebrate = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (!reduced && !celebrating) {
-      setCelebrating(true)
-      window.setTimeout(() => setCelebrating(false), 860)
+    if (reduced) {
+      onClick?.()
+      return
     }
+
+    event.preventDefault()
     onClick?.()
     event.currentTarget.blur()
+    if (celebrating) return
+
+    setCelebrating(true)
+    window.setTimeout(() => {
+      setCelebrating(false)
+      navigate(to)
+    }, 680)
   }
 
   return (

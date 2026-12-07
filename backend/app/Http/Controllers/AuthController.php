@@ -128,6 +128,46 @@ class AuthController extends Controller
         return response()->json(['user' => $this->userPayload($user)]);
     }
 
+    public function staffLogin(Request $request): JsonResponse
+    {
+        $credentials = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string'],
+        ]);
+
+        $user = User::where('email', strtolower($credentials['email']))->first();
+
+        if (! $user || $user->isCustomer() || ! Hash::check($credentials['password'], $user->password)) {
+            $this->audit->record('auth.staff_failed', 'Failed staff login attempt for '.$credentials['email']);
+
+            throw ValidationException::withMessages(['email' => 'Staff credentials are incorrect. Use the customer sign-in for customer accounts.']);
+        }
+
+        if ($user->status !== 'active') {
+            throw ValidationException::withMessages(['email' => 'This staff account is not active. Contact the administrator.']);
+        }
+
+        if ($user->two_factor_enabled) {
+            $challenge = $this->createTwoFactorChallenge($user);
+
+            return response()->json([
+                'two_factor_required' => true,
+                'challenge_token' => $challenge['token'],
+                'destination' => $challenge['masked'],
+                'debug_code' => app()->isLocal() ? $challenge['code'] : null,
+            ], 202);
+        }
+
+        auth()->login($user, $request->boolean('remember'));
+        if ($request->hasSession()) {
+            $request->session()->regenerate();
+        }
+        $user->update(['last_login_at' => now()]);
+        $this->audit->record('auth.staff_login', 'Staff member signed in to the command centre', $user);
+
+        return response()->json(['user' => $this->userPayload($user), 'portal' => 'staff']);
+    }
+
     public function verifyTwoFactor(Request $request): JsonResponse
     {
         $data = $request->validate([

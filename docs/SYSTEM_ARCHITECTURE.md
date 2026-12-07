@@ -18,7 +18,7 @@ Browser / PWA / future Flutter
 
 ## Domain modules
 
-- **Identity & access:** roles, granular permissions, Sanctum session auth, email/phone verification, 2FA challenge, audit trail.
+- **Identity & access:** roles, granular permissions, Sanctum session auth, separate staff gateway, email/phone verification, 2FA challenge, WebAuthn biometrics, audit trail.
 - **Customers & KYC:** customers, addresses, consents, businesses, guarantors, private documents, KYC records, verification requests, provider integrations.
 - **Lending:** products, applications with pricing snapshots, maker-checker approvals, agreements, loans, schedules, transactions, deposits, insurance.
 - **Money:** idempotent payments, component allocations, double-entry ledger, reversals, refunds, trial balance, exports.

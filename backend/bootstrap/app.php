@@ -14,6 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
+        // WebAuthn ceremonies replace CSRF with a signed, session-bound ceremony token.
+        $middleware->validateCsrfTokens(except: ['api/auth/webauthn/*']);
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         $middleware->alias([
             'permission' => \App\Http\Middleware\EnsurePermission::class,

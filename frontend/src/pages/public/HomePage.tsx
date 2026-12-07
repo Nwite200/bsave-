@@ -25,8 +25,8 @@ export function HomePage() {
     <>
       <section className="relative overflow-hidden border-b">
         <div className="absolute inset-0 paper-grid opacity-70" />
-        <div className="absolute -right-40 top-0 h-[600px] w-[600px] rounded-full bg-emerald/[0.06] blur-3xl" />
-        <div className="absolute bottom-0 left-1/4 h-56 w-56 rounded-full bg-gold/[0.08] blur-3xl" />
+        <div data-parallax="0.06" className="absolute -right-40 top-0 h-[600px] w-[600px] rounded-full bg-emerald/[0.06] blur-3xl" />
+        <div data-parallax="0.1" className="absolute bottom-0 left-1/4 h-56 w-56 rounded-full bg-gold/[0.08] blur-3xl" />
 
         <div className="shell relative grid items-center gap-10 pb-14 pt-12 lg:grid-cols-[1.02fr_.98fr] lg:gap-14 lg:pb-20 lg:pt-16">
           <div className="animate-rise">
@@ -67,7 +67,7 @@ export function HomePage() {
         </div>
 
         <div className="relative border-t bg-paper/70">
-          <div className="shell grid grid-cols-2 divide-x divide-line md:grid-cols-4">
+          <div data-reveal-stagger className="shell grid grid-cols-2 divide-x divide-line md:grid-cols-4">
             {[
               ['6%', 'Monthly simple interest'],
               ['₦10k–₦50m', 'Configurable loan range'],
@@ -91,7 +91,7 @@ export function HomePage() {
           action={<LinkButton to="/loans/personal" variant="outline">Compare products <ArrowRight className="h-3.5 w-3.5" /></LinkButton>}
         />
 
-        <div className="mt-10 grid gap-4 lg:grid-cols-[1.1fr_.9fr]">
+        <div data-reveal-stagger className="mt-10 grid gap-4 lg:grid-cols-[1.1fr_.9fr]">
           <article className="group relative overflow-hidden rounded-[1.4rem] border bg-paper p-7 transition hover:shadow-[var(--shadow-lift)] sm:p-9">
             <div className="absolute right-0 top-0 h-40 w-40 rounded-bl-[5rem] bg-emerald-soft/80" />
             <div className="relative">
@@ -127,7 +127,7 @@ export function HomePage() {
         </div>
 
         {products && products.length > 0 && (
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div data-reveal-stagger className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {products.map((product) => (
               <Link key={product.id} to={product.category === 'business' ? '/loans/business' : '/loans/personal'} className="rounded-xl border bg-paper/70 p-4 transition hover:border-emerald/30 hover:bg-paper">
                 <p className="text-[11.5px] font-bold">{product.name}</p>
@@ -147,7 +147,7 @@ export function HomePage() {
             copy="No mystery. Each step tells you what is happening, what we need and who is accountable."
             action={<LinkButton to="/how-it-works" variant="outline">See the full journey</LinkButton>}
           />
-          <div className="mt-12 grid gap-px overflow-hidden rounded-[1.2rem] border bg-line md:grid-cols-2 lg:grid-cols-4">
+          <div data-reveal-stagger className="mt-12 grid gap-px overflow-hidden rounded-[1.2rem] border bg-line md:grid-cols-2 lg:grid-cols-4">
             {[
               ['01', 'Tell us what you need', 'Choose a product, amount and duration. The calculator shows the complete cost before you apply.', 'Apply in minutes'],
               ['02', 'Verify your identity', 'Complete your profile and secure KYC. Identity data stays private and access is restricted.', 'Encrypted vault'],
@@ -173,7 +173,7 @@ export function HomePage() {
         <div className="absolute inset-0 opacity-20 paper-grid" />
         <div className="absolute -left-20 top-20 h-80 w-80 rounded-full bg-emerald/20 blur-3xl" />
         <div className="shell relative grid gap-12 lg:grid-cols-[.9fr_1.1fr] lg:items-center">
-          <div>
+          <div data-reveal="left">
             <p className="eyebrow !text-gold">Designing for trust</p>
             <h2 className="display mt-4 text-[2.6rem] leading-[0.98] sm:text-[3.4rem]">Security is the product.<br /><span className="italic text-gold">Not a footnote.</span></h2>
             <p className="mt-5 max-w-lg text-[13px] leading-7 text-white/55">
@@ -183,7 +183,7 @@ export function HomePage() {
               {['Role-based access', 'Audit trail', 'Private documents', 'Idempotent payments', 'Double-entry ledger'].map((item) => <span key={item} className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[9.5px] font-semibold text-white/65">{item}</span>)}
             </div>
           </div>
-          <div className="grid gap-px overflow-hidden rounded-[1.2rem] border border-white/10 bg-white/10 sm:grid-cols-2">
+          <div data-reveal="right" className="grid gap-px overflow-hidden rounded-[1.2rem] border border-white/10 bg-white/10 sm:grid-cols-2">
             {[
               { icon: LockKeyhole, title: 'Private by default', copy: 'KYC documents are stored outside the public web root. BVN and NIN values are never displayed in full.' },
               { icon: Fingerprint, title: 'You control access', copy: 'Customers only see their own records. Staff permissions are granted by role and checked server-side.' },
@@ -202,7 +202,7 @@ export function HomePage() {
 
       <section className="shell py-20 lg:py-28">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.05fr] lg:items-center">
-          <div>
+          <div data-reveal="left">
             <p className="eyebrow">Budget S Savings & Goals</p>
             <h2 className="display mt-4 text-[2.6rem] leading-[0.98] sm:text-[3.4rem]">A plan for the<br /><span className="italic text-emerald">next version</span> of you.</h2>
             <p className="mt-5 max-w-lg text-[13px] leading-7 text-muted">
@@ -224,7 +224,7 @@ export function HomePage() {
             </div>
           </div>
 
-          <div className="relative">
+          <div data-reveal="right" className="relative">
             <div className="absolute -right-5 -top-5 h-28 w-28 rounded-full border border-gold/30" />
             <div className="surface overflow-hidden">
               <div className="flex items-center justify-between border-b bg-cream/70 px-5 py-3.5">
@@ -255,7 +255,7 @@ export function HomePage() {
 
       <section className="border-y bg-paper">
         <div className="shell py-20 lg:py-24">
-          <div className="grid gap-10 lg:grid-cols-[.8fr_1.2fr]">
+          <div data-reveal-stagger className="grid gap-10 lg:grid-cols-[.8fr_1.2fr]">
             <SectionHeading eyebrow="Questions, answered" title={<>Read before<br /><span className="italic text-emerald">you borrow.</span></>} copy="The things that matter, in plain language. More detail lives in the full FAQ." action={<LinkButton to="/faq" variant="outline" size="sm">Full FAQ <ArrowRight className="h-3.5 w-3.5" /></LinkButton>} />
             <FaqList />
           </div>
@@ -263,7 +263,7 @@ export function HomePage() {
       </section>
 
       <section className="shell py-20">
-        <div className="relative overflow-hidden rounded-[1.5rem] bg-emerald-deep px-6 py-12 text-white sm:px-10 lg:px-14">
+        <div data-reveal="scale" className="relative overflow-hidden rounded-[1.5rem] bg-emerald-deep px-6 py-12 text-white sm:px-10 lg:px-14">
           <div className="absolute -right-16 -top-20 h-72 w-72 rounded-full border border-gold/25" />
           <div className="absolute -bottom-20 right-24 h-56 w-56 rounded-full bg-gold/10 blur-2xl" />
           <div className="relative flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">

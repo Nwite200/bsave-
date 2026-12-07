@@ -6,6 +6,7 @@ import { dateTime, titleCase } from '../../lib/format'
 import type { Permission, Role, StaffUser, SystemSetting } from '../../types'
 import { Badge, Callout, Field, Modal, PageHeader, PageLoader, Spinner, Tabs } from '../../components/UI'
 import { useAuth } from '../../context/AuthContext'
+import { BiometricSettings } from '../../components/BiometricSettings'
 import { useToast } from '../../context/ToastContext'
 
 interface StaffData { staff: StaffUser[]; roles: Array<Role & { permissions: Permission[] }>; permissions: Permission[]; branches: Array<{ id: number; name: string; code: string }> }
@@ -93,6 +94,7 @@ export function AdminSettingsPage() {
   return (
     <div>
       <PageHeader title="System settings" copy="Brand, finance, compliance and AI configuration stored in the database, not hardcoded in the UI." badge={<Badge tone={data.regulatory.live_lending_enabled ? 'green' : 'gold'} dot>Regulatory: {data.regulatory.status}</Badge>} action={<button onClick={() => void save()} disabled={busy} className="btn-dark !py-2.5 !text-[10.5px]"><Save className="h-3.5 w-3.5" /> {busy ? 'Saving…' : 'Save settings'}</button>} />
+      <div className="mb-4"><BiometricSettings /></div>
       <div className="mb-4 grid gap-3 lg:grid-cols-2">
         <div className="rounded-[1.1rem] border border-gold/25 bg-gold-soft/50 p-5"><div className="flex items-center gap-2"><LockKeyhole className="h-4 w-4 text-[#8a6500]" /><p className="text-[11px] font-bold">Regulatory launch control</p></div><p className="mt-2 text-[9.5px] leading-5 text-muted">Live disbursement is gated by a server-side compliance key. Ordinary settings cannot enable it. Gate configured: <strong>{data.regulatory.compliance_gate_configured ? 'yes' : 'no'}</strong>. {data.regulatory.live_lending_enabled && <button onClick={() => void deactivate()} className="ml-1 font-bold text-danger underline">Disable now</button>}</p></div>
         <div className="rounded-[1.1rem] border border-emerald/15 bg-emerald-soft/40 p-5"><div className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-emerald" /><p className="text-[11px] font-bold">Protected keys</p></div><p className="mt-2 text-[9.5px] leading-5 text-muted">regulatory_status, live_lending_enabled and savings_collection_enabled are intentionally excluded from this form and cannot be changed through an ordinary administrator action.</p></div>

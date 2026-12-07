@@ -56,7 +56,7 @@ export function Field({ label, hint, error, children, className }: { label?: str
 
 export function SectionHeading({ eyebrow, title, copy, align = 'left', action }: { eyebrow?: string; title: ReactNode; copy?: ReactNode; align?: 'left' | 'center'; action?: ReactNode }) {
   return (
-    <div className={cn('flex flex-col gap-5 md:flex-row md:items-end md:justify-between', align === 'center' && 'md:flex-col md:items-center')}>
+    <div data-reveal className={cn('flex flex-col gap-5 md:flex-row md:items-end md:justify-between', align === 'center' && 'md:flex-col md:items-center')}>
       <div className={cn('max-w-2xl', align === 'center' && 'mx-auto text-center')}>
         {eyebrow && <p className="eyebrow mb-4">{eyebrow}</p>}
         <h2 className="display text-[2.1rem] leading-[1.02] sm:text-[2.8rem] lg:text-[3.2rem]">{title}</h2>
@@ -69,7 +69,7 @@ export function SectionHeading({ eyebrow, title, copy, align = 'left', action }:
 
 export function PageHeader({ title, copy, action, badge }: { title: string; copy?: string; action?: ReactNode; badge?: ReactNode }) {
   return (
-    <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div data-reveal className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <div className="mb-2 flex items-center gap-2">{badge}</div>
         <h1 className="display text-[2rem] leading-none sm:text-[2.55rem]">{title}</h1>

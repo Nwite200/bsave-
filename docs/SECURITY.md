@@ -4,6 +4,7 @@
 
 - Sanctum session auth, CSRF, secure session cookies in production, rate-limited login/recovery/AI, password hashing.
 - Optional 2FA challenge using hashed, expiring codes with attempt limits; staff MFA flag.
+- WebAuthn/passkey biometrics for customers and staff. Private keys remain in the device secure enclave; only public keys, credential IDs and counters are stored. Ceremony tokens are HMAC-signed, expire after two minutes and are single-use. Staff and customer portals are role-separated. Separate staff login gateway with audit logging.
 - Role and granular permission checks server-side; admin route group; customer middleware; query-level isolation.
 - Private document storage on the local disk outside the web root; streamed downloads with ownership/permission checks.
 - BVN/NIN only last-4 and hashes; no raw fingerprint or facial templates; no sensitive values in AI context.

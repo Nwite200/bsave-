@@ -19,6 +19,46 @@ class LendingWorkflowTest extends TestCase
         $this->seed();
     }
 
+    public function test_staff_login_is_separate_and_rejects_customer_accounts(): void
+    {
+        $this->postJson('/api/auth/staff/login', [
+            'email' => 'customer@budgets.ng',
+            'password' => 'BudgetS!Demo2026',
+        ])->assertStatus(422);
+
+        $this->postJson('/api/auth/staff/login', [
+            'email' => 'admin@budgets.ng',
+            'password' => 'BudgetS!Admin2026',
+        ])->assertOk()->assertJsonPath('portal', 'staff');
+    }
+
+    public function test_biometric_options_require_an_enrolled_credential_and_are_role_scoped(): void
+    {
+        $this->postJson('/api/auth/webauthn/login/options', [
+            'email' => 'admin@budgets.ng',
+            'portal' => 'staff',
+        ])->assertStatus(422);
+
+        $admin = User::where('email', 'admin@budgets.ng')->firstOrFail();
+        \App\Models\WebAuthnCredential::create([
+            'user_id' => $admin->id,
+            'name' => 'Test device',
+            'credential_id' => 'dGVzdC1jcmVkZW50aWFs',
+            'public_key' => 'test-public-key',
+            'counter' => 0,
+        ]);
+
+        $this->postJson('/api/auth/webauthn/login/options', [
+            'email' => 'admin@budgets.ng',
+            'portal' => 'staff',
+        ])->assertOk()->assertJsonStructure(['publicKey' => ['challenge', 'allowCredentials'], 'ceremony_token', 'destination']);
+
+        $this->postJson('/api/auth/webauthn/login/options', [
+            'email' => 'admin@budgets.ng',
+            'portal' => 'customer',
+        ])->assertStatus(422);
+    }
+
     public function test_customer_registration_creates_a_scoped_profile(): void
     {
         $response = $this->postJson('/api/auth/register', [

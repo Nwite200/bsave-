@@ -42,6 +42,11 @@ class User extends Authenticatable
         return $this->hasOne(Customer::class);
     }
 
+    public function webauthnCredentials()
+    {
+        return $this->hasMany(WebAuthnCredential::class);
+    }
+
     public function notifications()
     {
         return $this->hasMany(AppNotification::class);

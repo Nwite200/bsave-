@@ -6,6 +6,7 @@ import { date, money, NIGERIAN_STATES, titleCase } from '../../lib/format'
 import type { Customer } from '../../types'
 import { Badge, Callout, Field, PageHeader, PageLoader, Spinner, StatusBadge, Tabs } from '../../components/UI'
 import { useAuth } from '../../context/AuthContext'
+import { BiometricSettings } from '../../components/BiometricSettings'
 import { useToast } from '../../context/ToastContext'
 
 export function ProfilePage() {
@@ -49,6 +50,7 @@ export function ProfilePage() {
             <div className="flex items-center gap-3"><span className="grid h-12 w-12 place-items-center rounded-full bg-emerald text-[14px] font-bold text-white">{customer.first_name[0]}{customer.last_name[0]}</span><div><p className="text-[14px] font-bold">{customer.full_name ?? `${customer.first_name} ${customer.last_name}`}</p><p className="text-[9.5px] text-muted">{customer.email}</p></div></div>
             <div className="mt-5 space-y-2.5 border-t pt-4 text-[10.5px]">{[['Phone', customer.phone], ['Date of birth', date(customer.date_of_birth)], ['Employment', titleCase(customer.employment_type)], ['Monthly income', money(customer.monthly_income)], ['Branch', customer.branch?.name ?? 'Lagos Mainland']].map(([label, value]) => <div key={label} className="flex justify-between gap-3"><span className="text-muted">{label}</span><span className="text-right font-semibold">{value}</span></div>)}</div>
           </div>
+          <BiometricSettings />
           <div className="surface p-5"><div className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-emerald" /><p className="text-[11px] font-bold">Profile completeness</p></div><div className="mt-4 space-y-2 text-[10px]">{[['Identity', customer.kyc_status === 'verified'], ['Residential address', Boolean(customer.addresses?.length)], ['Employment details', Boolean(customer.employer_name || customer.employment_type !== 'employed')], ['Next of kin', Boolean(customer.next_of_kin_name)]].map(([label, done]) => <div key={label as string} className="flex items-center justify-between"><span className="text-muted">{label as string}</span><Badge tone={done ? 'green' : 'gold'}>{done ? 'Complete' : 'Pending'}</Badge></div>)}</div></div>
         </div>
 

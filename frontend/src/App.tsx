@@ -12,7 +12,7 @@ import {
   AboutPage, CalculatorPage, ComplaintsPage, ContactPage, EligibilityPage, FaqPage,
   HowItWorksPage, LegalPage, LoanProductPage, SavingsPage, SupportPage,
 } from './pages/public/PublicPages'
-import { ForgotPasswordPage, LoginPage, RegisterPage } from './pages/auth/AuthPages'
+import { ForgotPasswordPage, LoginPage, RegisterPage, StaffLoginPage } from './pages/auth/AuthPages'
 import { PortalDashboard } from './pages/portal/Dashboard'
 import { ApplicationsPage, ApplicationDetailPage, NewApplicationPage } from './pages/portal/Applications'
 import { LoanDetailPage, LoansPage } from './pages/portal/Loans'
@@ -42,7 +42,7 @@ const queryClient = new QueryClient({
 })
 
 function AdminOnly() {
-  return <RequireAuth admin><AdminLayout /></RequireAuth>
+  return <RequireAuth admin loginPath="/staff/login"><AdminLayout /></RequireAuth>
 }
 
 export default function App() {
@@ -71,6 +71,7 @@ export default function App() {
               </Route>
 
               <Route path="/login" element={<LoginPage />} />
+              <Route path="/staff/login" element={<StaffLoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 

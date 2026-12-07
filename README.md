@@ -10,6 +10,7 @@ A production-structured digital lending and financial planning platform for the 
 | --- | --- |
 | Public website | http://localhost:5180 |
 | Customer portal | http://localhost:5180/login → `/portal` |
+| Staff access gateway | http://localhost:5180/staff/login |
 | Admin command centre | http://localhost:5180/admin |
 | Laravel API | http://localhost:8000/api |
 | Health check | http://localhost:8000/up |
@@ -65,7 +66,8 @@ The original supplied Budget Save artwork is preserved at `frontend/public/brand
 
 ## What works
 
-- Registration, login, email/phone verification codes, optional email 2FA challenge, password reset, RBAC and audit logging.
+- Registration, customer login and a separate staff access gateway, email/phone verification codes, optional email 2FA, password reset, RBAC and audit logging.
+- WebAuthn biometric sign-in (Face ID, Touch ID, Android fingerprint, Windows Hello) for customers and staff, with device enrollment/revocation in security settings. Passwords remain the fallback.
 - Public calculator using the same backend pricing service as every application.
 - Personal/business products, immutable pricing snapshots, applications, maker-checker approval, customer agreement acceptance.
 - KYC profile, private document upload/review, manual verification with provider checks explicitly left in `awaiting_provider` state.
@@ -100,13 +102,15 @@ cd backend && php artisan test
 cd frontend && npm run build   # TypeScript build check
 ```
 
-Latest result: **15 tests, 63 assertions passing**, including the mandatory ₦100,000 / 6-month calculation, idempotent payments, customer isolation, maker-checker enforcement, regulatory blocking, balanced ledger and AI refusal of sensitive actions.
+Latest result: **17 tests, 74 assertions passing**, including the mandatory ₦100,000 / 6-month calculation, idempotent payments, customer isolation, maker-checker enforcement, regulatory blocking, balanced ledger and AI refusal of sensitive actions.
 
 ## Visual previews
 
 - [Brand intro](docs/previews/brand-intro.png)
 - [Landing page](docs/previews/landing.png)
 - [Mobile motion](docs/previews/mobile-motion.png)
+- [Staff access gateway](docs/previews/staff-login.png)
+- [Biometric enrollment](docs/previews/biometric-settings.png)
 - [Customer dashboard](docs/previews/customer-dashboard.png)
 - [Admin dashboard](docs/previews/admin-dashboard.png)
 - [Admin reports](docs/previews/admin-reports.png)

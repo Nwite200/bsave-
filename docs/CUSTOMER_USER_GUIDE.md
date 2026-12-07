@@ -4,6 +4,8 @@
 
 Register at `/register`, accept the terms/privacy notices, then verify your email and phone from **Identity & KYC**. Use a password of at least 10 characters.
 
+To enable fingerprint/Face ID sign-in, sign in with your password, open **Profile → Biometric sign-in** and follow the device prompt. On future visits, enter your email on the login page and tap “Use fingerprint / Face ID”. Passwords remain available as a fallback. Remove a lost device from the same panel.
+
 ## Apply for a loan
 
 1. Use the public **Calculator** to see interest, insurance, annual charge, total repayment, refundable deposit and monthly instalment.

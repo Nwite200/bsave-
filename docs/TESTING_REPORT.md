@@ -2,7 +2,7 @@
 
 ## Automated backend tests
 
-`cd backend && php artisan test` → **15 passed, 63 assertions**.
+`cd backend && php artisan test` → **17 passed, 74 assertions**.
 
 Covered:
 - Mandatory ₦100,000 / 6-month quote: interest ₦36,000; insurance ₦5,000; annual charge ₦2,500; total ₦143,500; deposit ₦10,000; monthly ₦23,916.67; final ₦23,916.65.
@@ -15,6 +15,8 @@ Covered:
 - Regulatory gate blocks live disbursement with HTTP 423.
 - Dashboard counts from seeded records; environment simulation flag.
 - Customer registration, scoped profile creation and consent records.
+- Separate staff login rejects customer credentials and accepts staff.
+- WebAuthn options require an enrolled credential and enforce staff/customer portal separation.
 - AI refuses approve/disburse commands.
 
 ## Frontend verification
@@ -37,6 +39,7 @@ Covered:
 - Run a VAPT and accessibility audit (WCAG 2.2 AA).
 - Load test with 100k customers/loans and verify index/query plans.
 - Test reminder scheduling and provider delivery with real sandbox credentials.
+- Test real Face ID/Touch ID and Android fingerprint enrollment on physical devices.
 - Test the intro/logo/phone motion on physical iOS Safari and low-end Android devices.
 - Validate exported CSVs in spreadsheet tooling and reconcile to ledger.
 

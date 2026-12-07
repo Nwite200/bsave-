@@ -13,7 +13,7 @@ interface LoginResult {
 interface AuthContextValue {
   user: User | null
   loading: boolean
-  login: (email: string, password: string) => Promise<LoginResult>
+  login: (email: string, password: string, portal?: 'customer' | 'staff') => Promise<LoginResult>
   verifyTwoFactor: (challengeToken: string, code: string) => Promise<User>
   register: (payload: RegisterPayload) => Promise<{ user: User; debugCode?: string | null }>
   logout: () => Promise<void>
@@ -52,9 +52,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => { void refresh() }, [refresh])
 
-  const login = useCallback(async (email: string, password: string) => {
+  const login = useCallback(async (email: string, password: string, portal: 'customer' | 'staff' = 'customer') => {
     await ensureCsrf()
-    const response = await api.post('/auth/login', { email, password })
+    const response = await api.post(portal === 'staff' ? '/auth/staff/login' : '/auth/login', { email, password })
     if (response.status === 202 && response.data.two_factor_required) {
       return {
         twoFactorRequired: true,

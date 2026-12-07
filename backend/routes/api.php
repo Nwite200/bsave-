@@ -24,6 +24,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\SavingsGoalController;
 use App\Http\Controllers\VoiceController;
+use App\Http\Controllers\WebAuthnController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('public')->group(function () {
@@ -39,6 +40,10 @@ Route::prefix('public')->group(function () {
 Route::prefix('auth')->group(function () {
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:6,1');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+    Route::post('/staff/login', [AuthController::class, 'staffLogin'])->middleware('throttle:10,1');
+    Route::post('/webauthn/login/options', [WebAuthnController::class, 'loginOptions'])->middleware('throttle:10,1');
+    Route::post('/webauthn/login', [WebAuthnController::class, 'login'])->middleware('throttle:10,1');
+    Route::post('/webauthn/register', [WebAuthnController::class, 'register'])->middleware('throttle:10,1');
     Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:5,1');
     Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:5,1');
     Route::post('/two-factor/verify', [AuthController::class, 'verifyTwoFactor'])->middleware('throttle:10,1');
@@ -50,6 +55,9 @@ Route::prefix('auth')->group(function () {
         Route::post('/email/verify', [AuthController::class, 'verifyEmail']);
         Route::post('/phone/send-code', [AuthController::class, 'sendPhoneCode'])->middleware('throttle:3,1');
         Route::post('/phone/verify', [AuthController::class, 'verifyPhone']);
+        Route::get('/webauthn', [WebAuthnController::class, 'status']);
+        Route::post('/webauthn/register/options', [WebAuthnController::class, 'registerOptions'])->middleware('throttle:6,1');
+        Route::delete('/webauthn/{credential}', [WebAuthnController::class, 'destroy']);
     });
 });
 

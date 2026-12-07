@@ -12,6 +12,7 @@ import { useAuth } from '../context/AuthContext'
 import { api } from '../lib/api'
 import { cn, initials, money, titleCase } from '../lib/format'
 import { AiAssistant } from '../components/AiAssistant'
+import { ScrollMotion } from '../components/ScrollMotion'
 
 interface NavItem { to: string; label: string; icon: typeof Gauge; permission?: string; end?: boolean }
 interface NavGroup { label: string; items: NavItem[] }
@@ -75,6 +76,7 @@ export function AdminLayout() {
 
   return (
     <div className="min-h-screen bg-cream">
+      <ScrollMotion />
       <aside className={cn('fixed inset-y-0 left-0 z-50 flex w-[264px] flex-col bg-[#08281b] text-white transition-transform duration-300 lg:translate-x-0', mobileOpen ? 'translate-x-0' : '-translate-x-full')}>
         <div className="flex h-[76px] shrink-0 items-center justify-between border-b border-white/10 px-5">
           <BrandLogo to="/admin" variant="light" size="sm" />

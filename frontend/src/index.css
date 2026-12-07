@@ -288,6 +288,22 @@ html.intro-active, html.intro-active body { overflow: hidden; }
   .scroll-copy { font-size: clamp(2.3rem, 10vw, 3.3rem); }
 }
 
+
+/* ---------- Page-wide restrained scroll motion ---------- */
+.scroll-progress { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 65; pointer-events: none; background: transparent; }
+.scroll-progress span { display: block; height: 100%; width: 100%; transform: scaleX(0); transform-origin: 0 50%; background: linear-gradient(90deg, var(--color-emerald), var(--color-gold) 72%, #ffe3a0); }
+.js-motion [data-reveal], .js-motion .reveal-item { opacity: 0; transform: translate3d(0, 24px, 0); transition: opacity 760ms cubic-bezier(.22,1,.36,1), transform 760ms cubic-bezier(.22,1,.36,1); will-change: opacity, transform; }
+.js-motion [data-reveal="left"] { transform: translate3d(-26px, 0, 0); }
+.js-motion [data-reveal="right"] { transform: translate3d(26px, 0, 0); }
+.js-motion [data-reveal="scale"] { transform: scale(.97); }
+.js-motion [data-reveal].is-revealed, .js-motion .reveal-item.is-revealed { opacity: 1; transform: none; }
+.btn svg:last-child { transition: transform 220ms cubic-bezier(.22,1,.36,1); }
+.btn:hover svg:last-child { transform: translateX(2px); }
+@media (max-width: 767px) {
+  .js-motion [data-reveal], .js-motion .reveal-item { transform: translate3d(0, 14px, 0); }
+  .js-motion [data-reveal="left"], .js-motion [data-reveal="right"] { transform: translate3d(0, 14px, 0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   .brand-logo.is-celebrating .logo-mark, .brand-logo.is-celebrating .coin, .brand-logo.is-celebrating .arrow, .brand-logo.is-celebrating .sparkle, .brand-logo.is-celebrating .brand-image, .brand-logo.is-celebrating .brand-shimmer::after, .brand-logo.is-celebrating .brand-arrow, .brand-logo.is-celebrating .brand-reflection { animation: none !important; }
@@ -295,6 +311,8 @@ html.intro-active, html.intro-active body { overflow: hidden; }
   .brand-intro-rule { width: 210px !important; animation: none !important; }
   .phone-frame, .phone-float-a, .phone-float-b { transform: none !important; }
   .scroll-word { color: #fff !important; }
+  .js-motion [data-reveal], .js-motion .reveal-item { opacity: 1 !important; transform: none !important; }
+  .scroll-progress { display: none; }
 }
 
 @media print {

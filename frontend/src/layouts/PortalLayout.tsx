@@ -11,6 +11,7 @@ import { useAuth } from '../context/AuthContext'
 import { api } from '../lib/api'
 import { cn, initials } from '../lib/format'
 import { AiAssistant } from '../components/AiAssistant'
+import { ScrollMotion } from '../components/ScrollMotion'
 
 const items = [
   { to: '/portal', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -47,6 +48,7 @@ export function PortalLayout() {
 
   return (
     <div className="min-h-screen bg-cream">
+      <ScrollMotion />
       <div className="fixed inset-y-0 left-0 z-40 hidden w-[248px] border-r bg-paper lg:flex lg:flex-col">
         <div className="flex h-[78px] items-center border-b px-6"><BrandLogo to="/portal" size="sm" /></div>
         <div className="flex-1 overflow-y-auto px-4 py-6">

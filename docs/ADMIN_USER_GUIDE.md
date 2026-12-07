@@ -2,7 +2,9 @@
 
 ## Access
 
-Sign in at `/login` with a staff account. The role determines visible navigation and server permissions. Demo super admin: `admin@budgets.ng` / `BudgetS!Admin2026`.
+Staff sign in at the dedicated gateway `/staff/login` — customer accounts are rejected there. The role determines visible navigation and server permissions. Demo super admin: `admin@budgets.ng` / `BudgetS!Admin2026`.
+
+After signing in, open **System settings → Biometric sign-in** to enroll this device’s fingerprint/Face ID/Windows Hello. Keep password sign-in as the fallback and remove lost devices from the same panel.
 
 ## Daily workflow
 
