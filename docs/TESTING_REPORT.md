@@ -35,6 +35,7 @@ Covered:
 - Campaign cards remain fully legible on desktop and mobile; brand value cards are illustrative only.
 - Intro is visible on consecutive full reloads and the footer replay control restores it without a reload.
 - Every logo click mounts the global logo-burst overlay and delays navigation long enough to see it.
+- Global loader verified on public navigation, customer login, admin navigation and AI messages; clears after completion or failure and respects reduced motion.
 - Inner pages receive automatic card reveals and campaign bands (loans, calculator, savings, how-it-works, eligibility, about).
 
 ## Manual checks still recommended

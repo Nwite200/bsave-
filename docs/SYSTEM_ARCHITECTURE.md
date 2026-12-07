@@ -25,6 +25,7 @@ Browser / PWA / future Flutter
 - **Operations:** collections, reminder engine, communications, complaints/support, reports.
 - **Savings & Goals:** planning-only goals and planned contributions. Never a deposit account.
 - **AI:** deterministic intent/tool layer, optional self-hosted model, conversation and action logs.
+- **Global loading:** one provider, one real-logo loader, navigation observer, Axios interceptors and contextual operation messages. See `GLOBAL_LOADING.md`.
 
 ## Key services
 

@@ -44,6 +44,25 @@ export function AboutPage() {
         </div>
       </div>
 
+
+      <div className="mt-16 grid items-center gap-8 lg:grid-cols-[.82fr_1.18fr]">
+        <div data-reveal="left" className="relative overflow-hidden rounded-[1.5rem] bg-emerald-deep">
+          <img src="/brand/lifestyle-phone.jpg" alt="A customer using the Budget S mobile experience" className="h-[520px] w-full object-cover object-[center_18%] sm:h-[560px]" loading="lazy" />
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/80 to-transparent p-5">
+            <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-gold">Designed for the hand</p>
+            <p className="mt-1 text-[13px] font-semibold text-white">Applications, KYC, repayments and goals in one quiet surface.</p>
+          </div>
+        </div>
+        <div data-reveal="right">
+          <p className="eyebrow">The product in your hand</p>
+          <h2 className="display mt-4 text-[2.4rem] leading-[0.98] sm:text-[3rem]">Quiet on the surface.<br /><span className="italic text-emerald">Accountable</span> underneath.</h2>
+          <p className="mt-4 max-w-lg text-[12.5px] leading-6 text-muted">The customer experience is mobile-first by design. A clear dashboard, a visible repayment schedule, a private identity vault and a savings planner — all backed by the same secure API and audit trail as the staff command centre.</p>
+          <div className="mt-6 grid max-w-md grid-cols-2 gap-2">
+            {[['One API', 'Web, PWA, Android'], ['Same records', 'No duplicate data'], ['Private KYC', 'Restricted access'], ['Ledger-backed', 'Every posting']].map(([title, copy]) => <div key={title} className="rounded-lg border bg-paper p-3"><p className="text-[10px] font-bold">{title}</p><p className="mt-1 text-[8.5px] uppercase tracking-[0.08em] text-muted">{copy}</p></div>)}
+          </div>
+          <div className="mt-6 flex flex-wrap gap-2"><LinkButton to="/register" variant="dark">Open your account</LinkButton><LinkButton to="/loans/personal" variant="outline">Explore personal loans</LinkButton></div>
+        </div>
+      </div>
       <div id="regulation" className="mt-20 scroll-mt-28 rounded-[1.35rem] border bg-paper p-6 sm:p-9">
         <div className="grid gap-8 lg:grid-cols-[.8fr_1.2fr]">
           <div><Badge tone="gold" dot>Regulatory position</Badge><h2 className="display mt-4 text-[2rem] leading-none">What we are.<br />What we are not.</h2></div>
@@ -102,7 +121,20 @@ export function LoanProductPage({ category }: { category: 'personal' | 'business
             </div>
             <div className="mt-8 flex flex-wrap gap-3"><LinkButton to="/register" variant="dark">Start application</LinkButton><LinkButton to="/calculator" variant="outline">Calculate cost</LinkButton></div>
           </div>
-          <LoanCalculatorCard products={filtered} initialAmount={isBusiness ? 500000 : 100000} initialMonths={isBusiness ? 9 : 6} title={isBusiness ? 'Business loan studio' : 'Personal loan studio'} />
+          {isBusiness ? (
+            <LoanCalculatorCard products={filtered} initialAmount={500000} initialMonths={9} title="Business loan studio" />
+          ) : (
+            <div className="relative min-h-[540px] overflow-hidden rounded-[1.5rem] border border-emerald/20 bg-emerald-deep shadow-[0_28px_70px_rgba(7,40,25,.18)]">
+              <img src="/brand/personal-loans-lifestyle.jpg" alt="A person using a phone surrounded by a fan of naira notes" className="absolute inset-0 h-full w-full object-cover object-[center_38%]" />
+              <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/10 to-transparent" />
+              <div className="absolute left-4 top-4 flex flex-wrap gap-2"><Badge tone="gold" dot>Illustrative</Badge><Badge tone="green">Built for real life</Badge></div>
+              <div className="absolute inset-x-4 bottom-4 rounded-xl border border-white/10 bg-ink/80 p-4 text-white backdrop-blur-md">
+                <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-gold">Personal financing</p>
+                <p className="display mt-2 text-[1.9rem] leading-[0.95]">Life happens.<br /><span className="italic text-gold">Your plan keeps moving.</span></p>
+                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[8.5px] uppercase tracking-[0.08em] text-white/45"><span>From ₦20,000</span><span>1–24 months</span><span>Refundable 10% deposit</span></div>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
@@ -140,6 +172,16 @@ export function LoanProductPage({ category }: { category: 'personal' | 'business
             <Callout tone="warning">Approval is never guaranteed. Applications are assessed on affordability, documentation and responsible lending criteria.</Callout>
           </div>
         </div>
+        {!isBusiness && (
+          <section className="mt-16">
+            <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div><p className="eyebrow">Model the repayment</p><h2 className="display mt-3 text-[2.2rem] leading-none">See the full cost first.</h2></div>
+              <p className="max-w-sm text-[11px] leading-5 text-muted">The same decimal-safe engine used by every application. The security deposit is shown separately because it is refundable.</p>
+            </div>
+            <LoanCalculatorCard products={filtered} initialAmount={100000} initialMonths={6} title="Personal loan studio" />
+          </section>
+        )}
+
         <InnerPageCampaign
           eyebrow="Built for the real world"
           title="Clear cost."

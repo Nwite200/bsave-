@@ -77,6 +77,7 @@ The original supplied Budget Save artwork is preserved at `frontend/public/brand
 - Admin dashboard with live database metrics, customers, KYC, applications, loans, payments, collections, overdue, guarantors, deposits, insurance, products, reports, staff, permissions, audit logs and settings.
 - Configurable reminder engine (`reminders:dispatch`) with dedupe and communication logs; scheduler registered in `routes/console.php`.
 - AI assistant in public, customer and admin modes with deterministic tools, role checks, sensitive-action refusal and optional Ollama fallback.
+- One global Budget S loading identity for navigation, API actions, uploads, reports, payments and AI operations, with contextual messages and a safe minimum display time.
 
 ## Deliberately not live
 
@@ -129,6 +130,7 @@ Latest result: **17 tests, 74 assertions passing**, including the mandatory ₦1
 - [Testing report](docs/TESTING_REPORT.md)
 - [Admin guide](docs/ADMIN_USER_GUIDE.md)
 - [Customer guide](docs/CUSTOMER_USER_GUIDE.md)
+- [Global loading identity](docs/GLOBAL_LOADING.md)
 - [Regulatory launch checklist](docs/REGULATORY_LAUNCH_CHECKLIST.md)
 
 ## Important product note

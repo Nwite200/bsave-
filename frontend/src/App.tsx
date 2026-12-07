@@ -3,6 +3,8 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ToastProvider } from './context/ToastContext'
 import { BrandIntro } from './components/BrandIntro'
 import { LogoBurst } from './components/LogoBurst'
+import { BudgetSLoadingProvider } from './components/loading/LoadingProvider'
+import { NavigationLoading } from './components/loading/NavigationLoading'
 import { AuthProvider } from './context/AuthContext'
 import { PublicLayout } from './layouts/PublicLayout'
 import { PortalLayout } from './layouts/PortalLayout'
@@ -49,11 +51,13 @@ function AdminOnly() {
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
+      <BudgetSLoadingProvider>
       <BrowserRouter>
         <AuthProvider>
           <ToastProvider>
             <BrandIntro />
             <LogoBurst />
+            <NavigationLoading />
             <Routes>
               <Route element={<PublicLayout />}>
                 <Route path="/" element={<HomePage />} />
@@ -126,6 +130,7 @@ export default function App() {
           </ToastProvider>
         </AuthProvider>
       </BrowserRouter>
+      </BudgetSLoadingProvider>
     </QueryClientProvider>
   )
 }

@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { globalLoading, messageForRequest } from '../components/loading/loadingBus'
 
 export const api = axios.create({
   baseURL: '/api',
@@ -16,11 +17,33 @@ export async function ensureCsrf() {
   await axios.get('/sanctum/csrf-cookie', { withCredentials: true })
 }
 
+type LoadingConfig = { _budgetLoading?: boolean }
+api.interceptors.request.use((config) => {
+  const message = messageForRequest(config.method ?? 'get', config.url ?? '')
+  if (message) {
+    ;(config as typeof config & LoadingConfig)._budgetLoading = true
+    globalLoading.start(message, (config.method ?? 'get').toLowerCase() === 'get' ? 'compact' : 'full')
+  }
+  return config
+})
+
+api.interceptors.response.use(
+  (response) => {
+    if ((response.config as typeof response.config & LoadingConfig)._budgetLoading) globalLoading.stop()
+    return response
+  },
+  (error) => {
+    if (axios.isAxiosError(error) && (error.config as typeof error.config & LoadingConfig)?._budgetLoading) globalLoading.stop()
+    return Promise.reject(error)
+  },
+)
+
 api.interceptors.response.use(undefined, async (error: unknown) => {
   if (axios.isAxiosError(error) && error.response?.status === 419) {
     const config = error.config as (typeof error.config & { _csrfRetry?: boolean }) | undefined
     if (config && !config._csrfRetry) {
       config._csrfRetry = true
+      ;(config as typeof config & LoadingConfig)._budgetLoading = false
       await ensureCsrf()
       return api.request(config)
     }
