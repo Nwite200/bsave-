@@ -194,6 +194,7 @@ Latest result: **27 tests, 129 assertions passing**, including the mandatory ₦
 - [Cloudflare migration master plan](docs/CLOUDFLARE_MIGRATION_MASTER_PLAN.md)
 - [Cloudflare staging health skeleton](https://budget-s-api-staging.blisslegacyfiles.workers.dev) (non-financial Phase 1)
 - [Cloudflare-native architecture audit](docs/CLOUDFLARE_NATIVE_ARCHITECTURE.md)
+- [D1 financial integrity assessment](docs/D1_FINANCIAL_INTEGRITY_REPORT.md)
 - [Android application](docs/ANDROID.md)
 - [Android QA report](docs/ANDROID_QA_REPORT.md)
 - [Standalone staging QA APK](docs/ANDROID_STAGING_QA.md)

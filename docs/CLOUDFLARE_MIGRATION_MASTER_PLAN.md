@@ -273,9 +273,13 @@ Infrastructure as code will use Wrangler configuration per environment and gener
 - No D1, R2, Queue, Workflow, Durable Object, DNS or production resource created yet.
 - **Gate:** architecture/environment review before the D1 financial prototype.
 
-### Phase 2 — D1 financial integrity prototype (mandatory)
+### Phase 2 — D1 financial integrity prototype (local pass; D1 not approved)
 
-Implement a standalone prototype and tests for atomic batches, double-entry posting, concurrent repayments, idempotency, unique references, partial/full/early repayment, reversals, guarded conditional transitions, FK/check constraints, rollback, backup/restore, consistency and realistic load. Produce `docs/D1_FINANCIAL_INTEGRITY_REPORT.md`. If any critical test fails, stop and propose alternatives; do not silently substitute another database.
+A standalone prototype exists in `workers/d1-integrity` with D1 migrations, integer-kobo finance logic and 10/10 local integrity tests. Results and blockers are recorded in **[D1_FINANCIAL_INTEGRITY_REPORT.md](D1_FINANCIAL_INTEGRITY_REPORT.md)**.
+
+Local results cover atomic batch rollback, double entry, idempotency, concurrent repayments (with an explicit operation-token guard), partial/full repayment, early settlement, ledger reversal, constraints, manual rollback, export/restore and a 30-request local load sample.
+
+D1 remains **not approved** because remote concurrency, remote backup/Time Travel, remote load and full loan/schedule reversal parity are not yet verified. A zero-row D1 `UPDATE` did not abort the batch until an explicit operation-token guard was added. This is a mandatory design constraint.
 
 ### Phase 3 — Workers API
 

@@ -20,3 +20,9 @@ docs/previews/qa-*.png
 workers/api/node_modules/
 workers/api/.wrangler/
 workers/api/.dev.vars
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+workers/d1-integrity/node_modules/
+workers/d1-integrity/.wrangler/
+workers/d1-integrity/.dev.vars

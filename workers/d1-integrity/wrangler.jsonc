@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "budget-s-d1-integrity",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-22",
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "budget-s-d1-integrity",
+      "database_id": "691a13cd-d027-41ce-a208-a4cdbf03582b"
+    }
+  ]
+}
