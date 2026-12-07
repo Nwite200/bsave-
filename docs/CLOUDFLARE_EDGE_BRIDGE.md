@@ -35,6 +35,17 @@ not in the browser bundle, Git or the Android APK.
 - No browser console errors during the verified login.
 - No staging secret is present in frontend source or APK.
 
+## Git-connected Cloudflare build
+
+Use the root `package.json` build command:
+
+```bash
+npm run build
+# -> npm --prefix frontend ci && npm --prefix frontend run build
+```
+
+The Worker assets directory is `frontend/dist`. Do not commit `frontend/dist`; let Cloudflare build it. Deploy command: `npx wrangler deploy`.
+
 ## Limits
 
 This is a temporary bridge to the Laravel staging backend. It does **not** make
