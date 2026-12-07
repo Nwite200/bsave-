@@ -1,6 +1,8 @@
 # Budget S — Cloudflare-Native Migration Master Plan
 
-**Status:** Phase 0 complete. Phase 1 staging health skeleton deployed; financial API, D1, R2, Queues and production not started.
+**Status:** Phase 0 complete. Phase 1 staging health skeleton deployed; a staging auth slice exists. Financial API, R2, Queues and production are not started.
+
+> **Product-direction update (2026-12-07):** Budget S is being expanded from a lending platform into a digital banking platform through a licensed partner. The banking product, partner requirements, architecture, D1 banking test plan, migration plan, operations model and regulatory dependencies are in **[banking/README.md](banking/README.md)**. That pack must be reviewed before any banking implementation. This migration plan remains the infrastructure and parity track.
 **Decision:** Budget S will move to Cloudflare Workers, Workers Static Assets, D1 (subject to the mandatory financial-integrity gate), R2, Queues, Workflows, Cron Triggers, Durable Objects where justified, and Cloudflare security services.
 **Reference implementation:** Laravel 12 + PostgreSQL 16 remains the source of truth until parity verification is complete.
 **No production deployment, DNS change, data migration or paid resource has been performed.**
@@ -18,6 +20,8 @@
 7. The existing Android QA APK and Laravel staging endpoint remain functional until a Workers staging API has passed verification.
 8. Every phase has a reviewable deliverable and an approval gate.
 9. Untested functionality is never marked complete.
+10. No banking feature is implemented before the [banking planning pack](banking/README.md) is reviewed and a licensed partner is selected.
+11. No simulated bank account, balance, deposit, transfer or withdrawal is created in any customer-facing environment.
 
 ---
 
