@@ -290,6 +290,8 @@ html.intro-active, html.intro-active body { overflow: hidden; }
 
 
 /* ---------- Page-wide restrained scroll motion ---------- */
+@keyframes page-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.page-enter { animation: page-enter 520ms cubic-bezier(.22,1,.36,1) both; }
 .scroll-progress { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 65; pointer-events: none; background: transparent; }
 .scroll-progress span { display: block; height: 100%; width: 100%; transform: scaleX(0); transform-origin: 0 50%; background: linear-gradient(90deg, var(--color-emerald), var(--color-gold) 72%, #ffe3a0); }
 .js-motion [data-reveal], .js-motion .reveal-item { opacity: 0; transform: translate3d(0, 24px, 0); transition: opacity 760ms cubic-bezier(.22,1,.36,1), transform 760ms cubic-bezier(.22,1,.36,1); will-change: opacity, transform; }
@@ -354,6 +356,7 @@ html.intro-active, html.intro-active body { overflow: hidden; }
   .scroll-word { color: #fff !important; }
   .js-motion [data-reveal], .js-motion .reveal-item { opacity: 1 !important; transform: none !important; }
   .scroll-progress { display: none; }
+  .page-enter { animation: none; }
 }
 
 @media print {

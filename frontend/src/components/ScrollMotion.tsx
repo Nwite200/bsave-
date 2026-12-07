@@ -36,6 +36,14 @@ export function ScrollMotion() {
       observed.push(el)
     })
 
+    document.querySelectorAll('[data-auto-reveal] .surface').forEach((el, index) => {
+      if (el.classList.contains('reveal-item')) return
+      el.classList.add('reveal-item')
+      ;(el as HTMLElement).style.transitionDelay = `${Math.min(index, 6) * 45}ms`
+      observer.observe(el)
+      observed.push(el)
+    })
+
     document.querySelectorAll('[data-reveal-stagger]').forEach((container) => {
       Array.from(container.children).forEach((child, index) => {
         if (!(child instanceof HTMLElement)) return

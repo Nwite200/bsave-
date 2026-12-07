@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext'
 import { usePublicConfig } from '../hooks/usePublicConfig'
 import { AiAssistant } from '../components/AiAssistant'
 import { ScrollMotion } from '../components/ScrollMotion'
+import { replayBrandIntro } from '../components/BrandIntro'
 import { cn } from '../lib/format'
 
 const nav = [
@@ -81,7 +82,9 @@ export function PublicLayout() {
         )}
       </header>
 
-      <main className="min-h-[60vh]"><Outlet /></main>
+      <main className="relative min-h-[60vh]" data-auto-reveal={location.pathname !== '/' ? '' : undefined}>
+        <div key={location.pathname} className="page-enter"><Outlet /></div>
+      </main>
 
       <footer className="mt-24 bg-ink text-white">
         <div className="shell py-14">
@@ -122,7 +125,7 @@ export function PublicLayout() {
             </p>
             <div className="mt-5 flex flex-col gap-3 text-[10px] text-white/35 sm:flex-row sm:items-center sm:justify-between">
               <p>© {new Date().getFullYear()} {config?.brand.legal_name ?? 'Budget S'}. All rights reserved.</p>
-              <p className="flex items-center gap-4">NDPA 2023 · FCCPC consumer protection · <Link to="/staff/login" className="text-white/45 underline-offset-2 hover:text-white hover:underline">Staff access</Link> · <a href="/?intro=1" className="text-white/45 underline-offset-2 hover:text-white hover:underline">Replay brand animation</a></p>
+              <p className="flex items-center gap-4">NDPA 2023 · FCCPC consumer protection · <Link to="/staff/login" className="text-white/45 underline-offset-2 hover:text-white hover:underline">Staff access</Link> · <button type="button" onClick={replayBrandIntro} className="text-gold underline-offset-2 hover:text-white hover:underline">Replay brand animation</button></p>
             </div>
           </div>
         </div>

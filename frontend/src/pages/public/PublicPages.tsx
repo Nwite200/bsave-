@@ -13,12 +13,13 @@ import { usePublicConfig } from '../../hooks/usePublicConfig'
 import { Badge, Callout, Field, LinkButton, PageHeader, SectionHeading, Spinner } from '../../components/UI'
 import { LoanCalculatorCard, useQuote } from '../../components/LoanCalculatorCard'
 import { useAuth } from '../../context/AuthContext'
+import { InnerPageCampaign } from '../../components/InnerPageCampaign'
 import { useToast } from '../../context/ToastContext'
 
 export function AboutPage() {
   const { data: config } = usePublicConfig()
   return (
-    <div className="shell py-14 lg:py-20">
+    <div data-reveal className="shell py-14 lg:py-20">
       <div className="grid gap-12 lg:grid-cols-[1.15fr_.85fr]">
         <div>
           <p className="eyebrow">About Budget S</p>
@@ -54,6 +55,18 @@ export function AboutPage() {
           Live lending is disabled. The platform cannot bypass this through an ordinary administrator setting; activation requires an out-of-band compliance gate key and evidence of the required authorisation. See the regulatory launch checklist in the project documentation.
         </Callout>
       </div>
+
+      <InnerPageCampaign
+        eyebrow="The operating idea"
+        title="Built for trust."
+        highlight="Not for theatre."
+        copy="Every screen is designed around a simple promise: show the real cost, protect the customer's identity, and keep a human accountable for the decision."
+        primaryLabel="Explore the products"
+        primaryTo="/loans/personal"
+        secondaryLabel="Read the FAQ"
+        secondaryTo="/faq"
+        cards={[{ label: 'Records', value: 'Audited', note: 'Actor + IP' }, { label: 'Books', value: 'Balanced', note: 'Double entry' }, { label: 'Decisions', value: 'Human', note: 'Maker-checker' }, { label: 'Live lending', value: 'Off', note: 'Until authorised' }]}
+      />
     </div>
   )
 }
@@ -95,7 +108,7 @@ export function LoanProductPage({ category }: { category: 'personal' | 'business
       <div className="shell py-16">
         <SectionHeading eyebrow="Available products" title={<>Choose the shape<br />of your <span className="italic text-emerald">repayment.</span></>} copy="Product pricing is captured with every application. Later product changes never alter an approved loan's historical terms." />
         {isLoading ? <div className="mt-8 flex items-center gap-2 text-[12px] text-muted"><Spinner /> Loading products…</div> : (
-          <div className="mt-8 grid gap-4 md:grid-cols-2">
+          <div data-reveal-stagger className="mt-8 grid gap-4 md:grid-cols-2">
             {filtered.map((product) => (
               <article key={product.id} className="surface p-6">
                 <div className="flex items-start justify-between gap-3"><div><p className="text-[9px] font-bold uppercase tracking-[0.14em] text-emerald">{product.category} · {product.min_duration_months}–{product.max_duration_months} months</p><h3 className="mt-2 text-[18px] font-bold">{product.name}</h3></div><span className="rounded-full bg-cream px-2.5 py-1 text-[9px] font-bold text-muted">{percent(Number(product.monthly_interest_rate) * 100)} / mo</span></div>
@@ -126,6 +139,17 @@ export function LoanProductPage({ category }: { category: 'personal' | 'business
             <Callout tone="warning">Approval is never guaranteed. Applications are assessed on affordability, documentation and responsible lending criteria.</Callout>
           </div>
         </div>
+        <InnerPageCampaign
+          eyebrow="Built for the real world"
+          title="Clear cost."
+          highlight="Human decision."
+          copy="Every application carries the full repayment schedule, the refundable deposit and the approval trail. No hidden charges and no automated approval theatre."
+          primaryLabel="Start an application"
+          primaryTo="/register"
+          secondaryLabel="Read eligibility"
+          secondaryTo="/eligibility"
+          cards={[{ label: 'Monthly interest', value: '6%', note: 'Simple interest' }, { label: 'Refundable deposit', value: '10%', note: 'Held separately' }, { label: 'Decision', value: 'Human', note: 'Maker-checker' }, { label: 'Live lending', value: 'Off', note: 'Simulation mode' }]}
+        />
       </div>
     </>
   )
@@ -188,6 +212,17 @@ export function CalculatorPage() {
           </div>
 
           {quote && <ScheduleTable quote={quote} />}
+      <InnerPageCampaign
+        eyebrow="A calculator with receipts"
+        title="See the whole number."
+        highlight="Then decide."
+        copy="The illustration, application and administrative quote all call the same decimal-safe engine. The deposit is shown separately because it is refundable, not income."
+        primaryLabel="Open an account"
+        primaryTo="/register"
+        secondaryLabel="Talk to support"
+        secondaryTo="/contact"
+        cards={[{ label: 'Interest', value: '₦36k', note: 'On ₦100k / 6 months' }, { label: 'Insurance', value: '₦5k', note: 'One-off' }, { label: 'Annual charge', value: '₦2.5k', note: 'Prorated' }, { label: 'Total repayment', value: '₦143.5k', note: 'Illustrative' }]}
+      />
         </div>
       </div>
     </div>
@@ -217,7 +252,7 @@ export function HowItWorksPage() {
         <h1 className="display mt-4 text-[clamp(3rem,5.5vw,5rem)] leading-[0.93]">Every step,<br /><span className="italic text-emerald">accounted for.</span></h1>
         <p className="mt-5 text-[14px] leading-7 text-muted">A loan is a sequence of decisions, not a single button. Here is exactly how Budget S handles each one.</p>
       </div>
-      <div className="mt-12 grid gap-4 lg:grid-cols-2">
+      <div data-reveal-stagger className="mt-12 grid gap-4 lg:grid-cols-2">
         {[
           { n: '01', icon: Wallet, title: 'Model the decision', copy: 'Use the public calculator or product studio. You see principal, interest, insurance, annual charge, total repayment and the refundable deposit before creating an account.', detail: 'Same backend engine as staff quoting' },
           { n: '02', icon: UserCheck, title: 'Build your profile', copy: 'Register, verify your phone and email, add your address, employment or business details, then submit identity documents through the private KYC process.', detail: 'Data-minimised and access-controlled' },
@@ -238,6 +273,17 @@ export function HowItWorksPage() {
         <div><p className="text-[14px] font-bold">Ready to see your numbers?</p><p className="mt-1 text-[11px] text-muted">No credit check to use the calculator.</p></div>
         <LinkButton to="/calculator" variant="dark">Open calculator</LinkButton>
       </div>
+      <InnerPageCampaign
+        eyebrow="A process you can audit"
+        title="Four moves."
+        highlight="No mystery."
+        copy="From the first calculation to the signed agreement, every step has an owner, a status and a record. Sensitive actions cannot be approved by the same person who prepared them."
+        primaryLabel="Check eligibility"
+        primaryTo="/eligibility"
+        secondaryLabel="Calculate first"
+        secondaryTo="/calculator"
+        cards={[{ label: 'Step 01', value: 'Model', note: 'Full cost' }, { label: 'Step 02', value: 'Verify', note: 'Private KYC' }, { label: 'Step 03', value: 'Review', note: 'Independent' }, { label: 'Step 04', value: 'Accept', note: 'Clear terms' }]}
+      />
     </div>
   )
 }
@@ -253,6 +299,17 @@ export function EligibilityPage() {
           <Callout tone="warning" title="Responsible borrowing">Only borrow what you can repay comfortably. If your circumstances change, contact support early. We prefer a workable plan to a punitive one.</Callout>
         </div>
       </div>
+      <InnerPageCampaign
+        eyebrow="Borrow responsibly"
+        title="Meet the basics."
+        highlight="Keep the plan real."
+        copy="Eligibility is not a promise of approval. Affordability, documentation and identity verification still determine the outcome. Only borrow what the repayment schedule can absorb."
+        primaryLabel="Run the numbers"
+        primaryTo="/calculator"
+        secondaryLabel="Prepare your documents"
+        secondaryTo="/how-it-works"
+        cards={[{ label: 'Age', value: '18+', note: 'Nigerian resident' }, { label: 'Identity', value: 'KYC', note: 'Private review' }, { label: 'Income', value: 'Proof', note: 'Verifiable' }, { label: 'Deposit', value: '10%', note: 'Refundable' }]}
+      />
     </div>
   )
 }
@@ -288,12 +345,23 @@ export function SavingsPage() {
       </section>
       <div className="shell py-16">
         <SectionHeading eyebrow="What you can plan" title={<>Goals with <span className="italic text-emerald">texture.</span></>} copy="Every category can hold its own target date, contribution frequency and supporting context." />
-        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div data-reveal-stagger className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {[[Home, 'Property'], [Landmark, 'Land'], [Building2, 'House'], [GraduationCap, 'Education'], [BriefcaseBusiness, 'Business'], [Wallet, 'Emergency'], [Target, 'Personal'], [Sparkles, 'Custom']].map(([Icon, label]) => <div key={label as string} className="surface flex items-center gap-3 p-4"><span className="grid h-9 w-9 place-items-center rounded-full bg-emerald-soft text-emerald"><Icon className="h-4 w-4" /></span><p className="text-[11px] font-bold">{label as string}</p></div>)}
         </div>
         <div className="mt-14 grid gap-6 lg:grid-cols-3">
           {[['Multiple goals', 'Keep a property fund, rent plan and emergency reserve side by side.'], ['Smart contribution view', 'See suggested daily, weekly or monthly amounts based on what is left and when you need it.'], ['Downloadable summary', 'Export a planning summary for your records or a family conversation.']].map(([title, copy]) => <div key={title} className="surface p-6"><CheckCircle2 className="h-5 w-5 text-emerald" /><p className="mt-4 text-[14px] font-bold">{title}</p><p className="mt-2 text-[11.5px] leading-6 text-muted">{copy}</p></div>)}
         </div>
+        <InnerPageCampaign
+          eyebrow="Budget S Savings & Goals"
+          title="A target is better"
+          highlight="with a rhythm."
+          copy="Plan property, rent, school fees or a business reserve without pretending it is a bank deposit. The planner tracks intent; it does not collect, hold or invest money."
+          primaryLabel="Create an account"
+          primaryTo="/register"
+          secondaryLabel="Back to calculator"
+          secondaryTo="/calculator"
+          cards={[{ label: 'Property target', value: '₦5m', note: 'Illustrative' }, { label: 'Monthly plan', value: '₦250k', note: 'Suggested' }, { label: 'Progress', value: '30%', note: 'Planned' }, { label: 'Funds held', value: '₦0', note: 'Planner only' }]}
+        />
       </div>
     </>
   )
@@ -367,14 +435,14 @@ export function SupportPage() {
   return (
     <div className="shell py-14 lg:py-20">
       <div className="max-w-2xl"><p className="eyebrow">Customer support</p><h1 className="display mt-4 text-[clamp(3rem,5vw,4.5rem)] leading-[0.94]">Help, without<br /><span className="italic text-emerald">the runaround.</span></h1><p className="mt-4 text-[13px] leading-7 text-muted">We aim to acknowledge complaints within 48 hours and keep you updated until resolution.</p></div>
-      <div className="mt-10 grid gap-4 md:grid-cols-3">
+      <div data-reveal-stagger className="mt-10 grid gap-4 md:grid-cols-3">
         {[
           { icon: LifeBuoyIcon, title: 'In-app support', copy: 'Sign in and open Support to log a complaint with a tracked reference.' },
           { icon: Phone, title: 'Call us', copy: 'Mon–Sat, 8:00–18:00 WAT. Use the number in the footer.' },
           { icon: Mail, title: 'Email', copy: 'Send details to the support address. Avoid sensitive identifiers in email.' },
         ].map((item) => <div key={item.title} className="surface p-6"><item.icon className="h-5 w-5 text-emerald" /><p className="mt-4 text-[14px] font-bold">{item.title}</p><p className="mt-2 text-[11.5px] leading-6 text-muted">{item.copy}</p></div>)}
       </div>
-      <div className="mt-8 grid gap-4 lg:grid-cols-2">
+      <div data-reveal-stagger className="mt-8 grid gap-4 lg:grid-cols-2">
         <div className="surface p-6"><h2 className="text-[15px] font-bold">Before you contact us</h2><ul className="mt-4 space-y-3 text-[11.5px] leading-5 text-muted">{['Have your customer or loan reference ready.', 'For payment issues, include the receipt or provider reference.', 'Describe what happened and what outcome you need.', 'Never send your full BVN, NIN, PIN or card number.'].map((item) => <li key={item} className="flex gap-2"><Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald" />{item}</li>)}</ul></div>
         <div className="surface p-6"><h2 className="text-[15px] font-bold">Need to escalate?</h2><p className="mt-3 text-[11.5px] leading-6 text-muted">If a complaint is not resolved within the published timeline, ask for the compliance officer. You retain the right to escalate to the relevant Nigerian consumer protection or regulatory authority where applicable.</p><LinkButton to="/complaints" variant="outline" className="mt-4">Open complaints procedure</LinkButton></div>
       </div>

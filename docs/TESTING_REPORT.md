@@ -33,6 +33,8 @@ Covered:
 - Public calculator now uses a CSRF-safe GET; repeated public visits return the mandatory quote without a 419.
 - Logo click animation replays across three consecutive clicks and navigation waits ~680ms so the animation is visible.
 - Campaign cards remain fully legible on desktop and mobile; brand value cards are illustrative only.
+- Intro is visible on consecutive full reloads and the footer replay control restores it without a reload.
+- Inner pages receive automatic card reveals and campaign bands (loans, calculator, savings, how-it-works, eligibility, about).
 
 ## Manual checks still recommended
 

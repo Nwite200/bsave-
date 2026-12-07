@@ -1,49 +1,61 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { cn } from '../lib/format'
 
-const SESSION_KEY = 'budget_s_intro_shown_v1'
+const REPLAY_EVENT = 'budget-s:replay-intro'
 
 /**
- * One-time premium brand reveal. It runs on a fresh session only, never on
- * internal route changes. Reduced-motion users receive a short static fade.
+ * Brand reveal. It runs on every full application load (not on SPA route
+ * changes) and can be replayed instantly from the footer or any component
+ * dispatching the replay event. Reduced-motion users see the static lockup
+ * for the same duration, with no movement.
  */
 export function BrandIntro() {
   const [visible, setVisible] = useState(false)
   const [leaving, setLeaving] = useState(false)
+  const timers = useRef<number[]>([])
 
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
-    const forced = params.get('intro') === '1'
-    const skipped = params.get('nointro') === '1' || sessionStorage.getItem('budget_s_intro_skipped_v1') === '1'
-    if (skipped && !forced) return
+  const clearTimers = useCallback(() => {
+    timers.current.forEach((timer) => window.clearTimeout(timer))
+    timers.current = []
+  }, [])
 
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const start = useCallback(() => {
+    clearTimers()
+    setLeaving(false)
     setVisible(true)
     document.documentElement.classList.add('intro-active')
 
-    const hide = window.setTimeout(() => setLeaving(true), reduced ? 420 : 2750)
-    const remove = window.setTimeout(() => {
+    timers.current.push(window.setTimeout(() => setLeaving(true), 2750))
+    timers.current.push(window.setTimeout(() => {
       setVisible(false)
-      sessionStorage.removeItem(SESSION_KEY)
       document.documentElement.classList.remove('intro-active')
-    }, reduced ? 760 : 3200)
+    }, 3200))
+  }, [clearTimers])
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('nointro') === '1') return
+
+    start()
+    const replay = () => start()
+    window.addEventListener(REPLAY_EVENT, replay)
 
     return () => {
-      window.clearTimeout(hide)
-      window.clearTimeout(remove)
+      window.removeEventListener(REPLAY_EVENT, replay)
+      clearTimers()
       document.documentElement.classList.remove('intro-active')
     }
-  }, [])
+  }, [start, clearTimers])
 
   if (!visible) return null
 
   const finish = () => {
+    clearTimers()
     setLeaving(true)
-    window.setTimeout(() => {
+    timers.current.push(window.setTimeout(() => {
       setVisible(false)
-      sessionStorage.removeItem(SESSION_KEY)
       document.documentElement.classList.remove('intro-active')
-    }, 420)
+    }, 420))
   }
 
   return (
@@ -74,4 +86,8 @@ export function BrandIntro() {
       <button onClick={finish} className="brand-intro-skip" aria-label="Skip brand introduction">Skip intro</button>
     </div>
   )
+}
+
+export function replayBrandIntro() {
+  window.dispatchEvent(new Event(REPLAY_EVENT))
 }

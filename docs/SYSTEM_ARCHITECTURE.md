@@ -54,7 +54,7 @@ Browser / PWA / future Flutter
 
 - `BrandLogo` is the single brand component used by the public site, auth screens, customer portal, admin sidebar and footer. It uses the original Budget Save artwork and replays a click animation (bounce, gold shimmer, emerald glow, reflection, arrow rise) without distorting the logo.
 - `BrandIntro` is mounted once at the app root. It reveals the real logo, tagline, arrow and shimmer on each full page load, then fades into the app. It does not replay on internal route changes, and is shortened when `prefers-reduced-motion` is set. It can be replayed with `?intro=1`.
-- The landing page adds restrained motion: page-wide scroll progress, viewport/staggered reveals, scroll-linked word illumination, a layered value-card campaign and a phone mockup that translates/rotates with scroll. All motion uses transform/opacity only and disables under reduced-motion.
+- Public pages add restrained motion: a route transition, page-wide scroll progress, automatic viewport/staggered card reveals, scroll-linked word illumination, layered value-card campaign bands and a phone mockup that translates/rotates with scroll. All motion uses transform/opacity only and disables under reduced-motion.
 - The campaign section adapts the supplied fintech references with Budget S emerald/gold value cards. No competitor copy, claims or app-store badges are reproduced; illustrative values are labelled and approval is never guaranteed.
 - The future Android/PWA client should reuse the same animation tokens, timings and reduced-motion policy.
 

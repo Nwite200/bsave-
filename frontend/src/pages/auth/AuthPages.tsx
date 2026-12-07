@@ -30,7 +30,7 @@ function AuthShell({ children, title, eyebrow, copy }: { children: React.ReactNo
       <main className="flex flex-col">
         <div className="flex items-center justify-between border-b px-5 py-4 lg:hidden"><BrandLogo to="/" size="sm" /><Link to="/" className="text-[11px] font-semibold text-muted">Back home</Link></div>
         <div className="flex flex-1 items-center justify-center px-5 py-12 sm:px-10">
-          <div className="w-full max-w-[440px]">
+          <div className="w-full max-w-[440px] animate-rise">
             <div className="mb-8 lg:hidden"><Badge tone="gold" dot>Simulation environment</Badge></div>
             <p className="eyebrow">{eyebrow}</p>
             <h1 className="display mt-3 text-[2.5rem] leading-none">{title}</h1>
@@ -271,7 +271,7 @@ export function StaffLoginPage() {
         <main className="flex flex-col bg-cream text-ink">
           <div className="flex items-center justify-between border-b border-line px-5 py-4 lg:hidden"><BrandLogo to="/" size="sm" /><Link to="/login" className="text-[10px] font-semibold text-muted">Customer sign-in</Link></div>
           <div className="flex flex-1 items-center justify-center px-5 py-10 sm:px-10">
-            <div className="w-full max-w-[420px]">
+            <div className="w-full max-w-[420px] animate-rise">
               <div className="mb-4 flex items-center gap-2"><Badge tone="gold" dot>Staff access gateway</Badge><Badge tone="neutral">Restricted</Badge></div>
               <p className="eyebrow">Command centre</p>
               <h2 className="display mt-3 text-[2.6rem] leading-none">{challenge ? 'Verify staff session.' : 'Staff sign in.'}</h2>
