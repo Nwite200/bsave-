@@ -1,6 +1,6 @@
 # Budget S — Banking Platform Planning Pack
 
-**Status:** Draft for review. **No implementation is authorised by these documents.**
+**Status:** Draft for review. The commercial/regulatory documents still require sign-off. Application build is authorised under **[PARTNER_DECISION.md](PARTNER_DECISION.md)**: sandbox only until a licensed partner exists.
 **Date:** 2026-12-07
 **Basis:** existing Budget S at milestone `d61d0a9`, expanded into a digital banking platform.
 
@@ -37,11 +37,22 @@ Supporting evidence:
 6. D1 remains unapproved for production financial data until the banking test plan passes.
 7. The next deliverable is a partner decision record, not code.
 
+## Current build status
+
+A sandbox banking slice is implemented in the Laravel/React application:
+
+- per-customer sandbox account with an unmistakable `SBX...` account number,
+- test deposits, withdrawals, internal transfers and beneficiaries,
+- savings goals funded from the sandbox wallet,
+- loan repayment from the sandbox wallet,
+- idempotent writes and customer isolation,
+- production hard-disabled.
+
 ## What must not happen next
 
-- Do not create demo bank accounts, balances or account numbers.
+- Do not present sandbox balances, accounts or receipts as real.
 - Do not credit deposits from screenshots.
-- Do not start the banking screens before the partner contract and data model are agreed.
+- Do not connect live money movement before a partner contract and credentials exist.
 - Do not migrate production data or change production DNS.
 - Do not remove Laravel/PostgreSQL.
 - Do not claim licensing, deposit insurance or regulatory approval.

@@ -1,0 +1,303 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Loan;
+use App\Models\SandboxBeneficiary;
+use App\Models\SavingsGoal;
+use App\Services\SandboxBankingService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class SandboxBankingController extends Controller
+{
+    public function __construct(private readonly SandboxBankingService $banking) {}
+
+    public function dashboard(Request $request): JsonResponse
+    {
+        $customer = $request->user()->customer;
+        abort_unless($customer, 403);
+
+        $summary = $this->banking->summary($customer);
+        $summary['goals'] = $customer->savingsGoals()
+            ->whereIn('status', ['active', 'paused'])
+            ->orderByDesc('created_at')
+            ->get()
+            ->map(fn (SavingsGoal $goal) => [
+                'id' => $goal->id,
+                'reference' => $goal->reference,
+                'name' => $goal->name,
+                'target_amount' => $goal->target_amount,
+                'sandbox_balance' => $goal->sandbox_balance,
+            ])->all();
+        $summary['loans'] = $customer->activeLoans()
+            ->orderByDesc('created_at')
+            ->get()
+            ->map(fn (Loan $loan) => [
+                'id' => $loan->id,
+                'reference' => $loan->reference,
+                'outstanding_balance' => $loan->outstanding_balance,
+                'monthly_instalment' => $loan->monthly_instalment,
+                'status' => $loan->status,
+            ])->all();
+        $summary['beneficiaries'] = $customer->sandboxBeneficiaries()->limit(10)->get()
+            ->map(fn (SandboxBeneficiary $b) => [
+                'id' => $b->id,
+                'name' => $b->name,
+                'account_number' => $b->account_number,
+                'bank_name' => $b->bank_name,
+            ])->all();
+
+        return response()->json(['data' => $summary]);
+    }
+
+    public function transactions(Request $request): JsonResponse
+    {
+        $customer = $request->user()->customer;
+        abort_unless($customer, 403);
+        $account = $this->banking->accountFor($customer);
+
+        $query = $account->transactions();
+        if ($type = $request->query('type')) {
+            $query->where('type', $type);
+        }
+
+        $transactions = $query->limit(50)->get()
+            ->map(fn ($transaction) => $this->banking->presentTransaction($transaction));
+
+        return response()->json(['data' => $transactions]);
+    }
+
+    public function deposit(Request $request): JsonResponse
+    {
+        $customer = $request->user()->customer;
+        abort_unless($customer, 403);
+
+        $data = $request->validate([
+            'amount' => ['required', 'numeric', 'gt:0', 'max:1000000'],
+            'idempotency_key' => ['required', 'string', 'min:8', 'max:120'],
+            'narration' => ['nullable', 'string', 'max:200'],
+        ]);
+
+        $result = $this->banking->deposit($customer, (string) $data['amount'], $data['idempotency_key'], $data['narration'] ?? null);
+
+        return response()->json([
+            'message' => $result['was_existing'] ? 'This sandbox funding was already recorded.' : 'Sandbox funds added.',
+            'data' => [
+                'transaction' => $this->banking->presentTransaction($result['transaction']),
+                'account' => $this->banking->presentAccount($this->banking->accountFor($customer)),
+            ],
+        ], $result['was_existing'] ? 200 : 201);
+    }
+
+    public function withdraw(Request $request): JsonResponse
+    {
+        $customer = $request->user()->customer;
+        abort_unless($customer, 403);
+
+        $data = $request->validate([
+            'amount' => ['required', 'numeric', 'gt:0', 'max:1000000'],
+            'destination' => ['required', 'string', 'max:120'],
+            'idempotency_key' => ['required', 'string', 'min:8', 'max:120'],
+            'narration' => ['nullable', 'string', 'max:200'],
+        ]);
+
+        $result = $this->banking->withdraw(
+            $customer,
+            (string) $data['amount'],
+            $data['idempotency_key'],
+            $data['destination'],
+            $data['narration'] ?? null,
+        );
+
+        return response()->json([
+            'message' => $result['was_existing'] ? 'This sandbox withdrawal was already recorded.' : 'Sandbox withdrawal completed.',
+            'data' => [
+                'transaction' => $this->banking->presentTransaction($result['transaction']),
+                'account' => $this->banking->presentAccount($this->banking->accountFor($customer)),
+            ],
+        ], $result['was_existing'] ? 200 : 201);
+    }
+
+    public function transfer(Request $request): JsonResponse
+    {
+        $customer = $request->user()->customer;
+        abort_unless($customer, 403);
+
+        $data = $request->validate([
+            'account_number' => ['required', 'string', 'max:24'],
+            'amount' => ['required', 'numeric', 'gt:0', 'max:1000000'],
+            'idempotency_key' => ['required', 'string', 'min:8', 'max:120'],
+            'narration' => ['nullable', 'string', 'max:200'],
+            'save_beneficiary' => ['sometimes', 'boolean'],
+        ]);
+
+        $result = $this->banking->transfer(
+            $customer,
+            $data['account_number'],
+            (string) $data['amount'],
+            $data['idempotency_key'],
+            $data['narration'] ?? null,
+        );
+
+        if (($data['save_beneficiary'] ?? false) && ! $result['was_existing']) {
+            $this->banking->saveBeneficiary(
+                $customer,
+                (string) ($result['transaction']->counterparty_name ?? 'Sandbox recipient'),
+                $data['account_number'],
+            );
+        }
+
+        return response()->json([
+            'message' => $result['was_existing'] ? 'This sandbox transfer was already recorded.' : 'Sandbox transfer completed.',
+            'data' => [
+                'transaction' => $this->banking->presentTransaction($result['transaction']),
+                'account' => $this->banking->presentAccount($this->banking->accountFor($customer)),
+            ],
+        ], $result['was_existing'] ? 200 : 201);
+    }
+
+    public function lookup(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'account_number' => ['required', 'string', 'max:24'],
+        ]);
+
+        $account = $this->banking->lookup($data['account_number']);
+        if (! $account) {
+            return response()->json(['message' => 'No sandbox account matches that account number.'], 404);
+        }
+
+        return response()->json(['data' => $account]);
+    }
+
+    public function beneficiaries(Request $request): JsonResponse
+    {
+        $customer = $request->user()->customer;
+        abort_unless($customer, 403);
+
+        return response()->json([
+            'data' => $customer->sandboxBeneficiaries()->get()->map(fn (SandboxBeneficiary $b) => [
+                'id' => $b->id,
+                'name' => $b->name,
+                'account_number' => $b->account_number,
+                'bank_name' => $b->bank_name,
+            ]),
+        ]);
+    }
+
+    public function storeBeneficiary(Request $request): JsonResponse
+    {
+        $customer = $request->user()->customer;
+        abort_unless($customer, 403);
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'account_number' => ['required', 'string', 'max:24'],
+        ]);
+
+        $beneficiary = $this->banking->saveBeneficiary($customer, $data['name'], $data['account_number']);
+
+        return response()->json([
+            'message' => 'Beneficiary saved.',
+            'data' => [
+                'id' => $beneficiary->id,
+                'name' => $beneficiary->name,
+                'account_number' => $beneficiary->account_number,
+                'bank_name' => $beneficiary->bank_name,
+            ],
+        ], 201);
+    }
+
+    public function destroyBeneficiary(Request $request, SandboxBeneficiary $beneficiary): JsonResponse
+    {
+        abort_unless($beneficiary->customer_id === $request->user()->customer?->id, 404);
+        $beneficiary->delete();
+
+        return response()->json(['message' => 'Beneficiary removed.']);
+    }
+
+    public function fundGoal(Request $request, SavingsGoal $goal): JsonResponse
+    {
+        $customer = $request->user()->customer;
+        abort_unless($customer && $goal->customer_id === $customer->id, 404);
+
+        $data = $request->validate([
+            'amount' => ['required', 'numeric', 'gt:0', 'max:1000000'],
+            'idempotency_key' => ['required', 'string', 'min:8', 'max:120'],
+            'narration' => ['nullable', 'string', 'max:200'],
+        ]);
+
+        $result = $this->banking->fundGoal($customer, $goal, (string) $data['amount'], $data['idempotency_key'], $data['narration'] ?? null);
+
+        return response()->json([
+            'message' => $result['was_existing'] ? 'This sandbox savings funding was already recorded.' : 'Sandbox savings funded.',
+            'data' => [
+                'transaction' => $this->banking->presentTransaction($result['transaction']),
+                'goal' => [
+                    'id' => $result['goal']->id,
+                    'reference' => $result['goal']->reference,
+                    'sandbox_balance' => $result['goal']->sandbox_balance,
+                ],
+            ],
+        ], $result['was_existing'] ? 200 : 201);
+    }
+
+    public function withdrawGoal(Request $request, SavingsGoal $goal): JsonResponse
+    {
+        $customer = $request->user()->customer;
+        abort_unless($customer && $goal->customer_id === $customer->id, 404);
+
+        $data = $request->validate([
+            'amount' => ['required', 'numeric', 'gt:0', 'max:1000000'],
+            'idempotency_key' => ['required', 'string', 'min:8', 'max:120'],
+            'narration' => ['nullable', 'string', 'max:200'],
+        ]);
+
+        $result = $this->banking->withdrawGoal($customer, $goal, (string) $data['amount'], $data['idempotency_key'], $data['narration'] ?? null);
+
+        return response()->json([
+            'message' => $result['was_existing'] ? 'This sandbox savings withdrawal was already recorded.' : 'Sandbox savings returned to your account.',
+            'data' => [
+                'transaction' => $this->banking->presentTransaction($result['transaction']),
+                'goal' => [
+                    'id' => $result['goal']->id,
+                    'reference' => $result['goal']->reference,
+                    'sandbox_balance' => $result['goal']->sandbox_balance,
+                ],
+            ],
+        ], $result['was_existing'] ? 200 : 201);
+    }
+
+    public function repayLoan(Request $request, Loan $loan): JsonResponse
+    {
+        $customer = $request->user()->customer;
+        abort_unless($customer && $loan->customer_id === $customer->id, 404);
+
+        $data = $request->validate([
+            'amount' => ['required', 'numeric', 'gt:0', 'max:1000000'],
+            'idempotency_key' => ['required', 'string', 'min:8', 'max:120'],
+        ]);
+
+        $result = $this->banking->repayLoan($customer, $loan, (string) $data['amount'], $data['idempotency_key'], $request->user());
+
+        return response()->json([
+            'message' => $result['was_existing'] ? 'This sandbox loan repayment was already recorded.' : 'Loan repayment confirmed from your sandbox wallet.',
+            'data' => [
+                'transaction' => $this->banking->presentTransaction($result['transaction']),
+                'payment' => $result['payment'] ? [
+                    'id' => $result['payment']->id,
+                    'reference' => $result['payment']->reference,
+                    'amount' => $result['payment']->amount,
+                    'receipt_number' => $result['payment']->receipt_number,
+                ] : null,
+                'loan' => [
+                    'id' => $loan->fresh()->id,
+                    'reference' => $loan->fresh()->reference,
+                    'outstanding_balance' => $loan->fresh()->outstanding_balance,
+                    'status' => $loan->fresh()->status,
+                ],
+            ],
+        ], $result['was_existing'] ? 200 : 201);
+    }
+}

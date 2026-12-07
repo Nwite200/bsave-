@@ -1,10 +1,10 @@
-# Budget S
+# Budget S Bank
 
-A production-structured digital banking and financial-management platform for the Nigerian market, currently delivering lending, KYC, savings planning, ledger accounting and an AI assistant.
+A production-structured digital banking and financial-management platform for the Nigerian market, currently delivering a sandbox wallet, payments, savings, lending, KYC, ledger accounting and an AI assistant. **Budget S Bank** is a trading name of Budget Save International Limited.
 
-> **Expansion in progress.** Budget S is being expanded from a lending platform into a digital banking platform through a licensed financial partner. The banking product, partner, Cloudflare architecture, D1 test plan, migration plan, operations model and regulatory dependencies are documented in **[docs/banking](docs/banking/README.md)**. No banking implementation starts until those documents are reviewed.
+> **Expansion in progress.** Budget S Bank is being expanded from a lending platform into a digital banking platform. The customer journey (wallet, deposits, transfers, savings, loan repayment) now works in a clearly labelled **sandbox** with test funds. Live banking requires a licensed partner; see **[docs/banking](docs/banking/README.md)** and **[the partner decision](docs/banking/PARTNER_DECISION.md)**.
 
-> **Regulatory status: unapproved / simulation.** Budget S is not a licensed bank, microfinance bank, or deposit-taking institution. Live disbursement and savings collection are disabled. It does not hold customer funds, issue bank accounts or move money. The platform must not be presented as authorised to lend, accept deposits or provide banking services.
+> **Regulatory status: unapproved / simulation.** Budget S Bank is a trading name of Budget Save International Limited. Neither is a licensed bank, microfinance bank, or deposit-taking institution. All wallet, payment and savings balances in this repository are sandbox test funds; no real customer funds are held or moved. Live disbursement and banking are disabled until a licensed partner is connected.
 
 ## Banking expansion planning pack
 

@@ -19,7 +19,7 @@ function AuthShell({ children, title, eyebrow, copy }: { children: React.ReactNo
         <div className="relative max-w-md">
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold">A financial operating system</p>
           <h2 className="display mt-5 text-[3.4rem] leading-[0.92]">Clarity is<br /><span className="italic text-gold">a feature.</span></h2>
-          <p className="mt-5 text-[12.5px] leading-6 text-white/50">See the full cost. Understand the schedule. Keep control of your identity. Budget S is built to make every financial decision legible.</p>
+          <p className="mt-5 text-[12.5px] leading-6 text-white/50">See the full cost. Understand the schedule. Keep control of your identity. Budget S Bank is built to make every financial decision legible.</p>
           <div className="mt-9 grid grid-cols-2 gap-3">
             {[['Double-entry', 'Ledger-balanced records'], ['Maker-checker', 'Independent approvals'], ['Private KYC', 'Restricted document access'], ['Audit trail', 'Every sensitive action']].map(([title, copy]) => <div key={title} className="rounded-lg border border-white/10 bg-white/[0.03] p-3"><p className="text-[10px] font-bold text-gold">{title}</p><p className="mt-1 text-[9px] text-white/40">{copy}</p></div>)}
           </div>
@@ -112,7 +112,7 @@ export function LoginPage() {
           {error && <p className="rounded-lg bg-danger/5 px-3 py-2 text-[11px] text-danger">{error}</p>}
           <button className="btn-dark min-h-12 w-full" disabled={busy}>{busy ? <><Spinner /> Signing in…</> : <>Sign in <ArrowRight className="h-3.5 w-3.5" /></>}</button>
           <BiometricLoginButton email={email} portal="customer" />
-          <div className="relative py-2 text-center"><span className="relative z-10 bg-cream px-3 text-[9px] uppercase tracking-[0.12em] text-muted">New to Budget S?</span><span className="absolute left-0 top-1/2 h-px w-full bg-line" /></div>
+          <div className="relative py-2 text-center"><span className="relative z-10 bg-cream px-3 text-[9px] uppercase tracking-[0.12em] text-muted">New to Budget S Bank?</span><span className="absolute left-0 top-1/2 h-px w-full bg-line" /></div>
           <Link to="/register" className="btn-outline w-full">Create an account</Link>
           <div className="flex items-center justify-center gap-2 pt-2 text-[9px] text-muted"><LockKeyhole className="h-3 w-3" /> Session-protected · CSRF shielded · rate limited</div>
           <div className="text-center text-[9.5px] text-muted">Staff member? <Link to="/staff/login" className="inline-flex min-h-11 items-center font-semibold text-emerald">Use the staff sign-in</Link></div>
@@ -142,7 +142,7 @@ export function RegisterPage() {
     try {
       const result = await register(form)
       setDebug(result.debugCode ?? null)
-      toast('Account created. Welcome to Budget S.', 'success')
+      toast('Account created. Welcome to Budget S Bank.', 'success')
       navigate('/portal/kyc', { replace: true })
     } catch (err) { setError(apiErrorMessage(err)) } finally { setBusy(false) }
   }
@@ -167,7 +167,7 @@ export function RegisterPage() {
         {error && <p className="rounded-lg bg-danger/5 px-3 py-2 text-[11px] text-danger">{error}</p>}
         {debug && <Callout tone="info" title="Local verification code">Email verification code: <strong>{debug}</strong></Callout>}
         <button className="btn-dark min-h-12 w-full" disabled={busy}>{busy ? <><Spinner /> Creating account…</> : <>Create my account <ArrowRight className="h-3.5 w-3.5" /></>}</button>
-        <p className="text-center text-[9px] leading-4 text-muted">Budget S is not a licensed bank or deposit-taking institution. {config?.regulatory.simulation_mode ? 'No live disbursement occurs in this environment.' : ''}</p>
+        <p className="text-center text-[9px] leading-4 text-muted">Budget S Bank is not a licensed bank or deposit-taking institution. {config?.regulatory.simulation_mode ? 'No live disbursement occurs in this environment.' : ''}</p>
         <div className="text-center text-[10.5px] text-muted">Already have an account? <Link to="/login" className="font-semibold text-emerald">Sign in</Link></div>
       </form>
     </AuthShell>
@@ -265,7 +265,7 @@ export function StaffLoginPage() {
               {[['STAFF ONLY', 'No public registration'], ['WEBAUTHN', 'Fingerprint / Face ID'], ['MFA READY', 'Email challenge'], ['AUDITED', 'Actor + IP trail']].map(([title, copy]) => <div key={title} className="rounded-lg border border-white/10 bg-white/[0.03] p-3"><p className="font-mono text-[8px] tracking-[0.14em] text-gold">{title}</p><p className="mt-1 text-[9px] text-white/40">{copy}</p></div>)}
             </div>
           </div>
-          <div className="relative flex items-center gap-2 text-[9px] text-white/30"><span className="h-1.5 w-1.5 rounded-full bg-gold" /> Budget S · Staff access gateway</div>
+          <div className="relative flex items-center gap-2 text-[9px] text-white/30"><span className="h-1.5 w-1.5 rounded-full bg-gold" /> Budget S Bank · Staff access gateway</div>
         </aside>
 
         <main className="flex flex-col bg-cream text-ink">

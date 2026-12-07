@@ -16,12 +16,12 @@ const MIN_VISIBLE = 700
 const MAX_VISIBLE = 25_000
 
 export function BudgetSLoadingProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<LoadingState>({ visible: false, message: 'Budget S is working...', variant: 'full' })
+  const [state, setState] = useState<LoadingState>({ visible: false, message: 'Budget S Bank is working...', variant: 'full' })
   const count = useRef(0)
   const visible = useRef(false)
   const shownAt = useRef(0)
   const variant = useRef<Variant>('full')
-  const message = useRef('Budget S is working...')
+  const message = useRef('Budget S Bank is working...')
   const showTimer = useRef<number | null>(null)
   const hideTimer = useRef<number | null>(null)
   const maxTimer = useRef<number | null>(null)
@@ -73,7 +73,7 @@ export function BudgetSLoadingProvider({ children }: { children: ReactNode }) {
     hideTimer.current = window.setTimeout(() => {
       visible.current = false
       variant.current = 'full'
-      message.current = 'Budget S is working...'
+      message.current = 'Budget S Bank is working...'
       clear(maxTimer)
       setState((current) => ({ ...current, visible: false }))
     }, wait)
@@ -125,7 +125,7 @@ export function BudgetSLoadingProvider({ children }: { children: ReactNode }) {
             <span className="loader-orbit loader-orbit-a" aria-hidden="true" />
             <span className="loader-orbit loader-orbit-b" aria-hidden="true" />
             <div className="loader-logo-wrap">
-              <img src={state.variant === 'full' ? '/brand/budget-save-logo.png' : '/brand/budget-save-mark.png'} alt="Budget S" className="loader-logo" draggable={false} />
+              <img src={state.variant === 'full' ? '/brand/budget-save-logo.png' : '/brand/budget-save-mark.png'} alt="Budget S Bank" className="loader-logo" draggable={false} />
               <span className="loader-shimmer" aria-hidden="true" />
             </div>
             <span className="loader-arrow" aria-hidden="true">

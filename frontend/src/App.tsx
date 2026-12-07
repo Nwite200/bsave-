@@ -18,6 +18,7 @@ import {
 } from './pages/public/PublicPages'
 import { ForgotPasswordPage, LoginPage, RegisterPage, StaffLoginPage } from './pages/auth/AuthPages'
 import { PortalDashboard } from './pages/portal/Dashboard'
+import { MoneyPage } from './pages/portal/Money'
 import { ApplicationsPage, ApplicationDetailPage, NewApplicationPage } from './pages/portal/Applications'
 import { LoanDetailPage, LoansPage } from './pages/portal/Loans'
 import { RepaymentsPage } from './pages/portal/Repayments'
@@ -86,6 +87,7 @@ export default function App() {
 
               <Route path="/portal" element={<RequireAuth customer><PortalLayout /></RequireAuth>}>
                 <Route index element={<PortalDashboard />} />
+                <Route path="money" element={<MoneyPage />} />
                 <Route path="applications" element={<ApplicationsPage />} />
                 <Route path="applications/new" element={<NewApplicationPage />} />
                 <Route path="applications/:id" element={<ApplicationDetailPage />} />

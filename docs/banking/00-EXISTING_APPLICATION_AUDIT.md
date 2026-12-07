@@ -135,3 +135,16 @@ These do **not** cover banking operations such as reconciliation, treasury, frau
 Budget S has a credible, tested lending foundation and a clean separation between customer and staff surfaces. It does **not** yet have any banking capability, and no existing screen should be presented as a bank account or real balance.
 
 The correct next step is documentation and partner discovery, not code. The seven documents in this folder define the product, partner contract, Cloudflare architecture, D1 test plan, migration plan, operations model and regulatory dependencies required before implementation begins.
+
+## 8. Build update — sandbox banking (2026-12-07)
+
+Following the partner/licensing decision, a first banking slice was added to the existing Laravel/React application:
+
+- per-customer sandbox wallet with an unmistakable `SBX...` account number,
+- test deposits, withdrawals, internal transfers and beneficiaries,
+- savings goals funded from and returned to the sandbox wallet,
+- loan repayment from the sandbox wallet,
+- idempotent writes, row locking, customer isolation and audit entries,
+- production hard-disable in `config/banking.php`.
+
+This does **not** change the audit conclusion about real banking: no licensed partner, real account numbers, real funds, live deposits or external transfers exist. The sandbox is labelled throughout and must never be presented as real money.

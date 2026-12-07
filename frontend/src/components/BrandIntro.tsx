@@ -64,14 +64,14 @@ export function BrandIntro() {
   }
 
   return (
-    <div className={cn('brand-intro', leaving && 'is-leaving')} role="status" aria-label="Budget S is loading">
+    <div className={cn('brand-intro', leaving && 'is-leaving')} role="status" aria-label="Budget S Bank is loading">
       <div className="brand-intro-grid" aria-hidden="true" />
       <div className="brand-intro-glow" aria-hidden="true" />
       <div className="brand-intro-content">
         <div className="brand-intro-stage">
           <span className="brand-intro-ring" aria-hidden="true" />
           <div className="brand-intro-logo-wrap">
-            <img src="/brand/budget-save-logo.png" alt="Budget Save" className="brand-intro-logo" draggable={false} />
+            <img src="/brand/budget-save-logo.png" alt="Budget S Bankave" className="brand-intro-logo" draggable={false} />
             <span className="brand-intro-shimmer" aria-hidden="true" />
           </div>
           <span className="brand-intro-arrow" aria-hidden="true">

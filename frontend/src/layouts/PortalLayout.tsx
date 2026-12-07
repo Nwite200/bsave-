@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
-  Bell, ChevronDown, FileText, LayoutDashboard, LifeBuoy, LogOut, Receipt,
+  Bell, ChevronDown, FileText, Landmark, LayoutDashboard, LifeBuoy, LogOut, Receipt,
   ShieldCheck, Sparkles, Target, UserRound, Wallet,
 } from 'lucide-react'
 import { BrandLogo } from '../components/BrandLogo'
@@ -15,6 +15,7 @@ import { ScrollMotion } from '../components/ScrollMotion'
 
 const items = [
   { to: '/portal', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/portal/money', label: 'Money', icon: Landmark },
   { to: '/portal/applications', label: 'Applications', icon: FileText },
   { to: '/portal/loans', label: 'My loans', icon: Wallet },
   { to: '/portal/repayments', label: 'Repayments', icon: Receipt },

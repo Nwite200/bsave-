@@ -50,14 +50,14 @@ export function messageForPath(pathname: string): string {
   if (path.includes('/savings')) return 'Opening Savings & Goals...'
   if (path.includes('/how-it-works')) return 'Opening the journey...'
   if (path.includes('/eligibility')) return 'Checking eligibility guidance...'
-  if (path.includes('/about')) return 'Opening Budget S...'
+  if (path.includes('/about')) return 'Opening Budget S Bank...'
   if (path.includes('/faq')) return 'Opening the answers...'
   if (path.includes('/contact')) return 'Opening contact...'
   if (path.includes('/support')) return 'Opening support...'
   if (path.includes('/complaints')) return 'Opening complaints...'
   if (path.includes('/login') || path.includes('/staff/login')) return 'Preparing secure access...'
   if (path.includes('/register')) return 'Preparing your account...'
-  return 'Budget S is working...'
+  return 'Budget S Bank is working...'
 }
 
 export function messageForRequest(method: string, url: string): string | null {
@@ -75,7 +75,7 @@ export function messageForRequest(method: string, url: string): string | null {
   if (path.includes('/two-factor')) return 'Verifying your secure code...'
   if (path.includes('/auth/webauthn/login')) return 'Verifying your biometrics...'
   if (path.includes('/auth/webauthn/register')) return 'Enabling biometric sign-in...'
-  if (path.includes('/ai/chat')) return 'Budget S is thinking...'
+  if (path.includes('/ai/chat')) return 'Budget S Bank is thinking...'
   if (path.includes('/ai/transcribe') || path.includes('/ai/speak')) return 'Processing your voice...'
   if (path.includes('/documents')) return 'Uploading your document...'
   if (path.includes('/kyc/submit')) return 'Verifying your documents...'
@@ -100,7 +100,7 @@ export function messageForRequest(method: string, url: string): string | null {
 
   if (m === 'get') {
     const contextual = messageForPath(path)
-    return contextual !== 'Budget S is working...' ? contextual : 'Budget S is working...'
+    return contextual !== 'Budget S Bank is working...' ? contextual : 'Budget S Bank is working...'
   }
   return 'Processing your request...'
 }

@@ -35,7 +35,7 @@ export function SavingsPage() {
         <div className="surface p-4"><p className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted">Planned to date</p><p className="display mt-2 text-[2rem] leading-none text-emerald">{money(totalPlanned)}</p></div>
       </div>
 
-      <Callout tone="warning" title="This is not a deposit account">Planned contributions are a personal tracking tool. Budget S does not accept, hold or invest money through this module, and no return is promised.</Callout>
+      <Callout tone="warning" title="This is not a deposit account">Planned contributions are a personal tracking tool. Budget S Bank does not accept, hold or invest money through this module, and no return is promised.</Callout>
 
       {isLoading ? <PageLoader label="Loading goals" /> : !data?.length ? (
         <div className="mt-4"><EmptyState icon={<Target className="h-5 w-5" />} title="No goals yet" copy="Start with a property target, rent plan, school fund or anything you are building toward." action={<button onClick={() => setCreateOpen(true)} className="btn-dark">Create your first goal</button>} /></div>
@@ -57,7 +57,7 @@ function GoalCard({ goal }: { goal: SavingsGoal }) {
         <div className="flex items-start gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-emerald-soft text-emerald"><Target className="h-4 w-4" /></span><div><p className="text-[12.5px] font-bold">{goal.name}</p><p className="mt-0.5 text-[9px] uppercase tracking-[0.1em] text-muted">{titleCase(goal.category)} · {goal.contribution_frequency}</p></div></div>
         <StatusBadge status={goal.status} />
       </div>
-      <div className="mt-5 flex items-end justify-between"><div><p className="text-[9px] text-muted">Planned</p><p className="text-[15px] font-bold">{money(goal.planned_total)}</p></div><div className="text-right"><p className="text-[9px] text-muted">Target</p><p className="text-[15px] font-bold">{money(goal.target_amount)}</p></div></div>
+      <div className="mt-5 flex items-end justify-between"><div><p className="text-[9px] text-muted">Saved</p><p className="text-[15px] font-bold">{money(goal.sandbox_balance ?? goal.planned_total)}</p></div><div className="text-right"><p className="text-[9px] text-muted">Target</p><p className="text-[15px] font-bold">{money(goal.target_amount)}</p></div></div>
       <div className="mt-4"><Progress value={goal.progress_percent} /></div>
       <div className="mt-2 flex items-center justify-between text-[9px] text-muted"><span>{goal.progress_percent.toFixed(1)}% planned · {money(goal.remaining_amount)} left</span><span>{date(goal.target_date, { month: 'short', year: 'numeric' })}</span></div>
       <div className="mt-4 flex items-center justify-between border-t pt-3 text-[9.5px]"><span className="text-muted">Suggested {money(goal.suggested_contribution)} / {goal.contribution_frequency.replace('ly', '')}</span><span className="font-bold text-emerald">Open goal →</span></div>
@@ -117,7 +117,7 @@ function CreateGoalModal({ open, onClose }: { open: boolean; onClose: () => void
         )}
         <Field label="Notes (optional)"><textarea rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} className="input resize-none" /></Field>
         {error && <p className="rounded-lg bg-danger/5 px-3 py-2 text-[10.5px] text-danger">{error}</p>}
-        <p className="text-[9px] leading-4 text-muted">By creating a goal you acknowledge that Budget S Savings & Goals is a planning tool and not a deposit account.</p>
+        <p className="text-[9px] leading-4 text-muted">By creating a goal you acknowledge that Budget S Bank Savings & Goals is a planning tool and not a deposit account.</p>
       </form>
     </Modal>
   )
