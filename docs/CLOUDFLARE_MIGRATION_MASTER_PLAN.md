@@ -206,6 +206,11 @@ Cloudflare Workers Static Assets + Workers API
 
 ### Durable Objects
 
+**Not adopted in Phase 3.** [ADR-001](ADR-001-D1-COORDINATION.md) records the
+decision to use D1 with operation-token guards first and keep Durable Objects as
+a measured fallback. Revisit only if conflict rate, Worker-side p95 latency or a
+cross-loan invariant crosses the documented thresholds.
+
 Candidate uses, only after evidence:
 
 - A per-loan or per-ledger coordinator to serialise repayment posting where D1 batch semantics are insufficient.
