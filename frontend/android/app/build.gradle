@@ -1,5 +1,11 @@
 apply plugin: 'com.android.application'
 
+def keystorePropertiesFile = rootProject.file("keystore.properties")
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+
 android {
     namespace = "ng.budgets.app"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -8,7 +14,7 @@ android {
         applicationId "ng.budgets.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
+        versionCode 24
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -17,10 +23,32 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (keystorePropertiesFile.exists()) {
+                storeFile file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+            }
+        }
+    }
+
     buildTypes {
         release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (keystorePropertiesFile.exists()) {
+                signingConfig signingConfigs.release
+            }
+        }
+        // Internal R8/ProGuard test build. It is debug-signed on purpose and
+        // must never be published. It is not a production release.
+        qaRelease {
+            initWith release
+            signingConfig signingConfigs.debug
+            matchingFallbacks = ['release']
         }
     }
 }
@@ -86,8 +114,27 @@ tasks.register("verifyReleaseServerUrl") {
     }
 }
 
+tasks.register("verifyReleaseKeystore") {
+    doLast {
+        if (!keystorePropertiesFile.exists()) {
+            throw new GradleException("Release signing is not configured. Create frontend/android/keystore.properties with the owner's release keystore.")
+        }
+        ['storeFile', 'storePassword', 'keyAlias', 'keyPassword'].each { key ->
+            if (!keystoreProperties[key]) {
+                throw new GradleException("keystore.properties is missing required key: ${key}")
+            }
+        }
+        if (!file(keystoreProperties['storeFile']).exists()) {
+            throw new GradleException("Release keystore file does not exist: ${keystoreProperties['storeFile']}")
+        }
+    }
+}
+
 tasks.whenTaskAdded { task ->
     if (task.name == "preReleaseBuild") {
+        task.dependsOn("verifyReleaseServerUrl", "verifyReleaseKeystore")
+    }
+    if (task.name == "preQaReleaseBuild") {
         task.dependsOn("verifyReleaseServerUrl")
     }
 }

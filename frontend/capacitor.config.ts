@@ -18,6 +18,9 @@ const config: CapacitorConfig = {
   } : {}),
   android: {
     allowMixedContent: false,
+    // QA release builds may opt into WebView debugging for R8 verification.
+    // Production release builds must leave CAP_WEBVIEW_DEBUG unset.
+    ...(process.env.CAP_WEBVIEW_DEBUG === 'true' ? { webContentsDebuggingEnabled: true } : {}),
   },
   plugins: {
     SplashScreen: {
