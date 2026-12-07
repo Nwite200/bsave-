@@ -22,6 +22,7 @@ use App\Http\Controllers\ComplaintController;
 use App\Http\Controllers\CsrfTokenController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerLoanController;
+use App\Http\Controllers\IdentityVerificationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\SandboxBankingController;
@@ -94,6 +95,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/documents/{document}/download', [CustomerController::class, 'downloadDocument']);
         Route::get('/kyc', [CustomerController::class, 'kycStatus']);
         Route::post('/kyc/submit', [CustomerController::class, 'submitKyc']);
+        Route::get('/kyc/identity', [IdentityVerificationController::class, 'status']);
+        Route::post('/kyc/identity', [IdentityVerificationController::class, 'submit'])->middleware('throttle:5,1');
+        Route::post('/kyc/face', [IdentityVerificationController::class, 'face'])->middleware('throttle:5,1');
 
         Route::get('/applications', [CustomerLoanController::class, 'applications']);
         Route::post('/applications', [CustomerLoanController::class, 'storeApplication']);

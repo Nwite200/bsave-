@@ -32,6 +32,13 @@ export interface RegisterPayload {
   password_confirmation: string
   terms: boolean
   privacy: boolean
+  date_of_birth?: string
+  gender?: string
+  bvn?: string
+  nin?: string
+  selfie?: File | null
+  declare_accurate?: boolean
+  consent_identity?: boolean
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -91,7 +98,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const register = useCallback(async (payload: RegisterPayload) => {
     await ensureCsrf()
-    const response = await api.post('/auth/register', payload)
+    const form = new FormData()
+    const append = (key: string, value: unknown) => {
+      if (value === undefined || value === null || value === '') return
+      form.append(key, value instanceof Blob ? value : String(value))
+    }
+    append('first_name', payload.first_name)
+    append('last_name', payload.last_name)
+    append('email', payload.email)
+    append('phone', payload.phone)
+    append('password', payload.password)
+    append('password_confirmation', payload.password_confirmation)
+    append('date_of_birth', payload.date_of_birth)
+    append('gender', payload.gender)
+    append('bvn', payload.bvn)
+    append('nin', payload.nin)
+    if (payload.selfie) form.append('selfie', payload.selfie)
+    if (payload.terms) form.append('terms', '1')
+    if (payload.privacy) form.append('privacy', '1')
+    if (payload.declare_accurate) form.append('declare_accurate', '1')
+    if (payload.consent_identity) form.append('consent_identity', '1')
+    const response = await api.post('/auth/register', form)
     authVersion.current += 1
     setUser(response.data.user as User)
     await ensureCsrf().catch(() => undefined)

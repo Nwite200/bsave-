@@ -11,6 +11,7 @@ import { replayBrandIntro } from '../components/BrandIntro'
 import { cn } from '../lib/format'
 
 const nav = [
+  { to: '/banking', label: 'Banking' },
   { to: '/loans/personal', label: 'Personal loans' },
   { to: '/loans/business', label: 'Business loans' },
   { to: '/calculator', label: 'Calculator' },
@@ -103,8 +104,9 @@ export function PublicLayout() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
               {[
+                { title: 'Bank', links: [['Banking services', '/banking'], ['Accounts', '/banking'], ['Transfers', '/banking'], ['Savings', '/banking'], ['Statements', '/banking']] },
                 { title: 'Borrow', links: [['Personal loans', '/loans/personal'], ['Business loans', '/loans/business'], ['Loan calculator', '/calculator'], ['Eligibility', '/eligibility']] },
                 { title: 'Plan', links: [['Savings & Goals', '/savings-goals'], ['Property planner', '/savings-goals'], ['How it works', '/how-it-works'], ['About', '/about']] },
                 { title: 'Help', links: [['FAQ', '/faq'], ['Contact', '/contact'], ['Support', '/support'], ['Complaints', '/complaints']] },

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertCircle, CheckCircle2, Clock3, Download, ShieldCheck, Upload } from 'lucide-react'
+import { AlertCircle, Camera, CheckCircle2, Clock3, Download, ShieldCheck, Upload } from 'lucide-react'
 import { api, apiErrorMessage, downloadFile } from '../../lib/api'
 import { date, titleCase } from '../../lib/format'
 import type { CustomerDocument } from '../../types'
@@ -22,6 +22,7 @@ interface KycData {
     overall_status?: string
     review_notes?: string
     verified_at?: string
+    face_captured_at?: string
     metadata?: Record<string, unknown>
   } | null
   documents: CustomerDocument[]
@@ -41,6 +42,8 @@ export function KycPage() {
   const [bvn, setBvn] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [selfie, setSelfie] = useState<File | null>(null)
+  const [faceConsent, setFaceConsent] = useState(false)
   const [emailCode, setEmailCode] = useState(''); const [phoneCode, setPhoneCode] = useState('')
   const [debugEmail, setDebugEmail] = useState<string | null>(null); const [debugPhone, setDebugPhone] = useState<string | null>(null)
 
@@ -67,9 +70,24 @@ export function KycPage() {
   const submitKyc = async (event: FormEvent) => {
     event.preventDefault(); setBusy(true); setError('')
     try {
-      const response = await api.post('/customer/kyc/submit', { nin: nin || undefined, bvn: bvn || undefined, declare_accurate: true, consent_verification: true })
+      const response = await api.post('/customer/kyc/identity', { nin: nin || undefined, bvn: bvn || undefined, declare_accurate: true, consent_verification: true })
       toast(response.data.message, 'success')
       setNin(''); setBvn('')
+      await Promise.all([queryClient.invalidateQueries({ queryKey: ['customer-kyc'] }), refresh()])
+    } catch (err) { setError(apiErrorMessage(err)) } finally { setBusy(false) }
+  }
+
+  const submitFace = async (event: FormEvent) => {
+    event.preventDefault()
+    if (!selfie) return
+    setBusy(true); setError('')
+    const form = new FormData()
+    form.append('selfie', selfie)
+    form.append('consent_biometric', '1')
+    try {
+      const response = await api.post('/customer/kyc/face', form)
+      toast(response.data.message, 'success')
+      setSelfie(null); setFaceConsent(false)
       await Promise.all([queryClient.invalidateQueries({ queryKey: ['customer-kyc'] }), refresh()])
     } catch (err) { setError(apiErrorMessage(err)) } finally { setBusy(false) }
   }
@@ -122,14 +140,29 @@ export function KycPage() {
           </div>
 
           <div className="surface p-5 sm:p-6">
-            <p className="text-[11px] font-bold uppercase tracking-[0.13em]">Submit for review</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.13em]">BVN and NIN</p>
             <form onSubmit={submitKyc} className="mt-4 space-y-4">
-              <div className="grid gap-3 sm:grid-cols-2"><Field label="NIN (optional)" hint="11 digits · only last 4 stored"><input value={nin} onChange={(e) => setNin(e.target.value.replace(/\D/g, '').slice(0, 11))} inputMode="numeric" className="input" placeholder="•••••••••••" /></Field><Field label="BVN (optional)" hint="11 digits · only last 4 stored"><input value={bvn} onChange={(e) => setBvn(e.target.value.replace(/\D/g, '').slice(0, 11))} inputMode="numeric" className="input" placeholder="•••••••••••" /></Field></div>
+              <div className="grid gap-3 sm:grid-cols-2"><Field label="NIN" hint="11 digits · only last 4 stored"><input value={nin} onChange={(e) => setNin(e.target.value.replace(/\D/g, '').slice(0, 11))} inputMode="numeric" className="input" placeholder="•••••••••••" /></Field><Field label="BVN" hint="11 digits · only last 4 stored"><input value={bvn} onChange={(e) => setBvn(e.target.value.replace(/\D/g, '').slice(0, 11))} inputMode="numeric" className="input" placeholder="•••••••••••" /></Field></div>
               <div className="space-y-2 rounded-lg border bg-cream/50 p-3.5 text-[10px] leading-5 text-muted">
-                <label className="flex items-start gap-2"><input type="checkbox" required className="mt-0.5 accent-emerald" /> I declare that the information and documents are accurate and belong to me.</label>
-                <label className="flex items-start gap-2"><input type="checkbox" required className="mt-0.5 accent-emerald" /> I consent to identity verification through an eligible provider when available and to review by authorised staff.</label>
+                <label className="flex items-start gap-2"><input type="checkbox" required className="mt-0.5 accent-emerald" /> I declare that the BVN and NIN belong to me and are accurate.</label>
+                <label className="flex items-start gap-2"><input type="checkbox" required className="mt-0.5 accent-emerald" /> I consent to verification through an eligible provider when available and to review by authorised staff.</label>
               </div>
-              <button className="btn-dark w-full" disabled={busy || verified}>{busy ? <><Spinner /> Submitting…</> : verified ? 'Already verified' : 'Submit KYC for review'}</button>
+              <button className="btn-dark w-full" disabled={busy || verified}>{busy ? <><Spinner /> Submitting…</> : verified ? 'Already verified' : 'Submit identity for review'}</button>
+              <p className="text-[8.5px] leading-4 text-muted">Sandbox: submitting does not perform a live BVN/NIN lookup. The numbers are fingerprinted for duplicate checks and queued for review.</p>
+            </form>
+          </div>
+
+          <div className="surface p-5 sm:p-6">
+            <p className="text-[11px] font-bold uppercase tracking-[0.13em]">Face verification</p>
+            <form onSubmit={submitFace} className="mt-4 space-y-4">
+              <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-dashed bg-cream/40 px-3 py-3">
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-emerald-soft text-emerald"><Camera className="h-4 w-4" /></span>
+                <span className="min-w-0 flex-1"><span className="block text-[10.5px] font-semibold">{selfie ? selfie.name : 'Take or choose a selfie'}</span><span className="block text-[8.5px] text-muted">JPG or PNG · max 5 MB · stored privately</span></span>
+                <input type="file" accept="image/*" capture="user" required className="sr-only" onChange={(e) => setSelfie(e.target.files?.[0] ?? null)} />
+              </label>
+              <label className="flex items-start gap-2 text-[10px] leading-5 text-muted"><input type="checkbox" checked={faceConsent} onChange={(e) => setFaceConsent(e.target.checked)} className="mt-0.5 accent-emerald" required /> I consent to a face capture being stored and reviewed by authorised staff. Sandbox does not perform a live biometric match.</label>
+              <button className="btn-dark w-full" disabled={busy || !selfie || !faceConsent}>{busy ? <><Spinner /> Uploading…</> : 'Submit face capture'}</button>
+              {data.record?.face_captured_at && <p className="flex items-center gap-1.5 text-[9px] font-semibold text-emerald"><CheckCircle2 className="h-3 w-3" /> Face capture received {date(data.record.face_captured_at)}</p>}
             </form>
           </div>
         </div>
@@ -155,7 +188,7 @@ export function KycPage() {
           <div className="surface p-5">
             <p className="text-[11px] font-bold uppercase tracking-[0.13em]">Verification checklist</p>
             <div className="mt-4 space-y-3">
-              {[['Email verified', !!user?.email_verified_at], ['Phone verified', !!user?.customer?.phone_verified_at], ['Government ID uploaded', has('government_id')], ['Proof of address uploaded', has('proof_of_address')], ['Selfie uploaded', has('selfie')], ['Staff review complete', verified]].map(([label, done]) => <div key={label as string} className="flex items-center gap-2.5 text-[10.5px]"><span className={`grid h-5 w-5 place-items-center rounded-full ${done ? 'bg-emerald-soft text-emerald' : 'border bg-cream text-muted'}`}>{done ? <CheckCircle2 className="h-3 w-3" /> : <Clock3 className="h-3 w-3" />}</span><span className={done ? 'font-semibold' : 'text-muted'}>{label as string}</span></div>)}
+              {[['Email verified', !!user?.email_verified_at], ['Phone verified', !!user?.customer?.phone_verified_at], ['Government ID uploaded', has('government_id')], ['Proof of address uploaded', has('proof_of_address')], ['Selfie uploaded', has('selfie')], ['Face capture received', !!data.record?.face_captured_at], ['Staff review complete', verified]].map(([label, done]) => <div key={label as string} className="flex items-center gap-2.5 text-[10.5px]"><span className={`grid h-5 w-5 place-items-center rounded-full ${done ? 'bg-emerald-soft text-emerald' : 'border bg-cream text-muted'}`}>{done ? <CheckCircle2 className="h-3 w-3" /> : <Clock3 className="h-3 w-3" />}</span><span className={done ? 'font-semibold' : 'text-muted'}>{label as string}</span></div>)}
             </div>
           </div>
 

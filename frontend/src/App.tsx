@@ -12,6 +12,7 @@ import { PortalLayout } from './layouts/PortalLayout'
 import { AdminLayout } from './layouts/AdminLayout'
 import { RequireAuth } from './components/Guards'
 import { HomePage } from './pages/public/HomePage'
+import { BankingServicesPage } from './pages/public/Banking'
 import {
   AboutPage, CalculatorPage, ComplaintsPage, ContactPage, EligibilityPage, FaqPage,
   HowItWorksPage, LegalPage, LoanProductPage, SavingsPage, SupportPage,
@@ -65,6 +66,7 @@ export default function App() {
             <Routes>
               <Route element={<PublicLayout />}>
                 <Route path="/" element={<HomePage />} />
+                <Route path="/banking" element={<BankingServicesPage />} />
                 <Route path="/about" element={<AboutPage />} />
                 <Route path="/loans/personal" element={<LoanProductPage category="personal" />} />
                 <Route path="/loans/business" element={<LoanProductPage category="business" />} />

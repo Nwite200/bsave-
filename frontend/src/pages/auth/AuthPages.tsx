@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowRight, BadgeCheck, Eye, EyeOff, KeyRound, LockKeyhole, ShieldCheck } from 'lucide-react'
+import { ArrowRight, BadgeCheck, Camera, Eye, EyeOff, KeyRound, LockKeyhole, ScanFace, ShieldCheck } from 'lucide-react'
 import { BrandLogo } from '../../components/BrandLogo'
 import { Badge, Callout, Field, Spinner } from '../../components/UI'
 import { BiometricLoginButton } from '../../components/BiometricLoginButton'
@@ -129,7 +129,11 @@ export function RegisterPage() {
   const { data: config } = usePublicConfig()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [form, setForm] = useState<RegisterPayload>({ first_name: '', last_name: '', email: '', phone: '', password: '', password_confirmation: '', terms: false, privacy: false })
+  const [form, setForm] = useState<RegisterPayload>({
+    first_name: '', last_name: '', email: '', phone: '', password: '', password_confirmation: '',
+    terms: false, privacy: false, date_of_birth: '', gender: '', bvn: '', nin: '',
+    selfie: null, declare_accurate: false, consent_identity: false,
+  })
   const [debug, setDebug] = useState<string | null>(null)
 
   useEffect(() => { if (user) navigate('/portal', { replace: true }) }, [user])
@@ -159,6 +163,31 @@ export function RegisterPage() {
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Password" hint="At least 10 characters"><input type="password" value={form.password} onChange={(e) => update('password', e.target.value)} className="input" required minLength={10} autoComplete="new-password" /></Field>
           <Field label="Confirm password"><input type="password" value={form.password_confirmation} onChange={(e) => update('password_confirmation', e.target.value)} className="input" required autoComplete="new-password" /></Field>
+        </div>
+
+        <div className="rounded-xl border bg-paper p-4">
+          <div className="mb-3 flex items-center gap-2"><ScanFace className="h-4 w-4 text-emerald" /><p className="text-[10px] font-bold uppercase tracking-[0.12em]">Identity verification</p><Badge tone="gold">Sandbox</Badge></div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Date of birth"><input type="date" value={form.date_of_birth} onChange={(e) => update('date_of_birth', e.target.value)} className="input" required max={new Date(Date.now() - 18 * 365.25 * 86400000).toISOString().slice(0, 10)} /></Field>
+            <Field label="Gender"><select value={form.gender} onChange={(e) => update('gender', e.target.value)} className="input" required><option value="">Select</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option></select></Field>
+          </div>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <Field label="BVN" hint="11 digits · only last 4 stored"><input value={form.bvn} onChange={(e) => update('bvn', e.target.value.replace(/\D/g, '').slice(0, 11))} inputMode="numeric" className="input" required placeholder="22123456789" /></Field>
+            <Field label="NIN" hint="11 digits · only last 4 stored"><input value={form.nin} onChange={(e) => update('nin', e.target.value.replace(/\D/g, '').slice(0, 11))} inputMode="numeric" className="input" required placeholder="12345678901" /></Field>
+          </div>
+          <div className="mt-3">
+            <Field label="Face capture / selfie" hint="Use your camera or upload a clear JPG/PNG. Stored privately.">
+              <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-dashed bg-cream/40 px-3 py-3">
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-emerald-soft text-emerald"><Camera className="h-4 w-4" /></span>
+                <span className="min-w-0 flex-1"><span className="block text-[10.5px] font-semibold">{form.selfie ? form.selfie.name : 'Take or choose a selfie'}</span><span className="block text-[8.5px] text-muted">JPG or PNG · max 5 MB</span></span>
+                <input type="file" accept="image/*" capture="user" required className="sr-only" onChange={(e) => update('selfie', e.target.files?.[0] ?? null)} />
+              </label>
+            </Field>
+          </div>
+          <div className="mt-3 space-y-2 rounded-lg border bg-cream/50 p-3 text-[9.5px] leading-4 text-muted">
+            <label className="flex items-start gap-2"><input type="checkbox" checked={form.declare_accurate} onChange={(e) => update('declare_accurate', e.target.checked)} className="mt-0.5 accent-emerald" required /> I declare that the BVN, NIN and face capture belong to me and are accurate.</label>
+            <label className="flex items-start gap-2"><input type="checkbox" checked={form.consent_identity} onChange={(e) => update('consent_identity', e.target.checked)} className="mt-0.5 accent-emerald" required /> I consent to identity verification and manual review. No live BVN/NIN lookup is performed in this sandbox.</label>
+          </div>
         </div>
         <div className="space-y-2.5 rounded-xl border bg-paper p-3.5">
           <label className="flex items-start gap-2.5 text-[10.5px] leading-5 text-muted"><input type="checkbox" checked={form.terms} onChange={(e) => update('terms', e.target.checked)} className="mt-1 accent-emerald" required /> I accept the <Link to="/terms" className="font-semibold text-emerald underline">terms and conditions</Link> and understand that this is a simulation environment.</label>
