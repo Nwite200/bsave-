@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import axios from 'axios'
+import { Capacitor, CapacitorCookies } from '@capacitor/core'
 import { api, ensureCsrf } from '../lib/api'
 import type { User } from '../types'
 
@@ -38,13 +39,21 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
+  const authVersion = useRef(0)
 
   const refresh = useCallback(async () => {
+    const version = authVersion.current
     try {
       const response = await api.get('/auth/me')
-      setUser(response.data.user as User)
-    } catch {
-      setUser(null)
+      if (authVersion.current === version) setUser(response.data.user as User)
+    } catch (error) {
+      const status = axios.isAxiosError(error) ? error.response?.status : undefined
+      // A stale session check must never overwrite a newer login. Only an
+      // explicit authentication failure ends the current session; a timeout
+      // or offline request must not silently sign the customer out.
+      if (authVersion.current === version) {
+        setUser((current) => (status === 401 || status === 419 ? null : current))
+      }
     } finally {
       setLoading(false)
     }
@@ -65,6 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         debugCode: response.data.debug_code as string | null,
       }
     }
+    authVersion.current += 1
     setUser(response.data.user as User)
     return { twoFactorRequired: false }
   }, [])
@@ -72,6 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const verifyTwoFactor = useCallback(async (challengeToken: string, code: string) => {
     const response = await api.post('/auth/two-factor/verify', { challenge_token: challengeToken, code })
     const nextUser = response.data.user as User
+    authVersion.current += 1
     setUser(nextUser)
     return nextUser
   }, [])
@@ -79,17 +90,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const register = useCallback(async (payload: RegisterPayload) => {
     await ensureCsrf()
     const response = await api.post('/auth/register', payload)
+    authVersion.current += 1
     setUser(response.data.user as User)
     return { user: response.data.user as User, debugCode: response.data.debug_code as string | null }
   }, [])
 
   const logout = useCallback(async () => {
+    authVersion.current += 1
     try {
       await ensureCsrf()
       await api.post('/auth/logout')
     } catch (error) {
       if (!axios.isAxiosError(error)) throw error
     } finally {
+      // A server-side logout can fail while offline. Clear the native WebView
+      // cookie jar as well so a later reconnect cannot silently restore the
+      // session that the customer just ended.
+      if (Capacitor.isNativePlatform()) {
+        await CapacitorCookies.clearAllCookies().catch(() => undefined)
+      }
       setUser(null)
     }
   }, [])

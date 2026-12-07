@@ -3,6 +3,7 @@ import { globalLoading, messageForRequest } from '../components/loading/loadingB
 
 export const api = axios.create({
   baseURL: '/api',
+  timeout: 20_000,
   withCredentials: true,
   withXSRFToken: true,
   headers: {
@@ -14,7 +15,7 @@ export const api = axios.create({
 })
 
 export async function ensureCsrf() {
-  await axios.get('/sanctum/csrf-cookie', { withCredentials: true })
+  await axios.get('/sanctum/csrf-cookie', { withCredentials: true, timeout: 15_000 })
 }
 
 type LoadingConfig = { _budgetLoading?: boolean }

@@ -53,3 +53,31 @@ try {
 } catch(Exception e) {
     logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
 }
+
+// Production guard: a release must talk to the real HTTPS web origin. This
+// prevents an accidental `assembleRelease` from shipping the localhost dev
+// shell. Release signing is still a separate, explicitly approved step.
+def capacitorConfigFile = file("src/main/assets/capacitor.config.json")
+
+tasks.register("verifyReleaseServerUrl") {
+    doLast {
+        if (!capacitorConfigFile.exists()) {
+            throw new GradleException("capacitor.config.json is missing. Run `npx cap sync android` before a release build.")
+        }
+        def config = new groovy.json.JsonSlurper().parse(capacitorConfigFile)
+        def url = config?.server?.url
+        def cleartext = config?.server?.cleartext
+        if (!(url instanceof String) || !url.startsWith("https://")) {
+            throw new GradleException("Release builds require CAP_SERVER_URL to be an HTTPS origin. Current value: ${url}")
+        }
+        if (cleartext == true) {
+            throw new GradleException("Release builds must not enable cleartext traffic.")
+        }
+    }
+}
+
+tasks.whenTaskAdded { task ->
+    if (task.name == "preReleaseBuild") {
+        task.dependsOn("verifyReleaseServerUrl")
+    }
+}

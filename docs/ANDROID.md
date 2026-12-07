@@ -9,10 +9,15 @@ The Android app is a native Capacitor 8 shell around the existing Budget S React
 - Branded animated launch screen with the original Budget S logo, gold growth arrow, emerald glow, gold shimmer and the line **“Plan Better. Save Smarter. Grow Financially.”**
 - First-launch onboarding for new visitors.
 - Smart post-launch routing for new, logged-out, authenticated and expired-session users.
-- Native back-button handling, custom-scheme and HTTPS deep links.
-- Optional fingerprint/face app lock using AndroidX Biometric.
+- Native back-button handling, custom-scheme and HTTPS deep links, including cold-start deep-link restore.
+- Optional fingerprint/face app lock using AndroidX Biometric, re-engaging after backgrounding.
 - Offline banner and a bundled recovery page for a failed first load.
+- Session hardening: cookie flush on pause, auth-race protection and request timeouts.
+- SystemBars status-bar styling for visible icons on the light Budget S surface.
 - Hardened Android manifest: backups disabled, cleartext restricted, no mixed content.
+- Release guard that refuses to build a release against a non-HTTPS web origin.
+
+Full runtime evidence and the issue register are in **[ANDROID_QA_REPORT.md](ANDROID_QA_REPORT.md)**.
 
 ## Architecture decision
 
@@ -31,7 +36,7 @@ For a signed release, point the shell at the production HTTPS origin with `CAP_S
 | ~460 ms | Capacitor splash hands over to the web layer. |
 | ~460–1,970 ms | Animated reveal: logo, gold upward arrow, emerald glow, gold shimmer, brand line. |
 | ~1,970–2,320 ms | Smooth fade out. |
-| Next | First launch: three-step welcome. Returning logged-out user: secure login. Authenticated user: portal or admin dashboard. |
+| Next | A native boot cover keeps the public homepage from flashing while auth resolves. Then: first launch shows the three-step welcome; returning logged-out users see secure login; authenticated users go to the portal or admin dashboard. |
 
 The full reveal runs only on a full application load. It is not replayed on internal React Router navigation. The login screen, portal and admin still use the lightweight contextual loaders for real work.
 
@@ -44,16 +49,18 @@ On Android the reveal starts after the native splash so the logo animation is no
 - **Authenticated customer:** `/portal`.
 - **Authenticated staff/admin:** `/admin`.
 - **Expired session:** `/auth/me` returns unauthorised, the user is treated as logged out, and protected routes redirect to login with a safe `next` path.
-- **Deep link:** the requested internal path wins over the default launch route. Protected paths still pass through `RequireAuth`.
+- **Deep link:** the requested internal path wins over the default launch route, including a cold start via `App.getLaunchUrl()`. Protected paths still pass through `RequireAuth`.
+- **Boot cover:** shown until the session, onboarding preference and initial route have resolved.
 
 ## Native features
 
 ### Back button
 
-- On `/`, `/login` or `/staff/login`, back exits the app.
+- On `/`, `/login`, `/staff/login`, `/portal` or `/admin`, back exits the app.
 - Otherwise it uses WebView history when available.
-- If there is no history, it returns to `/`.
+- If there is no history, it returns to the role-appropriate dashboard (or the public home when logged out).
 - While onboarding is open, back dismisses onboarding to the login screen rather than closing the app.
+- Verified: nested portal page → dashboard → Android launcher.
 
 ### Deep links
 
@@ -81,18 +88,25 @@ For verified HTTPS App Links, publish `https://<host>/.well-known/assetlinks.jso
 - The lock is opt-in from the customer security settings.
 - Only the preference flag `bs_native_biometric_lock` is stored. No key material or biometric data is stored by Budget S.
 - Authentication uses the Android system prompt, with device PIN/pattern/password as the allowed fallback.
+- The lock re-engages after 10 seconds in the background; the system prompt itself is excluded from that timer so a successful unlock cannot loop.
+- Disabling the lock requires the same biometric/device confirmation as using it.
+- If biometrics are removed after enrollment, the app still locks the session and offers sign-out rather than silently bypassing the lock.
 - The lock is a local convenience control. It does not replace the server session or backend permissions.
-- When biometrics are unavailable, the setting is disabled and password login remains available.
+- Verified with an enrolled emulator fingerprint: prompt shown, fingerprint accepted, app unlocked; unavailable-biometrics fallback also verified.
 
 ### Offline handling
 
-- The app shows an offline banner as soon as connectivity is lost.
-- Axios failures continue to surface real errors; fake success is never shown.
+- The app shows an offline banner as soon as connectivity is lost and clears it on reconnection.
+- Axios failures continue to surface real errors; fake success is never shown. Requests time out instead of hanging indefinitely.
 - If the first page load cannot reach the server, Capacitor displays `offline.html`, generated at build time with the configured origin. The page offers a retry button and retries automatically when the device reports that it is online.
+- Verified by dropping the WebView network, removing the `adb reverse` tunnel for a cold load, restoring it, and tapping **Try again**.
 
 ## Security controls
 
 - Authentication remains a server-side Sanctum HttpOnly session cookie. Auth tokens are not written to Android preferences or `localStorage`.
+- `MainActivity.onPause()` flushes WebView cookies so process death cannot discard the session.
+- Auth state uses a version guard: a stale `/auth/me` 401 cannot overwrite a newer login.
+- Native logout clears the WebView cookie jar, so an offline logout cannot be undone by reconnecting.
 - The only native preference values are the onboarding flag and biometric-lock flag.
 - `android:allowBackup="false"` and `data_extraction_rules.xml` exclude app data from cloud backup and device transfer.
 - `android:usesCleartextTraffic="false"`; the debug-only `network_security_config.xml` overlay permits cleartext only for `localhost` and `10.0.2.2`. The release resource has no cleartext exceptions.
@@ -101,6 +115,8 @@ For verified HTTPS App Links, publish `https://<host>/.well-known/assetlinks.jso
 - Password, CSRF, RBAC, permission checks and customer isolation remain enforced by the Laravel API.
 - Sensitive financial actions still cannot be performed by the AI; the native shell does not add any privileged endpoints.
 - Backend production headers add CSP, HSTS on HTTPS, COOP, CORP, nosniff, frame and referrer controls.
+- `verifyReleaseServerUrl` is wired into `preReleaseBuild` and fails unless `CAP_SERVER_URL` is HTTPS with cleartext disabled.
+- Runtime permissions verified: `INTERNET`, `USE_BIOMETRIC`, `USE_FINGERPRINT` only.
 
 ## Build
 
@@ -146,12 +162,12 @@ Current build metadata:
 | Version | `1.0` (`versionCode 1`) |
 | Min SDK | 24 |
 | Target / compile SDK | 36 |
-| APK size | 13,469,433 bytes (12.8 MiB) |
+| APK size | 13,463,255 bytes (12.8 MiB) |
 | Built | July 2026 build environment |
 | Signature | Android debug certificate |
 | Permissions | `INTERNET`, `USE_BIOMETRIC`, `USE_FINGERPRINT` |
 
-The debug APK is a development artifact and is not suitable for distribution.
+The debug APK is a development artifact and is not suitable for distribution. It has been installed and exercised on an Android 36 ARM64 emulator; see the QA report for the runtime matrix.
 
 ### Install on a device or emulator
 
@@ -181,6 +197,15 @@ http://localhost:5180/?nointro=1&native-preview=onboarding
 ```
 
 This preview is enabled only in Vite development mode.
+
+### Automated mobile QA
+
+```bash
+cd frontend
+npm run qa:android
+```
+
+Runs the shared web layer at Android viewports: public pages, customer/admin sessions, cookie attributes, reload persistence, expiry, the delayed-session login race, financial pages, calculator, onboarding, offline recovery and accessibility observations. Backend tests remain `cd backend && php artisan test`.
 
 ## Signed release APK/AAB
 
@@ -273,8 +298,8 @@ $ANDROID_HOME/build-tools/36.0.0/apksigner verify --print-certs \
 ### Verified in this environment
 
 - `npm run build` — TypeScript and Vite production build pass.
-- `npx cap sync android` — five Capacitor plugins registered.
-- `./gradlew assembleDebug` — **BUILD SUCCESSFUL**.
+- `npx cap sync android` — four Capacitor plugins registered after removing the legacy status-bar plugin.
+- `./gradlew clean assembleDebug` — **BUILD SUCCESSFUL** and installed on the emulator.
 - `aapt2 dump badging` — package, label, target SDK, permissions and launchable activity verified.
 - `apksigner verify` — debug signature verified.
 - APK contents — `assets/public/offline.html` and the compiled web app are packaged.
@@ -283,35 +308,36 @@ $ANDROID_HOME/build-tools/36.0.0/apksigner verify --print-certs \
 - Offline recovery page rendered at 390×844 in Chromium with zero JavaScript errors.
 - All three onboarding slides rendered at 390×844 through the development preview with zero JavaScript errors.
 - Backend security-header tests: 3 tests covering baseline headers, production CSP/HSTS and absence of HSTS over plain HTTP.
+- `npm run qa:android` — **PASS**. Public pages at 320/360/390/412/768 dp, customer/admin sessions, cookie attributes, persistence, expiry, login race, financial screens, calculator, onboarding and offline page.
+- Emulator runtime: onboarding, cold/warm launch, session restore after force-stop, logout, expired session, biometric success and fallback, resume lock, warm/cold deep links, HTTPS deep link, back navigation, offline banner, first-load offline/retry, permissions, 320/412 dp responsiveness.
+- `./gradlew verifyReleaseServerUrl` — correctly fails on the localhost config and is wired into `preReleaseBuild`.
 
-### Not verified at runtime
+### Remaining runtime work
 
-No usable Android emulator image or physical device was available in this environment. The installed SDK contained no system image (`system-images/android-37.0/...` was empty), and no AVD or `adb` device was present. Therefore the following still require a device pass:
+The emulator matrix passed, but a **physical-device pass is still required** before any production claim:
 
-- Cold launch and warm launch timing.
-- Login/logout and cookie persistence inside the Android WebView.
-- Session restoration after process death.
-- Fingerprint/face prompt and cancellation.
-- Deep-link launch from another app.
-- Hardware/gesture back navigation.
-- Offline transition while the app is open.
-- Animation smoothness on low-end hardware and with system reduced-motion enabled.
-- Different screen sizes, densities, Android 12–16 and dark mode.
+- Low/mid-range hardware performance, cold/warm timings and animation smoothness.
+- Android 12/13/14/15/16 devices, different densities and gesture navigation.
+- Real fingerprint/face sensors, lockout/cancel and device-credential fallback.
+- Verified HTTPS App Links after publishing `assetlinks.json` (the current filters use `autoVerify="false"`).
+- Release-mode R8/minify build and install.
+- Dark-mode product decision, screenshot protection and Play Integrity.
 
-The debug APK must not be described as device-tested until those checks are completed.
+The debug APK is device-tested on the emulator only; do not describe it as production-ready.
 
 ## Known limitations
 
 - The shell loads the live web origin, so the first launch requires network access. The bundled offline page handles a failed first load, but this is not a full offline-first app.
-- HTTPS App Links require the production host and `assetlinks.json`; the custom `budgets://open` scheme works without that file.
+- HTTPS App Links require the production host and `assetlinks.json`; the custom `budgets://open` scheme works without that file. Cold and warm custom-scheme links were verified on the emulator.
 - No push notifications, Play Integrity attestation, certificate pinning, root/tamper detection or screenshot blocking (`FLAG_SECURE`) yet.
+- Release R8/minify is not enabled or tested yet.
 - Release signing has not been generated; it requires the owner’s keystore and approval.
 - No Play Store deployment has been performed.
 
 ## Recommended next steps
 
-1. Create an AVD from a current Google APIs ARM image and run the runtime test matrix above.
+1. Run the same matrix on physical Android 12–16 hardware.
 2. Decide whether to keep the live-origin shell or bundle the SPA plus a same-origin API for offline-first startup.
-3. Add Play Integrity and optional `FLAG_SECURE` for sensitive screens before production.
-4. Publish `assetlinks.json` and enable verified HTTPS App Links.
-5. Generate the release keystore, sign the AAB, run a device install, and complete store listing/compliance review only after approval.
+3. Add Play Integrity, certificate pinning and a `FLAG_SECURE` decision for sensitive screens.
+4. Publish `assetlinks.json`, replace the placeholder host if needed, and enable verified HTTPS App Links.
+5. Enable and test release R8/minify, generate the release keystore, sign the AAB, run a device install, and complete store listing/compliance review only after explicit approval.

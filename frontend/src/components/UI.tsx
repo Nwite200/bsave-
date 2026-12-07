@@ -1,4 +1,4 @@
-import { useId, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { cloneElement, isValidElement, useId, type ButtonHTMLAttributes, type ReactElement, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { AlertTriangle, CheckCircle2, Inbox, Loader2, X } from 'lucide-react'
 import { cn, statusTone } from '../lib/format'
@@ -45,10 +45,18 @@ export function Card({ children, className, ...rest }: { children: ReactNode; cl
 }
 
 export function Field({ label, hint, error, children, className }: { label?: string; hint?: string; error?: string; children: ReactNode; className?: string }) {
+  const generatedId = useId()
+  const nativeControl = isValidElement(children) && typeof children.type === 'string' && ['input', 'select', 'textarea'].includes(children.type)
+  const existingId = nativeControl ? (children.props as { id?: string }).id : undefined
+  const controlId = nativeControl ? (existingId ?? generatedId) : undefined
+  const control = nativeControl
+    ? cloneElement(children as ReactElement<{ id?: string }>, { id: controlId })
+    : children
+
   return (
     <div className={className}>
-      {label && <label className="label">{label}</label>}
-      {children}
+      {label && <label htmlFor={controlId} className="label">{label}</label>}
+      {control}
       {error ? <p className="mt-1.5 text-[11px] font-medium text-danger">{error}</p> : hint ? <p className="mt-1.5 text-[11px] text-muted">{hint}</p> : null}
     </div>
   )

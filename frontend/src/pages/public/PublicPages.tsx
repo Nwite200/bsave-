@@ -254,12 +254,12 @@ export function CalculatorPage() {
           </Field>
           <div className="mt-5">
             <div className="mb-2 flex items-end justify-between"><label className="label !mb-0">Principal</label><span className="font-display text-[1.6rem]">{money(amount)}</span></div>
-            <input type="range" min={Number(selected?.min_amount ?? 10000)} max={Number(selected?.max_amount ?? 5000000)} step={10000} value={amount} onChange={(event) => setAmount(Number(event.target.value))} className="w-full" />
-            <input type="number" className="input mt-3" value={amount} onChange={(event) => setAmount(Number(event.target.value))} />
+            <input type="range" min={Number(selected?.min_amount ?? 10000)} max={Number(selected?.max_amount ?? 5000000)} step={10000} value={amount} onChange={(event) => setAmount(Number(event.target.value))} className="w-full" aria-label="Loan principal slider" aria-valuetext={`${amount} naira`} />
+            <input type="number" className="input mt-3" value={amount} aria-label="Loan principal in naira" onChange={(event) => setAmount(Number(event.target.value))} />
           </div>
           <div className="mt-5">
             <div className="mb-2 flex items-end justify-between"><label className="label !mb-0">Duration</label><span className="text-[13px] font-bold">{months} months</span></div>
-            <input type="range" min={selected?.min_duration_months ?? 1} max={selected?.max_duration_months ?? 24} value={months} onChange={(event) => setMonths(Number(event.target.value))} className="w-full" />
+            <input type="range" min={selected?.min_duration_months ?? 1} max={selected?.max_duration_months ?? 24} value={months} onChange={(event) => setMonths(Number(event.target.value))} className="w-full" aria-label="Loan duration in months" aria-valuetext={`${months} months`} />
           </div>
           <Callout tone="info" title="How to read this">
             Monthly instalments cover principal, interest, insurance and the prorated annual charge. The refundable security deposit is shown separately and is not interest.

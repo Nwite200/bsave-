@@ -22,9 +22,13 @@
 
 @layer base {
   * { border-color: var(--color-line); }
-  html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+  /* Decorative marquees and skewed louvres must never widen the Android
+     layout viewport or create a horizontal page scroll. `clip` preserves
+     sticky/fixed positioning, unlike `hidden` on the body. */
+  html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; overflow-x: clip; }
   body {
     margin: 0;
+    overflow-x: clip;
     background: var(--color-cream);
     color: var(--color-ink);
     font-family: var(--font-sans);
@@ -125,7 +129,7 @@
 
 
 /* ---------- Real Budget Save logo, animation system ---------- */
-.brand-image-shell { border-radius: 14px; isolation: isolate; transition: box-shadow 240ms ease, transform 240ms ease; }
+.brand-image-shell { border-radius: 14px; transition: box-shadow 240ms ease, transform 240ms ease; }
 .brand-on-light .brand-image { mix-blend-mode: multiply; }
 .brand-plate { padding: 3px; background: #fff; box-shadow: 0 3px 12px rgba(7,40,25,.14); }
 .brand-lockup-shell { padding: 5px 8px; background: #fff; border-radius: 13px; box-shadow: 0 10px 30px rgba(7,40,25,.18); }

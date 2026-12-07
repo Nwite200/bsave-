@@ -53,7 +53,7 @@ export function BrandLogo({ to = '/', size = 'md', wordmark = true, variant = 'd
       to={to}
       onClick={celebrate}
       aria-label="Budget S home"
-      className={cn('brand-logo group inline-flex items-center gap-2.5 rounded-lg', celebrating && 'is-celebrating', full && 'brand-logo-full', className)}
+      className={cn('brand-logo group inline-flex min-h-11 items-center gap-2.5 rounded-lg', celebrating && 'is-celebrating', full && 'brand-logo-full', className)}
     >
       <span
         className={cn(

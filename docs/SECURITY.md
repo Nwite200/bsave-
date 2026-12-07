@@ -17,14 +17,20 @@
 ## Android hardening
 
 - The native shell reuses the same Sanctum HttpOnly session cookie; authentication tokens are not written to Android preferences or web storage.
+- `MainActivity.onPause()` flushes WebView cookies so a process death cannot discard the HttpOnly session cookie.
+- Auth state uses a version guard: a stale `/auth/me` 401 cannot clear a newer login. A delayed-401 regression test is part of `npm run qa:android`.
+- Native logout clears the WebView cookie jar, so an offline logout cannot be undone by a later reconnect.
+- API requests time out at 20 seconds (CSRF at 15 seconds) instead of hanging indefinitely.
 - The only native preference values are the onboarding flag and the biometric-lock flag. No biometric template or private key is stored by Budget S.
 - `android:allowBackup="false"` plus `data_extraction_rules.xml` exclude app data from cloud backup and device transfer.
 - `android:usesCleartextTraffic="false"`. A debug-only resource overlay permits cleartext solely for `localhost`/`10.0.2.2`; the release resource has no cleartext exceptions. Release builds must use an HTTPS origin.
 - `allowMixedContent` is disabled. Permissions are limited to internet and biometric use.
-- Biometric app lock is a local convenience control; server authentication, CSRF, RBAC and customer isolation remain authoritative.
+- Biometric app lock is a local convenience control; server authentication, CSRF, RBAC and customer isolation remain authoritative. It re-engages after a 10-second background grace period and requires authentication to disable.
+- If biometrics are removed after enrollment, the session remains locked and the user must sign out; the app does not silently bypass the lock.
 - Deep links are parsed to internal paths only. Sensitive actions still require an authenticated session and the normal backend permissions.
 - Custom-scheme links can be invoked by other apps. They cannot bypass authentication or authorise money movement.
 - Production CSP/HSTS is served by Laravel. The Android WebView does not weaken it.
+- `verifyReleaseServerUrl` is wired into `preReleaseBuild`; it refuses a release unless `CAP_SERVER_URL` is HTTPS and cleartext is disabled.
 
 ## Secrets and production hardening
 
@@ -41,7 +47,7 @@
 ## Residual risks / not yet done
 
 - No antivirus scanning, email deliverability hardening, DDoS/WAF, VAPT, SIEM export or external penetration test yet.
-- Android runtime hardening still needs Play Integrity, optional `FLAG_SECURE` for sensitive screens, certificate pinning and a device/emulator runtime pass.
+- Android runtime hardening still needs Play Integrity, certificate pinning, a `FLAG_SECURE` decision for sensitive screens and a physical-device pass. Emulator runtime testing is complete; see `docs/ANDROID_QA_REPORT.md`.
 - Provider integrations are disabled; credentials and eligibility are required.
 - Production MFA should move to TOTP/WebAuthn; email codes are a Phase 1 control.
 - Document retention and deletion automation need legal sign-off.

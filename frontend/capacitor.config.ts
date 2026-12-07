@@ -27,9 +27,8 @@ const config: CapacitorConfig = {
       splashFullScreen: true,
       splashImmersive: true,
     },
-    StatusBar: {
+    SystemBars: {
       style: 'LIGHT',
-      backgroundColor: '#F7F9F7',
     },
   },
 }

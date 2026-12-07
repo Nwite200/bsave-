@@ -79,11 +79,15 @@ adb reverse tcp:5180 tcp:5180
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Debug APK: `frontend/android/app/build/outputs/apk/debug/app-debug.apk` — 13,469,433 bytes, package `ng.budgets.app`, min SDK 24, target SDK 36, signed with the Android debug key. It is a development artifact, not a distributable release.
+Debug APK: `frontend/android/app/build/outputs/apk/debug/app-debug.apk` — 13,463,255 bytes, package `ng.budgets.app`, min SDK 24, target SDK 36, signed with the Android debug key. It is a development artifact, not a distributable release.
 
 The launch sequence is native splash → animated Budget S reveal → first-launch onboarding (new visitors) → login or dashboard. Android 12+ splash, dark-mode splash, onboarding, biometrics, deep links, offline recovery and signed-release instructions are documented in **[docs/ANDROID.md](docs/ANDROID.md)**.
 
-> The debug APK builds and verifies statically, but it has **not** been installed on a device or emulator in this environment because no usable Android system image or device was available. Device runtime checks remain outstanding.
+> The debug APK was installed and exercised on an Android 36 ARM64 emulator, including session persistence/expiry, biometric success/fallback, resume lock, warm/cold deep links, back navigation, offline recovery and 320/412 dp layouts. Physical-device and signed-release testing remain outstanding.
+
+**Automated Android/mobile QA:** `cd frontend && npm run qa:android` (requires the API and Vite dev server). It covers public responsive pages, customer/admin sessions, cookie attributes, reload persistence, session expiry, the delayed-session login race, financial screens, calculator, onboarding and offline recovery.
+
+Full issue register and runtime evidence: **[docs/ANDROID_QA_REPORT.md](docs/ANDROID_QA_REPORT.md)**.
 
 ## Brand and motion system
 
@@ -103,7 +107,7 @@ The original supplied Budget Save artwork is preserved at `frontend/public/brand
 - Configurable reminder engine (`reminders:dispatch`) with dedupe and communication logs; scheduler registered in `routes/console.php`.
 - **Sandra**, the named Budget S AI relationship/operations agent: page-aware and returning-visitor greetings, customer personalisation, role-specific admin intelligence, consented lead capture with an admin CRM, conversation context, voice, and sensitive-action refusal.
 - One global Budget S loading identity for navigation, API actions, uploads, reports, payments and AI operations, with contextual messages and a safe minimum display time. AI chat uses a non-blocking compact loader because the assistant has its own typing state.
-- Android shell: native splash, branded 1–2 second launch animation, first-launch onboarding, biometric app lock, deep links, back navigation, offline recovery and hardened backup/cleartext settings.
+- Android shell: native splash, branded launch animation, first-launch onboarding, biometric app lock (including resume re-lock), cold/warm deep links, back navigation, offline recovery, session/cookie hardening and a release HTTPS guard.
 
 ## Deliberately not live
 
@@ -129,13 +133,18 @@ cd backend && php artisan test
 cd frontend && npm run build   # TypeScript build check
 ```
 
-Latest result: **25 tests, 125 assertions passing**, including the mandatory ₦100,000 / 6-month calculation, idempotent payments, customer isolation, maker-checker enforcement, regulatory blocking, balanced ledger, AI refusal of sensitive actions and production security headers.
+Latest result: **25 tests, 125 assertions passing**, including the mandatory ₦100,000 / 6-month calculation, idempotent payments, customer isolation, maker-checker enforcement, regulatory blocking, balanced ledger, AI refusal of sensitive actions and production security headers. Android/mobile QA: **PASS** via `npm run qa:android`.
 
 ## Visual previews
 
 - [Sandra AI assistant](docs/previews/ai-assistant.png)
 - [Sandra admin intelligence](docs/previews/ai-admin.png)
 - [Android splash](docs/previews/android-splash.png)
+- [Android launch animation](docs/previews/android-launch.png)
+- [Android customer portal](docs/previews/android-customer.png)
+- [Android admin leads](docs/previews/android-admin.png)
+- [Android biometric lock](docs/previews/android-lock.png)
+- [Android small-screen layout](docs/previews/android-320.png)
 - [Android onboarding](docs/previews/android-onboarding-1.png)
 - [Android offline recovery](docs/previews/android-offline.png)
 - [Brand intro](docs/previews/brand-intro.png)
@@ -167,6 +176,7 @@ Latest result: **25 tests, 125 assertions passing**, including the mandatory ₦
 - [Customer guide](docs/CUSTOMER_USER_GUIDE.md)
 - [Sandra AI assistant](docs/AI_ASSISTANT.md)
 - [Android application](docs/ANDROID.md)
+- [Android QA report](docs/ANDROID_QA_REPORT.md)
 - [Global loading identity](docs/GLOBAL_LOADING.md)
 - [Regulatory launch checklist](docs/REGULATORY_LAUNCH_CHECKLIST.md)
 

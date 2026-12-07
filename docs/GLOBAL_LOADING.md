@@ -25,9 +25,12 @@ Admin actions: customer updates/messages, KYC review/verify/reject, application 
 - Branded launch: ~1.9 seconds of visible animation on a cold start, then a fade.
 - Full launch animation: never replayed on internal React Router navigation.
 - Onboarding: shown once, never on top of an authenticated dashboard.
+- Boot cover: a branded native cover stays above the public homepage until session, onboarding and the initial route resolve, preventing an authenticated-user flash of the public site.
+- AI chat uses a compact pill so the conversation remains usable; AI greeting and `/auth/me` do not start a loader.
 - Meaningful work (loan submission, savings goal, payment status, report export, KYC) still uses the global contextual loader.
 - Biometric prompt is the system dialog, not a custom loading screen.
 - Offline first load uses the bundled recovery page instead of an indefinite spinner.
+- Session/API calls time out (20 s API, 15 s CSRF) so the boot cover cannot wait forever on a dead backend.
 - Reduced motion: the static lockup is shown; orbit, shimmer and logo-burst animations are disabled.
 
 ## Manual verification performed
@@ -42,3 +45,5 @@ Admin actions: customer updates/messages, KYC review/verify/reject, application 
 - Public calculator: fast/read-only requests use compact or no loader, avoiding slider flicker.
 - Reduced motion: logo stays static; no orbit/shimmer animation.
 - Mobile: full loader is responsive; compact pill avoids navigation controls.
+- Android runtime: onboarding, cold/warm launch, session restore, biometric lock, offline banner, first-load recovery and retry verified on the emulator.
+- Android responsive: 320 dp and 412 dp show no horizontal overflow; the assistant launcher is compact on phones and sits above the portal bottom navigation.

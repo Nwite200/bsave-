@@ -45,24 +45,28 @@ Covered:
 | Check | Method | Result |
 | --- | --- | --- |
 | Web production build | `npm run build` | Pass |
-| Capacitor sync | `npx cap sync android` | Pass — 5 plugins registered |
-| Debug APK build | `./gradlew assembleDebug` | **BUILD SUCCESSFUL** |
+| Capacitor sync | `npx cap sync android` | Pass — 4 plugins registered after removing the legacy status-bar plugin |
+| Debug APK build | `./gradlew clean assembleDebug` | **BUILD SUCCESSFUL** |
 | APK metadata | `aapt2 dump badging` | `ng.budgets.app`, label `Budget S`, target SDK 36, min SDK 24 |
 | APK signature | `apksigner verify --print-certs` | Debug certificate verified |
-| APK size | `stat` | 13,469,433 bytes (12.8 MiB) |
+| APK size | `stat` | 13,463,255 bytes (12.8 MiB) |
 | Packaged web app | `unzip -l` | `assets/public/index.html` and `assets/public/offline.html` present |
 | Manifest hardening | merged manifest inspection | Backups off, data-extraction rules, cleartext off, network security config, deep links, `adjustResize` |
 | Debug cleartext overlay | `aapt2 dump xmltree` | Only `localhost` and `10.0.2.2` permitted in debug; release config remains deny-all |
 | Splash assets | `capacitor-assets generate` | 136 density-specific light/dark splash files generated |
 | Onboarding UI | Chromium at 390×844 via dev preview | 3 slides, no JavaScript errors |
 | Offline recovery | Chromium at 390×844 | Renders, no JavaScript errors, retry target present |
-| Runtime install | `adb devices` | **Blocked** — no device and no usable system image/AVD |
+| Emulator install | Android 36 ARM64 AVD, `adb install -r` | Success |
+| Runtime matrix | Emulator + WebView CDP | Onboarding, session persistence/expiry, biometric success/fallback, resume lock, warm/cold deep links, back navigation, offline banner, first-load recovery, 320/412 dp |
+| Automated mobile QA | `npm run qa:android` | **PASS** — 0 failures |
+| Release guard | `./gradlew verifyReleaseServerUrl` | Fails on localhost and is wired into `preReleaseBuild` |
+| Permissions | `dumpsys package` | Only `INTERNET`, `USE_BIOMETRIC`, `USE_FINGERPRINT` |
 
-The debug APK has not been installed or exercised on Android hardware. Cold/warm launch, WebView cookie persistence, biometric prompts, deep-link launches, back navigation and offline transitions still require a device or emulator pass.
+The debug APK was installed and exercised on an Android 36 ARM64 emulator with an enrolled fingerprint. Physical-device testing is still required for production; see `docs/ANDROID_QA_REPORT.md`.
 
 ## Manual checks still recommended
 
-- Install the debug APK on a physical Android device or create an AVD from a current Google APIs image, then run the runtime matrix in `docs/ANDROID.md`.
+- Install the debug APK on physical Android 12–16 hardware and run the remaining device matrix in `docs/ANDROID.md`.
 - Full responsive sweep on physical iOS/Android.
 - Upload every permitted file type and test PDF preview.
 - Replay duplicate payment provider callbacks under concurrent load.

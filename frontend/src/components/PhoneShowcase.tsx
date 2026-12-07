@@ -106,7 +106,7 @@ export function PhoneShowcase() {
           </div>
           <ScrollWords />
           <p className="mt-7 max-w-md text-[12px] leading-6 text-white/45">
-            The Budget S customer experience is mobile-first: applications, KYC, repayment schedules and savings goals in one quiet, legible surface. The future Android app uses the same API and records.
+            The Budget S customer experience is mobile-first: applications, KYC, repayment schedules and savings goals in one quiet, legible surface. The Android app uses the same API and records.
           </p>
           <div className="mt-7 flex flex-wrap gap-2"><LinkButton to="/register" variant="gold">Open your account <ArrowUpRight className="h-3.5 w-3.5" /></LinkButton><LinkButton to="/calculator" variant="outline" className="!border-white/20 !bg-white/5 !text-white hover:!bg-white/10">Calculate first</LinkButton></div>
           <div className="mt-7 grid max-w-md grid-cols-3 gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10">

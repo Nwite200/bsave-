@@ -53,6 +53,7 @@ export function AiAssistant() {
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null)
 
   const mode = user?.is_admin ? 'admin' : user?.customer ? 'customer' : 'public'
+  const aboveMobileNav = location.pathname.startsWith('/portal')
   const previousMode = useRef(mode)
 
   useEffect(() => {
@@ -177,7 +178,7 @@ export function AiAssistant() {
   return (
     <>
       {teaser && !open && (
-        <div className="no-print fixed bottom-[86px] right-5 z-[69] w-[min(300px,calc(100vw-40px))] rounded-2xl border bg-paper p-4 shadow-2xl animate-rise">
+        <div className={cn('no-print fixed right-5 z-[69] w-[min(300px,calc(100vw-40px))] rounded-2xl border bg-paper p-4 shadow-2xl animate-rise', aboveMobileNav ? 'bottom-44 lg:bottom-[86px]' : 'bottom-[86px]')}>
           <button onClick={() => setTeaser(false)} className="absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full text-muted hover:bg-cream" aria-label="Dismiss assistant introduction"><X className="h-3.5 w-3.5" /></button>
           <div className="flex items-center gap-2"><img src={agent.avatar} alt={agent.name} className="h-9 w-9 rounded-full object-cover" /><div><p className="text-[11px] font-bold">{agent.name} · Budget S</p><p className="text-[8px] uppercase tracking-[0.1em] text-emerald">Online now</p></div></div>
           <p className="mt-3 text-[10.5px] leading-5 text-muted">Hello, I’m {agent.name}, your financial guide. I can help you explore loans, calculate repayments or plan a savings goal.</p>
@@ -187,14 +188,14 @@ export function AiAssistant() {
 
       <button
         onClick={() => setOpen(true)}
-        className={cn('no-print fixed bottom-5 right-5 z-[70] flex items-center gap-2 rounded-full bg-ink py-3 pl-3 pr-4 text-white shadow-[0_18px_45px_rgba(7,40,25,0.28)] transition hover:-translate-y-0.5 hover:bg-emerald-deep', open && 'hidden')}
+        className={cn('no-print fixed right-5 z-[70] flex items-center gap-2 rounded-full bg-ink py-3 pl-3 pr-3 text-white shadow-[0_18px_45px_rgba(7,40,25,0.28)] transition hover:-translate-y-0.5 hover:bg-emerald-deep sm:pr-4', aboveMobileNav ? 'bottom-24 lg:bottom-5' : 'bottom-5', open && 'hidden')}
         aria-label="Open Budget S assistant"
       >
         <span className="relative h-8 w-8 overflow-hidden rounded-full border border-gold/50">
           <img src={agent.avatar} alt={agent.name} className="h-full w-full object-cover" />
           <span className="absolute -right-0.5 -top-0.5 h-2 w-2 animate-pulse rounded-full bg-[#6ee7a8] ring-2 ring-ink" />
         </span>
-        <span className="text-[11px] font-bold uppercase tracking-[0.1em]">Ask {agent.name}</span>
+        <span className="hidden text-[11px] font-bold uppercase tracking-[0.1em] sm:inline">Ask {agent.name}</span>
       </button>
 
       {open && (
