@@ -43,6 +43,7 @@
 | Physical-device QA | **Not performed — no phone connected** |
 | Current staging | Temporary Cloudflare Quick Tunnel + Laravel, separate `budget_s_staging` database |
 | Cloudflare staging skeleton | `https://budget-s-api-staging.blisslegacyfiles.workers.dev` |
+| Cloudflare static frontend preview | `https://bsave.blisslegacyfiles.workers.dev` (static assets only; `/api` not migrated) |
 
 The migration branch was created from `39a4eba`. The `d61d0a9` milestone and its working Android QA app are preserved.
 
