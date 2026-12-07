@@ -79,15 +79,30 @@ adb reverse tcp:5180 tcp:5180
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Debug APK: `frontend/android/app/build/outputs/apk/debug/app-debug.apk` — 13,463,255 bytes, package `ng.budgets.app`, min SDK 24, target SDK 36, signed with the Android debug key. It is a development artifact, not a distributable release.
+Debug APK: `frontend/android/app/build/outputs/apk/debug/app-debug.apk` — 13,463,519 bytes (current standalone QA build), package `ng.budgets.app`, min SDK 24, target SDK 36, signed with the Android debug key. It is a development artifact, not a distributable release.
 
-The launch sequence is native splash → animated Budget S reveal → first-launch onboarding (new visitors) → login or dashboard. Android 12+ splash, dark-mode splash, onboarding, biometrics, deep links, offline recovery and signed-release instructions are documented in **[docs/ANDROID.md](docs/ANDROID.md)**.
+The launch sequence is native splash → animated Budget S reveal → first-launch onboarding (new visitors) → login or dashboard. Android 12+ splash, dark-mode splash, onboarding, biometrics, deep links, offline recovery and build instructions are documented in **[docs/ANDROID.md](docs/ANDROID.md)**.
 
 > The debug APK was installed and exercised on an Android 36 ARM64 emulator, including session persistence/expiry, biometric success/fallback, resume lock, warm/cold deep links, back navigation, offline recovery and 320/412 dp layouts. Physical-device and signed-release testing remain outstanding.
 
 **Automated Android/mobile QA:** `cd frontend && npm run qa:android` (requires the API and Vite dev server). It covers public responsive pages, customer/admin sessions, cookie attributes, reload persistence, session expiry, the delayed-session login race, financial screens, calculator, onboarding and offline recovery.
 
 Full issue register and runtime evidence: **[docs/ANDROID_QA_REPORT.md](docs/ANDROID_QA_REPORT.md)**.
+
+## Standalone QA APK (HTTPS staging)
+
+A bundled QA APK is available for testing without the Mac's localhost or `adb reverse`. It packages `frontend/dist` and points at a protected HTTPS Laravel staging API backed by the separate `budget_s_staging` database.
+
+- **Build mode:** bundled assets, no `server.url`
+- **Staging auth:** Sanctum session + CSRF endpoint, `SameSite=None; Secure` cookie, third-party WebView cookie enabled
+- **Temporary transport:** Cloudflare Quick Tunnel + HTTP Basic Auth
+- **Artifact:** `/Users/a/Desktop/BudgetS-QA-Standalone-2026-12-07/BudgetS-QA-standalone.apk`
+- **ZIP for Google Drive:** `/Users/a/Desktop/BudgetS-QA-Standalone-2026-12-07/BudgetS-QA-Standalone-2026-12-07.zip`
+- **SHA-256:** printed in `SHA256SUMS.txt` and the package README
+
+> The QA endpoint is temporary and depends on the Mac running the staging API and `cloudflared`; if either stops, the APK loses API access. Share the APK privately. Physical-device results must be recorded by the tester; emulator results are not a physical-device pass.
+
+Setup, security trade-offs, build commands, transfer steps and the actual/PENDING test matrix are in **[docs/ANDROID_STAGING_QA.md](docs/ANDROID_STAGING_QA.md)**.
 
 ## Brand and motion system
 
@@ -97,6 +112,7 @@ The original supplied Budget Save artwork is preserved at `frontend/public/brand
 
 - Registration, customer login and a separate staff access gateway, email/phone verification codes, optional email 2FA, password reset, RBAC and audit logging.
 - WebAuthn biometric sign-in (Face ID, Touch ID, Android fingerprint, Windows Hello) for customers and staff, with device enrollment/revocation in security settings. Passwords remain the fallback.
+- Standalone Android QA build with bundled assets and a remote HTTPS staging API; no localhost API or ADB reverse on the device.
 - Public calculator using the same backend pricing service as every application.
 - Personal/business products, immutable pricing snapshots, applications, maker-checker approval, customer agreement acceptance.
 - KYC profile, private document upload/review, manual verification with provider checks explicitly left in `awaiting_provider` state.
@@ -133,7 +149,7 @@ cd backend && php artisan test
 cd frontend && npm run build   # TypeScript build check
 ```
 
-Latest result: **25 tests, 125 assertions passing**, including the mandatory ₦100,000 / 6-month calculation, idempotent payments, customer isolation, maker-checker enforcement, regulatory blocking, balanced ledger, AI refusal of sensitive actions and production security headers. Android/mobile QA: **PASS** via `npm run qa:android`.
+Latest result: **27 tests, 129 assertions passing**, including the mandatory ₦100,000 / 6-month calculation, idempotent payments, customer isolation, maker-checker enforcement, regulatory blocking, balanced ledger, AI refusal of sensitive actions and production security headers. Android/mobile QA: **PASS** via `npm run qa:android`. Standalone HTTPS-staging APK: built, installed and exercised on the Android 36 emulator; physical-device testing remains pending.
 
 ## Visual previews
 
@@ -177,6 +193,7 @@ Latest result: **25 tests, 125 assertions passing**, including the mandatory ₦
 - [Sandra AI assistant](docs/AI_ASSISTANT.md)
 - [Android application](docs/ANDROID.md)
 - [Android QA report](docs/ANDROID_QA_REPORT.md)
+- [Standalone staging QA APK](docs/ANDROID_STAGING_QA.md)
 - [Global loading identity](docs/GLOBAL_LOADING.md)
 - [Regulatory launch checklist](docs/REGULATORY_LAUNCH_CHECKLIST.md)
 

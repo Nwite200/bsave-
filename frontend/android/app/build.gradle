@@ -67,11 +67,21 @@ tasks.register("verifyReleaseServerUrl") {
         def config = new groovy.json.JsonSlurper().parse(capacitorConfigFile)
         def url = config?.server?.url
         def cleartext = config?.server?.cleartext
-        if (!(url instanceof String) || !url.startsWith("https://")) {
-            throw new GradleException("Release builds require CAP_SERVER_URL to be an HTTPS origin. Current value: ${url}")
-        }
-        if (cleartext == true) {
-            throw new GradleException("Release builds must not enable cleartext traffic.")
+        if (url instanceof String && !url.isEmpty()) {
+            if (!url.startsWith("https://")) {
+                throw new GradleException("Release builds require CAP_SERVER_URL to be an HTTPS origin. Current value: ${url}")
+            }
+            if (cleartext == true) {
+                throw new GradleException("Release builds must not enable cleartext traffic.")
+            }
+        } else {
+            // Bundled release: the build must carry an HTTPS API origin marker
+            // written by scripts/write-offline.mjs during the web build.
+            def apiOriginFile = file("src/main/assets/public/api-origin.txt")
+            def apiOrigin = apiOriginFile.exists() ? apiOriginFile.text.trim() : ''
+            if (!apiOrigin.startsWith("https://") || apiOrigin.contains("localhost")) {
+                throw new GradleException("Bundled release requires VITE_API_BASE_URL to be a non-localhost HTTPS API origin. Current marker: '${apiOrigin}'")
+            }
         }
     }
 }

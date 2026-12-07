@@ -13,10 +13,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->statefulApi();
+        $middleware->api(prepend: [\App\Http\Middleware\EnsureStatefulApi::class]);
+        if (env('APP_ENV') === 'staging') {
+            $middleware->trustProxies(at: '*');
+        }
         // WebAuthn ceremonies replace CSRF with a signed, session-bound ceremony token.
         $middleware->validateCsrfTokens(except: ['api/auth/webauthn/*']);
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+        $middleware->append(\App\Http\Middleware\StagingAccess::class);
         $middleware->alias([
             'permission' => \App\Http\Middleware\EnsurePermission::class,
             'admin' => \App\Http\Middleware\EnsureAdminAccess::class,

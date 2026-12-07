@@ -2,7 +2,7 @@
 
 ## Automated backend tests
 
-`cd backend && php artisan test` → **25 passed, 125 assertions**.
+`cd backend && php artisan test` → **27 passed, 129 assertions**.
 
 Covered:
 - Mandatory ₦100,000 / 6-month quote: interest ₦36,000; insurance ₦5,000; annual charge ₦2,500; total ₦143,500; deposit ₦10,000; monthly ₦23,916.67; final ₦23,916.65.
@@ -19,6 +19,8 @@ Covered:
 - Separate staff login rejects customer credentials and accepts staff.
 - WebAuthn options require an enrolled credential and enforce staff/customer portal separation.
 - AI refuses approve/disburse commands.
+- Cross-origin mobile CSRF endpoint is disabled by default and returns a session-bound token when `MOBILE_CROSS_ORIGIN_AUTH=true`.
+- Standalone APK with bundled React assets, HTTPS staging API, no localhost/ADB dependency; emulator login, dashboard, AI, deep links, session restore and offline banner verified.
 - Baseline security headers on API responses; HSTS and restrictive CSP on HTTPS production responses; no HSTS over plain HTTP.
 
 ## Frontend verification
@@ -49,7 +51,7 @@ Covered:
 | Debug APK build | `./gradlew clean assembleDebug` | **BUILD SUCCESSFUL** |
 | APK metadata | `aapt2 dump badging` | `ng.budgets.app`, label `Budget S`, target SDK 36, min SDK 24 |
 | APK signature | `apksigner verify --print-certs` | Debug certificate verified |
-| APK size | `stat` | 13,463,255 bytes (12.8 MiB) |
+| APK size | `stat` | 13,463,519 bytes (12.8 MiB; standalone QA build) |
 | Packaged web app | `unzip -l` | `assets/public/index.html` and `assets/public/offline.html` present |
 | Manifest hardening | merged manifest inspection | Backups off, data-extraction rules, cleartext off, network security config, deep links, `adjustResize` |
 | Debug cleartext overlay | `aapt2 dump xmltree` | Only `localhost` and `10.0.2.2` permitted in debug; release config remains deny-all |
@@ -57,6 +59,10 @@ Covered:
 | Onboarding UI | Chromium at 390×844 via dev preview | 3 slides, no JavaScript errors |
 | Offline recovery | Chromium at 390×844 | Renders, no JavaScript errors, retry target present |
 | Emulator install | Android 36 ARM64 AVD, `adb install -r` | Success |
+| Standalone bundled APK | No `server.url`; WebView origin `https://localhost` | Success |
+| HTTPS staging login | Cloudflare Quick Tunnel + separate `budget_s_staging` DB | Login, `/auth/me`, dashboard, AI and session restore passed |
+| Cross-origin CSRF | `/api/csrf-token`, `SameSite=None`, third-party cookie | Passed in Android WebView and curl |
+| Physical device | Target phone | **PENDING — owner testing; not claimed as passed** |
 | Runtime matrix | Emulator + WebView CDP | Onboarding, session persistence/expiry, biometric success/fallback, resume lock, warm/cold deep links, back navigation, offline banner, first-load recovery, 320/412 dp |
 | Automated mobile QA | `npm run qa:android` | **PASS** — 0 failures |
 | Release guard | `./gradlew verifyReleaseServerUrl` | Fails on localhost and is wired into `preReleaseBuild` |

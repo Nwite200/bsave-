@@ -76,6 +76,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     authVersion.current += 1
     setUser(response.data.user as User)
+    await ensureCsrf().catch(() => undefined)
     return { twoFactorRequired: false }
   }, [])
 
@@ -84,6 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const nextUser = response.data.user as User
     authVersion.current += 1
     setUser(nextUser)
+    await ensureCsrf().catch(() => undefined)
     return nextUser
   }, [])
 
@@ -92,6 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const response = await api.post('/auth/register', payload)
     authVersion.current += 1
     setUser(response.data.user as User)
+    await ensureCsrf().catch(() => undefined)
     return { user: response.data.user as User, debugCode: response.data.debug_code as string | null }
   }, [])
 

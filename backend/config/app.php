@@ -99,6 +99,10 @@ return [
 
     'key' => env('APP_KEY'),
 
+    // Enables the cross-origin CSRF-token endpoint used by the bundled
+    // Capacitor QA app. Leave disabled for the same-origin web app.
+    'mobile_cross_origin_auth' => env('MOBILE_CROSS_ORIGIN_AUTH', false),
+
     'previous_keys' => [
         ...array_filter(
             explode(',', (string) env('APP_PREVIOUS_KEYS', ''))

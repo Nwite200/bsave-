@@ -2,7 +2,10 @@ import { writeFileSync } from 'node:fs'
 
 // The Android shell loads the live Budget S origin. If the first request
 // fails, Capacitor shows this bundled recovery page instead of a blank WebView.
-const target = process.env.CAP_SERVER_URL || 'http://localhost:5180'
+// For a bundled APK the recovery page retries the local app shell; for a
+// live-reload build it retries the configured dev origin.
+const target = process.env.CAP_SERVER_URL || '/'
+const apiOrigin = (process.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '')
 const safeTarget = target.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 
 const html = `<!doctype html>
@@ -61,4 +64,6 @@ const html = `<!doctype html>
 `
 
 writeFileSync('dist/offline.html', html)
+writeFileSync('dist/api-origin.txt', apiOrigin ? `${apiOrigin}\n` : '')
 console.log(`offline fallback written for ${target}`)
+console.log(`API origin marker: ${apiOrigin || '(unset)'}`)

@@ -32,6 +32,18 @@
 - Production CSP/HSTS is served by Laravel. The Android WebView does not weaken it.
 - `verifyReleaseServerUrl` is wired into `preReleaseBuild`; it refuses a release unless `CAP_SERVER_URL` is HTTPS and cleartext is disabled.
 
+## Temporary HTTPS staging QA
+
+- The standalone Android QA APK bundles the React assets and calls a separate HTTPS staging API; it does not use device localhost or ADB reverse.
+- The staging API uses the separate `budget_s_staging` database. PostgreSQL is not exposed through the tunnel.
+- A Cloudflare Quick Tunnel exposes only the Laravel HTTP port. A temporary HTTP Basic Auth gate (`StagingAccess`) protects the endpoint; unauthenticated `/up` requests return 401.
+- The bundled WebView origin is `https://localhost`. Staging uses `SameSite=None; Secure` session cookies, `SANCTUM_STATEFUL_DOMAINS=localhost`, credentialed CORS for `https://localhost`, third-party WebView cookies, and an explicit session-bound `/api/csrf-token` endpoint.
+- The CSRF-token endpoint is disabled unless `MOBILE_CROSS_ORIGIN_AUTH=true`; the normal same-origin web app remains `SameSite=Lax`.
+- The Basic Auth credential and the temporary tunnel URL are embedded in the QA APK. They are extractable and must be treated as temporary test access, not production secrets. The APK must be shared privately.
+- The tunnel URL is ephemeral and depends on the host running the staging API and `cloudflared`. A named tunnel/cloud staging host is required for a stable endpoint.
+- The QA APK is debug-signed. It is not a Play Store release.
+- Physical-device testing is pending; emulator results are not a physical-device pass.
+
 ## Secrets and production hardening
 
 - `.env` is gitignored. `COMPLIANCE_GATE_KEY` must live in the server secret manager; without it live lending cannot activate.

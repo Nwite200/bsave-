@@ -17,7 +17,7 @@ The Android app is a native Capacitor 8 shell around the existing Budget S React
 - Hardened Android manifest: backups disabled, cleartext restricted, no mixed content.
 - Release guard that refuses to build a release against a non-HTTPS web origin.
 
-Full runtime evidence and the issue register are in **[ANDROID_QA_REPORT.md](ANDROID_QA_REPORT.md)**.
+Full runtime evidence and the issue register are in **[ANDROID_QA_REPORT.md](ANDROID_QA_REPORT.md)**. The standalone, HTTPS-staging QA APK is documented in **[ANDROID_STAGING_QA.md](ANDROID_STAGING_QA.md)**.
 
 ## Architecture decision
 
@@ -25,7 +25,14 @@ The shell loads the live Budget S web origin inside the Capacitor WebView. This 
 
 For local development the origin is `http://localhost:5180` reached through `adb reverse`. That keeps the WebView origin and Laravel’s session cookie domain aligned. Do **not** use `http://10.0.2.2:5180` for authenticated testing: the `localhost` session cookie will not be stored for the `10.0.2.2` host.
 
-For a signed release, point the shell at the production HTTPS origin with `CAP_SERVER_URL`. The release build should not use a localhost URL or cleartext.
+## Deployment modes
+
+1. **Bundled standalone (QA/release):** no `CAP_SERVER_URL`; `dist` is packaged and loaded from Capacitor's secure local origin. The API base is built with `VITE_API_BASE_URL` (for example `https://<staging-host>/api`). This mode has no localhost API or ADB dependency on the device.
+2. **Live-reload development:** set `CAP_SERVER_URL=http://localhost:5180` and use `adb reverse`. This is for local development only and must never ship.
+
+The standalone staging build uses a separate database, a protected Cloudflare tunnel, cross-origin Sanctum sessions with `SameSite=None`, an explicit CSRF-token endpoint, and third-party cookies enabled in the WebView. See **[ANDROID_STAGING_QA.md](ANDROID_STAGING_QA.md)**.
+
+For a signed release, point the bundled app at the production HTTPS API with `VITE_API_BASE_URL`; do not use `CAP_SERVER_URL` or cleartext.
 
 ## Launch sequence
 
@@ -135,12 +142,27 @@ export ANDROID_HOME=$HOME/Library/Android/sdk
 export PATH="$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$PATH"
 ```
 
-### Debug APK
+### Standalone QA APK
+
+```bash
+cd frontend
+unset CAP_SERVER_URL
+VITE_API_BASE_URL="https://<staging-host>/api" \
+VITE_STAGING_AUTH="<temporary-basic-auth-base64>" \
+npm run build
+npx cap sync android
+cd android
+./gradlew clean assembleDebug
+```
+
+This produces a bundled APK that does not use `localhost:5180` or `adb reverse`. The API is reached over HTTPS. Do not commit `dist`, the APK, the Basic Auth value or `.env.staging`. Full staging setup, tunnel verification and transfer steps are in **[ANDROID_STAGING_QA.md](ANDROID_STAGING_QA.md)**.
+
+### Live-reload debug APK
 
 ```bash
 cd frontend
 npm install
-npm run android:sync
+CAP_SERVER_URL=http://localhost:5180 npm run android:sync
 
 cd android
 ./gradlew clean assembleDebug
@@ -162,14 +184,14 @@ Current build metadata:
 | Version | `1.0` (`versionCode 1`) |
 | Min SDK | 24 |
 | Target / compile SDK | 36 |
-| APK size | 13,463,255 bytes (12.8 MiB) |
+| APK size | 13,463,519 bytes (12.8 MiB; standalone QA build) |
 | Built | July 2026 build environment |
 | Signature | Android debug certificate |
 | Permissions | `INTERNET`, `USE_BIOMETRIC`, `USE_FINGERPRINT` |
 
 The debug APK is a development artifact and is not suitable for distribution. It has been installed and exercised on an Android 36 ARM64 emulator; see the QA report for the runtime matrix.
 
-### Install on a device or emulator
+### Install a live-reload build on an emulator
 
 ```bash
 # Start the API and web app
@@ -187,6 +209,15 @@ adb shell am start -n ng.budgets.app/.MainActivity
 ```
 
 If using an emulator without `adb reverse`, `10.0.2.2` reaches the host but session cookies will not work reliably. Prefer `adb reverse`.
+
+### Install the standalone QA APK
+
+No server, Vite or `adb reverse` is needed on the device. Transfer the APK and install it directly:
+
+```bash
+adb install -r frontend/android/app/build/outputs/apk/debug/app-debug.apk
+# or open the APK on the phone after enabling Install unknown apps
+```
 
 ### Preview the onboarding without an Android device
 
@@ -299,6 +330,7 @@ $ANDROID_HOME/build-tools/36.0.0/apksigner verify --print-certs \
 
 - `npm run build` — TypeScript and Vite production build pass.
 - `npx cap sync android` — four Capacitor plugins registered after removing the legacy status-bar plugin.
+- Standalone QA build: bundled assets at `https://localhost`, remote HTTPS staging API, no ADB reverse; verified login, dashboard, AI, session restore, deep links and offline banner on the emulator.
 - `./gradlew clean assembleDebug` — **BUILD SUCCESSFUL** and installed on the emulator.
 - `aapt2 dump badging` — package, label, target SDK, permissions and launchable activity verified.
 - `apksigner verify` — debug signature verified.
@@ -307,7 +339,8 @@ $ANDROID_HOME/build-tools/36.0.0/apksigner verify --print-certs \
 - Debug resource overlay — cleartext permitted only for `localhost` and `10.0.2.2`; the main/release resource contains only the deny-all base config.
 - Offline recovery page rendered at 390×844 in Chromium with zero JavaScript errors.
 - All three onboarding slides rendered at 390×844 through the development preview with zero JavaScript errors.
-- Backend security-header tests: 3 tests covering baseline headers, production CSP/HSTS and absence of HSTS over plain HTTP.
+- Backend security-header tests: 3 tests covering baseline headers, production CSP/HSTS and absence of HSTS over plain HTTP; cross-origin CSRF-token tests bring the backend suite to **27 tests, 129 assertions**.
+- Standalone HTTPS staging: protected tunnel, CORS, `SameSite=None` secure session cookie, CSRF token, login, `/auth/me` and AI verified; APK built, installed and exercised on the Android 36 emulator.
 - `npm run qa:android` — **PASS**. Public pages at 320/360/390/412/768 dp, customer/admin sessions, cookie attributes, persistence, expiry, login race, financial screens, calculator, onboarding and offline page.
 - Emulator runtime: onboarding, cold/warm launch, session restore after force-stop, logout, expired session, biometric success and fallback, resume lock, warm/cold deep links, HTTPS deep link, back navigation, offline banner, first-load offline/retry, permissions, 320/412 dp responsiveness.
 - `./gradlew verifyReleaseServerUrl` — correctly fails on the localhost config and is wired into `preReleaseBuild`.
@@ -330,6 +363,8 @@ The debug APK is device-tested on the emulator only; do not describe it as produ
 - The shell loads the live web origin, so the first launch requires network access. The bundled offline page handles a failed first load, but this is not a full offline-first app.
 - HTTPS App Links require the production host and `assetlinks.json`; the custom `budgets://open` scheme works without that file. Cold and warm custom-scheme links were verified on the emulator.
 - No push notifications, Play Integrity attestation, certificate pinning, root/tamper detection or screenshot blocking (`FLAG_SECURE`) yet.
+- The standalone QA APK currently depends on a temporary Cloudflare Quick Tunnel and the Mac running the staging server. A named tunnel or cloud staging host is required for a stable endpoint.
+- Physical-device QA is pending; only emulator runtime evidence exists.
 - Release R8/minify is not enabled or tested yet.
 - Release signing has not been generated; it requires the owner’s keystore and approval.
 - No Play Store deployment has been performed.

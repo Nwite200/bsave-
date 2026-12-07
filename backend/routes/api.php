@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\AdminSupportController;
 use App\Http\Controllers\AiController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ComplaintController;
+use App\Http\Controllers\CsrfTokenController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerLoanController;
 use App\Http\Controllers\NotificationController;
@@ -27,6 +28,8 @@ use App\Http\Controllers\SavingsGoalController;
 use App\Http\Controllers\VoiceController;
 use App\Http\Controllers\WebAuthnController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/csrf-token', CsrfTokenController::class)->middleware('throttle:60,1');
 
 Route::prefix('public')->group(function () {
     Route::get('/config', [PublicController::class, 'config']);
