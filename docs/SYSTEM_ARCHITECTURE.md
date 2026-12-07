@@ -25,6 +25,7 @@ Browser / PWA / future Flutter
 - **Operations:** collections, reminder engine, communications, complaints/support, reports.
 - **Savings & Goals:** planning-only goals and planned contributions. Never a deposit account.
 - **AI (Sandra):** page-aware greetings, customer/admin context, deterministic tools, consented lead capture, optional self-hosted model, conversation/action logs.
+- **Android:** Capacitor 8 shell loading the tested React application with native splash, branded launch, onboarding, biometric app lock, deep links, back navigation and offline recovery. No separate financial database.
 - **Global loading:** one provider, one real-logo loader, navigation observer, Axios interceptors and contextual operation messages. See `GLOBAL_LOADING.md`.
 
 ## Key services
@@ -57,7 +58,7 @@ Browser / PWA / future Flutter
 - `BrandIntro` is mounted once at the app root. It reveals the real logo, tagline, arrow and shimmer on each full page load, then fades into the app. It does not replay on internal route changes, and is shortened when `prefers-reduced-motion` is set. It can be replayed with `?intro=1`.
 - Public pages add restrained motion: a route transition, page-wide scroll progress, automatic viewport/staggered card reveals, scroll-linked word illumination, layered value-card campaign bands and a phone mockup that translates/rotates with scroll. All motion uses transform/opacity only and disables under reduced-motion.
 - The campaign section adapts the supplied fintech references with Budget S emerald/gold value cards. No competitor copy, claims or app-store badges are reproduced; illustrative values are labelled and approval is never guaranteed.
-- The future Android/PWA client should reuse the same animation tokens, timings and reduced-motion policy.
+- The Android/PWA client reuses the same animation tokens, timings and reduced-motion policy; the native shell adds no parallel design system.
 
 ## Future phases
 

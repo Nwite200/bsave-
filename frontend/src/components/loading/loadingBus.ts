@@ -66,6 +66,7 @@ export function messageForRequest(method: string, url: string): string | null {
   if (path.includes('/sanctum/')) return null
   if (path.includes('/public/config') || path.includes('/public/products') || path.includes('/public/faqs') || path.includes('/public/quote')) return null
   if (path.includes('/auth/me')) return null
+  if (path.includes('/ai/greeting')) return null
   if (path.includes('/admin/search')) return null
   if (path.includes('/auth/webauthn/register/options') || path.includes('/auth/webauthn/login/options')) return null
 

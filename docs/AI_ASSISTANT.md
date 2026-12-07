@@ -55,6 +55,10 @@ If consent is refused, no contact details are stored.
 - No unrestricted SQL or raw database access.
 - No full BVN/NIN exposure; sensitive-number messages are refused.
 
+## Native Android
+
+Sandra is introduced during first-launch onboarding with the message that she can explain and prepare but never approve or move money. In the Android shell, chat uses a compact, non-blocking loader while the assistant shows its own typing state. The assistant remains scoped by the same backend session and permissions.
+
 ## Voice
 
 Browser speech recognition and speech synthesis work without paid APIs, using Nigerian English (`en-NG`). Optional self-hosted adapters are wired through `WHISPER_URL` and `PIPER_URL`; they return a clear unconfigured response when absent. Self-hosted Ollama is optional. No paid AI/voice API is required.

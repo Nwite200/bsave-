@@ -2,7 +2,7 @@
 
 ## Automated backend tests
 
-`cd backend && php artisan test` → **22 passed, 104 assertions**.
+`cd backend && php artisan test` → **25 passed, 125 assertions**.
 
 Covered:
 - Mandatory ₦100,000 / 6-month quote: interest ₦36,000; insurance ₦5,000; annual charge ₦2,500; total ₦143,500; deposit ₦10,000; monthly ₦23,916.67; final ₦23,916.65.
@@ -19,6 +19,7 @@ Covered:
 - Separate staff login rejects customer credentials and accepts staff.
 - WebAuthn options require an enrolled credential and enforce staff/customer portal separation.
 - AI refuses approve/disburse commands.
+- Baseline security headers on API responses; HSTS and restrictive CSP on HTTPS production responses; no HSTS over plain HTTP.
 
 ## Frontend verification
 
@@ -39,15 +40,36 @@ Covered:
 - Global loader verified on public navigation, customer login, admin navigation and AI messages; clears after completion or failure and respects reduced motion.
 - Inner pages receive automatic card reveals and campaign bands (loans, calculator, savings, how-it-works, eligibility, about).
 
+## Android build verification
+
+| Check | Method | Result |
+| --- | --- | --- |
+| Web production build | `npm run build` | Pass |
+| Capacitor sync | `npx cap sync android` | Pass — 5 plugins registered |
+| Debug APK build | `./gradlew assembleDebug` | **BUILD SUCCESSFUL** |
+| APK metadata | `aapt2 dump badging` | `ng.budgets.app`, label `Budget S`, target SDK 36, min SDK 24 |
+| APK signature | `apksigner verify --print-certs` | Debug certificate verified |
+| APK size | `stat` | 13,469,433 bytes (12.8 MiB) |
+| Packaged web app | `unzip -l` | `assets/public/index.html` and `assets/public/offline.html` present |
+| Manifest hardening | merged manifest inspection | Backups off, data-extraction rules, cleartext off, network security config, deep links, `adjustResize` |
+| Debug cleartext overlay | `aapt2 dump xmltree` | Only `localhost` and `10.0.2.2` permitted in debug; release config remains deny-all |
+| Splash assets | `capacitor-assets generate` | 136 density-specific light/dark splash files generated |
+| Onboarding UI | Chromium at 390×844 via dev preview | 3 slides, no JavaScript errors |
+| Offline recovery | Chromium at 390×844 | Renders, no JavaScript errors, retry target present |
+| Runtime install | `adb devices` | **Blocked** — no device and no usable system image/AVD |
+
+The debug APK has not been installed or exercised on Android hardware. Cold/warm launch, WebView cookie persistence, biometric prompts, deep-link launches, back navigation and offline transitions still require a device or emulator pass.
+
 ## Manual checks still recommended
 
+- Install the debug APK on a physical Android device or create an AVD from a current Google APIs image, then run the runtime matrix in `docs/ANDROID.md`.
 - Full responsive sweep on physical iOS/Android.
 - Upload every permitted file type and test PDF preview.
 - Replay duplicate payment provider callbacks under concurrent load.
 - Run a VAPT and accessibility audit (WCAG 2.2 AA).
 - Load test with 100k customers/loans and verify index/query plans.
 - Test reminder scheduling and provider delivery with real sandbox credentials.
-- Test real Face ID/Touch ID and Android fingerprint enrollment on physical devices.
+- Test real Face ID/Touch ID and Android fingerprint enrollment on physical devices, including Android app-lock enable/unlock/cancel and device-credential fallback.
 - Test the intro/logo/phone motion on physical iOS Safari and low-end Android devices.
 - Validate exported CSVs in spreadsheet tooling and reconcile to ledger.
 

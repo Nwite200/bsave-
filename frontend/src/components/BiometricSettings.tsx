@@ -6,6 +6,7 @@ import { biometricSupported, enrollBiometric, type WebAuthnCredentialInfo } from
 import { Badge, Callout, Spinner } from './UI'
 import { useToast } from '../context/ToastContext'
 import { dateTime } from '../lib/format'
+import { NativeAppLockSettings } from './native/NativeExperience'
 
 interface BiometricStatus { supported: boolean; credentials: WebAuthnCredentialInfo[]; note: string }
 
@@ -76,6 +77,7 @@ export function BiometricSettings() {
           )}
           <p className="mt-3 flex gap-1.5 text-[8.5px] leading-4 text-muted"><ShieldCheck className="mt-0.5 h-3 w-3 shrink-0 text-emerald" /> The biometric never leaves your device. Budget S stores only a public key and a signature counter. Removing a device revokes it immediately.</p>
           <p className="mt-2 flex gap-1.5 text-[8.5px] leading-4 text-muted"><KeyRound className="mt-0.5 h-3 w-3 shrink-0 text-gold" /> Keep password sign-in available as a fallback. Biometrics do not replace your password.</p>
+          <NativeAppLockSettings />
         </>
       )}
     </div>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { cn } from '../lib/format'
+import { Capacitor } from '@capacitor/core'
 
 const REPLAY_EVENT = 'budget-s:replay-intro'
 
@@ -25,22 +26,26 @@ export function BrandIntro() {
     setVisible(true)
     document.documentElement.classList.add('intro-active')
 
-    timers.current.push(window.setTimeout(() => setLeaving(true), 2750))
+    const native = Capacitor.isNativePlatform()
+    timers.current.push(window.setTimeout(() => setLeaving(true), native ? 1550 : 2750))
     timers.current.push(window.setTimeout(() => {
       setVisible(false)
       document.documentElement.classList.remove('intro-active')
-    }, 3200))
+    }, native ? 1900 : 3200))
   }, [clearTimers])
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
     if (params.get('nointro') === '1') return
 
-    start()
+    // On Android the native splash owns the first ~420ms. Start the animated
+    // reveal as the splash hands over so the logo animation is fully seen.
+    const initial = window.setTimeout(start, Capacitor.isNativePlatform() ? 380 : 0)
     const replay = () => start()
     window.addEventListener(REPLAY_EVENT, replay)
 
     return () => {
+      window.clearTimeout(initial)
       window.removeEventListener(REPLAY_EVENT, replay)
       clearTimers()
       document.documentElement.classList.remove('intro-active')
@@ -79,7 +84,7 @@ export function BrandIntro() {
           <span className="brand-intro-spark s2" aria-hidden="true" />
           <span className="brand-intro-spark s3" aria-hidden="true" />
         </div>
-        <p className="brand-intro-tagline">Plan boldly. Borrow responsibly. Grow steadily.</p>
+        <p className="brand-intro-tagline">Plan Better. Save Smarter. Grow Financially.</p>
         <div className="brand-intro-rule" aria-hidden="true"><span /></div>
         <p className="brand-intro-note">A clearer financial operating system</p>
       </div>

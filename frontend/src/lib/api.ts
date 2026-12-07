@@ -22,7 +22,8 @@ api.interceptors.request.use((config) => {
   const message = messageForRequest(config.method ?? 'get', config.url ?? '')
   if (message) {
     ;(config as typeof config & LoadingConfig)._budgetLoading = true
-    globalLoading.start(message, (config.method ?? 'get').toLowerCase() === 'get' ? 'compact' : 'full')
+    const compact = (config.method ?? 'get').toLowerCase() === 'get' || (config.url ?? '').includes('/ai/')
+    globalLoading.start(message, compact ? 'compact' : 'full')
   }
   return config
 })

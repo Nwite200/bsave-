@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Budget S</string>
+    <string name="title_activity_main">Budget S</string>
+    <string name="package_name">ng.budgets.app</string>
+    <string name="custom_url_scheme">ng.budgets.app</string>
+</resources>

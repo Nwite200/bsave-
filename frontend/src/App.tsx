@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ToastProvider } from './context/ToastContext'
 import { BrandIntro } from './components/BrandIntro'
 import { LogoBurst } from './components/LogoBurst'
+import { NativeExperience } from './components/native/NativeExperience'
 import { BudgetSLoadingProvider } from './components/loading/LoadingProvider'
 import { NavigationLoading } from './components/loading/NavigationLoading'
 import { AuthProvider } from './context/AuthContext'
@@ -59,6 +60,7 @@ export default function App() {
             <BrandIntro />
             <LogoBurst />
             <NavigationLoading />
+            <NativeExperience />
             <Routes>
               <Route element={<PublicLayout />}>
                 <Route path="/" element={<HomePage />} />

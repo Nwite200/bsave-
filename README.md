@@ -33,6 +33,7 @@ Additional customers use `BudgetS!Demo2026`. All seeded loans are marked `is_tes
 
 - **Backend:** Laravel 12 API, PHP 8.5, Sanctum SPA session auth, PostgreSQL 16, database queue/cache drivers by default (Redis-ready).
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, TanStack Query, Recharts, React Router.
+- **Android:** Capacitor 8 native shell (`ng.budgets.app`) with native splash, branded launch animation, onboarding, biometric app lock, deep links, back-button handling and offline recovery.
 - **AI:** deterministic rule engine by default; optional self-hosted Ollama; browser SpeechRecognition/SpeechSynthesis; optional Whisper.cpp/Piper adapters.
 - **Accounting:** decimal-only BCMath calculations and balanced double-entry ledger with idempotency keys and reversals.
 
@@ -60,6 +61,30 @@ npm run dev -- --host 0.0.0.0 --port 5180 --strictPort
 
 Production web build: `cd frontend && npm run build`. Serve `frontend/dist` behind the same origin as the API, or configure `CORS_ALLOWED_ORIGINS` and `SANCTUM_STATEFUL_DOMAINS` for a split origin.
 
+## Android app
+
+The Android app wraps the existing React application with Capacitor. It reuses the same API, sessions, permissions and financial records.
+
+```bash
+cd frontend
+npm install
+# JDK 21 and Android SDK 36 are required
+export JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
+export ANDROID_HOME=$HOME/Library/Android/sdk
+npm run android:sync
+cd android && ./gradlew clean assembleDebug
+
+# Development install (Vite must be running on 5180)
+adb reverse tcp:5180 tcp:5180
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+Debug APK: `frontend/android/app/build/outputs/apk/debug/app-debug.apk` — 13,469,433 bytes, package `ng.budgets.app`, min SDK 24, target SDK 36, signed with the Android debug key. It is a development artifact, not a distributable release.
+
+The launch sequence is native splash → animated Budget S reveal → first-launch onboarding (new visitors) → login or dashboard. Android 12+ splash, dark-mode splash, onboarding, biometrics, deep links, offline recovery and signed-release instructions are documented in **[docs/ANDROID.md](docs/ANDROID.md)**.
+
+> The debug APK builds and verifies statically, but it has **not** been installed on a device or emulator in this environment because no usable Android system image or device was available. Device runtime checks remain outstanding.
+
 ## Brand and motion system
 
 The original supplied Budget Save artwork is preserved at `frontend/public/brand/budget-save-logo.jpg`; trimmed derivatives are used at runtime without redrawing the mark. The central `BrandLogo` component now plays a full-screen logo celebration — rising logo, gold shimmer, emerald glow, orbit rings and a replayable reveal — on every deliberate click, with navigation delayed just long enough for the motion to be seen. `BrandIntro` reveals the brand on every full page load (never on internal navigation) and can be replayed from the footer or `/?intro=1`; reduced-motion users get a short static fade. Personal loans, business loans and Savings & Goals use distinct campaign panels built from the supplied reference imagery, with third-party logos, contact details and product names cropped out and replaced with Budget S brand content. The public experience opens with the live phone mockup as the homepage hero, then keeps the loan studio as a second interactive stop. Every inner page begins with a branded hero or visual panel, carries emerald/gold editorial campaign bands and uses automatic card reveals, route transitions and a scroll-progress rail. Mono-inspired louvre textures and a capability marquee add quiet continuous motion. The motion language is adapted from the references studied (including legend.xyz and Mono) rather than copied.
@@ -77,7 +102,8 @@ The original supplied Budget Save artwork is preserved at `frontend/public/brand
 - Admin dashboard with live database metrics, customers, KYC, applications, loans, payments, collections, overdue, guarantors, deposits, insurance, products, reports, staff, permissions, audit logs and settings.
 - Configurable reminder engine (`reminders:dispatch`) with dedupe and communication logs; scheduler registered in `routes/console.php`.
 - **Sandra**, the named Budget S AI relationship/operations agent: page-aware and returning-visitor greetings, customer personalisation, role-specific admin intelligence, consented lead capture with an admin CRM, conversation context, voice, and sensitive-action refusal.
-- One global Budget S loading identity for navigation, API actions, uploads, reports, payments and AI operations, with contextual messages and a safe minimum display time.
+- One global Budget S loading identity for navigation, API actions, uploads, reports, payments and AI operations, with contextual messages and a safe minimum display time. AI chat uses a non-blocking compact loader because the assistant has its own typing state.
+- Android shell: native splash, branded 1–2 second launch animation, first-launch onboarding, biometric app lock, deep links, back navigation, offline recovery and hardened backup/cleartext settings.
 
 ## Deliberately not live
 
@@ -103,12 +129,15 @@ cd backend && php artisan test
 cd frontend && npm run build   # TypeScript build check
 ```
 
-Latest result: **22 tests, 104 assertions passing**, including the mandatory ₦100,000 / 6-month calculation, idempotent payments, customer isolation, maker-checker enforcement, regulatory blocking, balanced ledger and AI refusal of sensitive actions.
+Latest result: **25 tests, 125 assertions passing**, including the mandatory ₦100,000 / 6-month calculation, idempotent payments, customer isolation, maker-checker enforcement, regulatory blocking, balanced ledger, AI refusal of sensitive actions and production security headers.
 
 ## Visual previews
 
 - [Sandra AI assistant](docs/previews/ai-assistant.png)
 - [Sandra admin intelligence](docs/previews/ai-admin.png)
+- [Android splash](docs/previews/android-splash.png)
+- [Android onboarding](docs/previews/android-onboarding-1.png)
+- [Android offline recovery](docs/previews/android-offline.png)
 - [Brand intro](docs/previews/brand-intro.png)
 - [Logo click celebration](docs/previews/logo-burst.png)
 - [Landing page](docs/previews/landing.png)
@@ -137,6 +166,7 @@ Latest result: **22 tests, 104 assertions passing**, including the mandatory ₦
 - [Admin guide](docs/ADMIN_USER_GUIDE.md)
 - [Customer guide](docs/CUSTOMER_USER_GUIDE.md)
 - [Sandra AI assistant](docs/AI_ASSISTANT.md)
+- [Android application](docs/ANDROID.md)
 - [Global loading identity](docs/GLOBAL_LOADING.md)
 - [Regulatory launch checklist](docs/REGULATORY_LAUNCH_CHECKLIST.md)
 

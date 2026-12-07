@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="splashBackground">#F7F9F7</color>
+    <color name="splashBackgroundDark">#08281B</color>
+    <color name="brandEmerald">#087A45</color>
+    <color name="brandGold">#E6A800</color>
+</resources>
