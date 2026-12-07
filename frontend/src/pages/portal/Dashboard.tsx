@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import {
-  ArrowRight, ArrowUpRight, Bell, CheckCircle2, Clock3, FileText, Landmark, ShieldAlert,
+  ArrowRight, ArrowUpRight, Bell, CheckCircle2, Clock3, FileText, Landmark, PiggyBank, ReceiptText, Send, ShieldAlert,
   ShieldCheck, Target, Wallet,
 } from 'lucide-react'
 import { api } from '../../lib/api'
@@ -90,6 +90,19 @@ export function PortalDashboard() {
             <div className="mt-4 flex items-end justify-between"><div><p className="display text-[2.2rem] leading-none">{data.savings.active_goals}</p><p className="mt-1 text-[9.5px] text-muted">active goals · {money(data.savings.target_total)} target</p></div></div>
             <Link to="/portal/savings" className="mt-4 flex items-center justify-between rounded-lg bg-paper/70 px-3 py-2.5 text-[10.5px] font-semibold">Open planner <ArrowRight className="h-3 w-3" /></Link>
           </div>
+        </div>
+      </div>
+
+      <div className="mt-4 surface p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div><p className="text-[11px] font-bold uppercase tracking-[0.13em]">Banking services</p><p className="mt-1 text-[10px] text-muted">Accounts, payments, savings and loan repayment in one wallet.</p></div>
+          <div className="flex items-center gap-2"><Badge tone="gold" dot>Sandbox</Badge><Link to="/portal/money" className="text-[10px] font-bold text-emerald">Open Money →</Link></div>
+        </div>
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {[
+            ['Add money', '/portal/money', Landmark], ['Send money', '/portal/money', Send],
+            ['Save to goal', '/portal/money', PiggyBank], ['Repay loan', '/portal/money', ReceiptText],
+          ].map(([label, href, Icon]) => <Link key={label as string} to={href as string} className="flex items-center gap-2.5 rounded-lg border bg-cream/40 px-3 py-3 transition hover:border-emerald/30 hover:bg-paper"><Icon className="h-4 w-4 text-emerald" /><span className="text-[10.5px] font-semibold">{label as string}</span></Link>)}
         </div>
       </div>
 

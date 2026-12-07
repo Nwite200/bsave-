@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\IdentityVerificationService;
 use App\Services\NotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -20,6 +21,7 @@ class AuthController extends Controller
     public function __construct(
         private readonly NotificationService $notifications,
         private readonly AuditLogger $audit,
+        private readonly IdentityVerificationService $identity,
     ) {}
 
     public function register(Request $request): JsonResponse
@@ -32,13 +34,32 @@ class AuthController extends Controller
             'password' => ['required', 'string', 'min:10', 'confirmed'],
             'terms' => ['accepted'],
             'privacy' => ['accepted'],
+            'date_of_birth' => ['nullable', 'date', 'before:today', 'after:1900-01-01'],
+            'gender' => ['nullable', 'in:male,female,other'],
+            'bvn' => ['nullable', 'digits:11'],
+            'nin' => ['nullable', 'digits:11'],
+            'selfie' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],
         ], [
             'phone.regex' => 'Enter a valid Nigerian mobile number.',
             'terms.accepted' => 'You must accept the terms and conditions.',
             'privacy.accepted' => 'You must accept the privacy notice.',
         ]);
 
-        $user = DB::transaction(function () use ($data) {
+        $identityProvided = ! empty($data['bvn']) || ! empty($data['nin']) || $request->hasFile('selfie');
+        if ($identityProvided) {
+            $request->validate([
+                'declare_accurate' => ['accepted'],
+                'consent_identity' => ['accepted'],
+            ], [
+                'declare_accurate.accepted' => 'You must declare that the identity details belong to you.',
+                'consent_identity.accepted' => 'You must consent to identity verification and review.',
+            ]);
+            $data['declare_accurate'] = true;
+            $data['consent_identity'] = true;
+        }
+
+        $kycSummary = null;
+        $user = DB::transaction(function () use ($data, &$kycSummary, $request) {
             $role = Role::where('slug', 'customer')->firstOrFail();
             $user = User::create([
                 'name' => trim($data['first_name'].' '.$data['last_name']),
@@ -57,6 +78,8 @@ class AuthController extends Controller
                 'phone' => $this->normalisePhone($data['phone']),
                 'email' => strtolower($data['email']),
                 'employment_type' => 'employed',
+                'date_of_birth' => $data['date_of_birth'] ?? null,
+                'gender' => $data['gender'] ?? null,
             ]);
 
             foreach (['terms' => '1.0', 'privacy' => '1.0', 'data_processing' => '1.0'] as $type => $version) {
@@ -68,6 +91,16 @@ class AuthController extends Controller
                     'user_agent' => Str::limit((string) request()->userAgent(), 500, ''),
                     'granted_at' => now(),
                 ]);
+            }
+
+            if (! empty($data['bvn']) || ! empty($data['nin']) || $request->hasFile('selfie')) {
+                $kycSummary = $this->identity->submit(
+                    $customer,
+                    ['bvn' => $data['bvn'] ?? null, 'nin' => $data['nin'] ?? null],
+                    $request->file('selfie'),
+                    $request->ip(),
+                    (string) $request->userAgent(),
+                );
             }
 
             return $user;
@@ -84,6 +117,7 @@ class AuthController extends Controller
         return response()->json([
             'message' => 'Account created. A verification code has been queued to your email.',
             'user' => (new \App\Http\Resources\UserResource($user->load('role', 'customer')))->resolve(),
+            'kyc' => $kycSummary,
             'debug_code' => app()->isLocal() ? Cache::get($this->codeKey($user, 'verify')) : null,
         ], 201);
     }
