@@ -298,18 +298,69 @@ export async function reversePayment(db: D1Database, paymentId: number, reason: 
   if (payment.status === 'reversed') throw new RepaymentConflict('Payment was already reversed.')
   if (payment.status !== 'posted') throw new Error('Only posted payments can be reversed.')
 
+  const loan = await db.prepare('SELECT * FROM loans WHERE id = ?').bind(payment.loan_id).first<LoanRow>()
+  if (!loan) throw new Error('Loan not found.')
   const originalLedger = await db.prepare(
     "SELECT * FROM ledger_transactions WHERE source_payment_id = ? AND type = 'repayment' AND status = 'posted'"
   ).bind(paymentId).first<{ id: number; reference: string; amount_kobo: number }>()
   if (!originalLedger) throw new Error('Original ledger transaction not found.')
   const entries = await db.prepare('SELECT account_code, debit_kobo, credit_kobo FROM ledger_entries WHERE ledger_transaction_id = ?')
     .bind(originalLedger.id).all<{ account_code: string; debit_kobo: number; credit_kobo: number }>()
+  const allocations = await db.prepare(
+    'SELECT loan_schedule_id, amount_kobo FROM repayment_allocations WHERE payment_record_id = ?'
+  ).bind(paymentId).all<{ loan_schedule_id: number; amount_kobo: number }>()
+  const scheduleRows = await db.prepare(
+    'SELECT * FROM loan_schedules WHERE id IN (SELECT loan_schedule_id FROM repayment_allocations WHERE payment_record_id = ?)'
+  ).bind(paymentId).all<ScheduleRow>()
+  const schedulesById = new Map((scheduleRows.results ?? []).map((row) => [row.id, row]))
+  const allocatedBySchedule = new Map<number, number>()
+  for (const allocation of allocations.results ?? []) {
+    allocatedBySchedule.set(
+      allocation.loan_schedule_id,
+      (allocatedBySchedule.get(allocation.loan_schedule_id) ?? 0) + allocation.amount_kobo,
+    )
+  }
+  const scheduleReversals = Array.from(allocatedBySchedule.entries()).map(([scheduleId, allocated]) => {
+    const schedule = schedulesById.get(scheduleId)
+    if (!schedule) throw new Error('Allocated schedule not found.')
+    if (schedule.amount_paid_kobo < allocated) throw new Error('Schedule paid amount is inconsistent.')
+    return { schedule, allocated, newPaid: schedule.amount_paid_kobo - allocated }
+  })
+  if (scheduleReversals.length === 0) throw new Error('Payment has no allocations to reverse.')
+
   const reversalReference = `LGR-REV-${crypto.randomUUID().slice(0, 10).toUpperCase()}`
   const reversalCreatedAt = new Date().toISOString()
   const ledgerKey = `reversal-payment-${paymentId}`
   const loanTxKey = `payment-reversal-${paymentId}`
-  const statements: D1PreparedStatement[] = [
-    db.prepare("UPDATE payment_records SET status = 'reversed' WHERE id = ? AND status = 'posted'").bind(paymentId),
+  const paymentIdParam = paymentId
+  const statements: D1PreparedStatement[] = []
+
+  for (const item of scheduleReversals) {
+    statements.push(
+      db.prepare(
+        `INSERT INTO reversal_expectations (payment_record_id, loan_schedule_id, expected_amount_paid_kobo)
+         VALUES (?, ?, ?)`
+      ).bind(paymentId, item.schedule.id, item.newPaid)
+    )
+    statements.push(
+      db.prepare(
+        `UPDATE loan_schedules
+         SET amount_paid_kobo = ?, status = CASE WHEN ? = 0 THEN 'pending' ELSE 'partial' END
+         WHERE id = ? AND amount_paid_kobo = ?`
+      ).bind(item.newPaid, item.newPaid, item.schedule.id, item.schedule.amount_paid_kobo)
+    )
+  }
+
+  statements.push(
+    db.prepare(
+      `UPDATE loans
+       SET total_paid_kobo = total_paid_kobo - ?,
+           outstanding_kobo = outstanding_kobo + ?,
+           status = CASE WHEN status = 'completed' THEN 'active' ELSE status END,
+           version = version + 1,
+           last_operation_key = ?
+       WHERE id = ? AND version = ? AND total_paid_kobo >= ?`
+    ).bind(payment.amount_kobo, payment.amount_kobo, ledgerKey, loan.id, loan.version, payment.amount_kobo),
     db.prepare(
       `INSERT INTO loan_transactions
        (loan_id, reference, idempotency_key, type, amount_kobo, status, created_at)
@@ -320,7 +371,7 @@ export async function reversePayment(db: D1Database, paymentId: number, reason: 
        (reference, idempotency_key, type, amount_kobo, status, source_payment_id, created_at)
        VALUES (?, ?, 'reversal', ?, 'pending', ?, ?)`
     ).bind(reversalReference, ledgerKey, originalLedger.amount_kobo, paymentId, reversalCreatedAt),
-  ]
+  )
 
   for (const entry of entries.results ?? []) {
     statements.push(
@@ -332,10 +383,13 @@ export async function reversePayment(db: D1Database, paymentId: number, reason: 
   }
 
   statements.push(
-    db.prepare(`UPDATE ledger_transactions SET status = 'posted' WHERE reference = ? AND status = 'pending'`).bind(reversalReference)
+    db.prepare(`UPDATE ledger_transactions SET status = 'posted' WHERE reference = ? AND status = 'pending'`).bind(reversalReference),
+    db.prepare("UPDATE payment_records SET status = 'reversed' WHERE id = ? AND status = 'posted'").bind(paymentIdParam)
   )
 
-  // The reversal ledger is required to balance; original rows are never mutated.
+  // Final payment reversal trigger verifies every schedule reached the
+  // expected paid amount. The ledger reversal must also balance. Original
+  // ledger entries are never mutated.
   try {
     await db.batch(statements)
   } catch (error) {

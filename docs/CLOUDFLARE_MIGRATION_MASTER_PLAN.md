@@ -201,7 +201,7 @@ Cloudflare Workers Static Assets + Workers API
 
 ### D1 status
 
-**Not approved.** D1 must pass the Phase 2 integrity prototype before any application module is ported. The proposed design uses integer kobo and a documented rounding policy. JavaScript floating point is prohibited for money.
+**Phase 2 integrity gate passed on a dev database; production use not yet approved.** D1 must still pass module-level Laravel parity, security review, staging rehearsal and production-load sign-off before any application module is ported. See `D1_FINANCIAL_INTEGRITY_REPORT.md`. The proposed design uses integer kobo and a documented rounding policy. JavaScript floating point is prohibited for money.
 
 ### Durable Objects
 
@@ -273,13 +273,15 @@ Infrastructure as code will use Wrangler configuration per environment and gener
 - No D1, R2, Queue, Workflow, Durable Object, DNS or production resource created yet.
 - **Gate:** architecture/environment review before the D1 financial prototype.
 
-### Phase 2 — D1 financial integrity prototype (local pass; D1 not approved)
+### Phase 2 — D1 financial integrity prototype (technical gate passed; production not approved)
 
-A standalone prototype exists in `workers/d1-integrity` with D1 migrations, integer-kobo finance logic and 10/10 local integrity tests. Results and blockers are recorded in **[D1_FINANCIAL_INTEGRITY_REPORT.md](D1_FINANCIAL_INTEGRITY_REPORT.md)**.
+A standalone prototype exists in `workers/d1-integrity` with D1 migrations, integer-kobo finance logic, 10/10 local integrity tests and a token-protected remote probe Worker. Evidence is recorded in **[D1_FINANCIAL_INTEGRITY_REPORT.md](D1_FINANCIAL_INTEGRITY_REPORT.md)**.
 
-Local results cover atomic batch rollback, double entry, idempotency, concurrent repayments (with an explicit operation-token guard), partial/full repayment, early settlement, ledger reversal, constraints, manual rollback, export/restore and a 30-request local load sample.
+Local results cover atomic batch rollback, double entry, idempotency, concurrent repayments (with an explicit operation-token guard), partial/full repayment, early settlement, full loan/schedule/ledger reversal, constraints, manual rollback, export/restore and a 30-request local load sample.
 
-D1 remains **not approved** because remote concurrency, remote backup/Time Travel, remote load and full loan/schedule reversal parity are not yet verified. The aligned remote dev database `budget-s-d1-integrity-active` has applied migrations and passed a remote guarded-payment smoke test. A zero-row D1 `UPDATE` did not abort the batch until an explicit operation-token guard was added. This is a mandatory design constraint.
+Remote results on `budget-s-d1-integrity-active` cover applied migrations, same-key and different-key parallel repayments, full reversal parity, export/restore into scratch SQLite, Time Travel restore and sequential guarded-repayment latency (p50 ~1.04 s, against a ~0.9 s bare edge baseline).
+
+The Phase 2 technical gate is passed. D1 production approval is still withheld pending SQL parameterisation and error mapping, module-level Laravel parity, security review, staging rehearsal, a Durable Object vs operation-token decision and production-scale load sign-off. A zero-row D1 `UPDATE` did not abort the batch until an explicit operation-token guard was added; this remains a mandatory design constraint.
 
 ### Phase 3 — Workers API
 

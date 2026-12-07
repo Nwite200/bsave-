@@ -53,6 +53,13 @@ CREATE TABLE repayment_expectations (
   expected_amount_paid_kobo INTEGER NOT NULL CHECK (expected_amount_paid_kobo >= 0)
 );
 
+CREATE TABLE reversal_expectations (
+  id INTEGER PRIMARY KEY,
+  payment_record_id INTEGER NOT NULL REFERENCES payment_records(id) ON DELETE CASCADE,
+  loan_schedule_id INTEGER NOT NULL REFERENCES loan_schedules(id) ON DELETE RESTRICT,
+  expected_amount_paid_kobo INTEGER NOT NULL CHECK (expected_amount_paid_kobo >= 0)
+);
+
 CREATE TABLE loan_transactions (
   id INTEGER PRIMARY KEY,
   loan_id INTEGER NOT NULL REFERENCES loans(id) ON DELETE RESTRICT,
@@ -67,6 +74,9 @@ CREATE TABLE loan_transactions (
 CREATE TABLE guard_fail (
   value INTEGER NOT NULL CHECK (value = 0)
 );
+CREATE TABLE guard_reverse (reverse_guard INTEGER NOT NULL CHECK (reverse_guard = 0));
+CREATE TABLE guard_ledger (ledger_guard INTEGER NOT NULL CHECK (ledger_guard = 0));
+CREATE TABLE guard_schedule (schedule_guard INTEGER NOT NULL CHECK (schedule_guard = 0));
 
 CREATE TABLE ledger_accounts (
   code TEXT PRIMARY KEY,
@@ -131,6 +141,24 @@ BEGIN
   INSERT INTO guard_fail (value) VALUES (1);
 END;
 
+-- A reversal finalises last; verify every schedule actually returned to its
+-- expected paid amount before the payment can be marked reversed.
+CREATE TRIGGER trg_payment_reverse_guard
+BEFORE UPDATE OF status ON payment_records
+WHEN NEW.status = 'reversed' AND OLD.status = 'posted' AND (
+  (SELECT COUNT(*) FROM reversal_expectations WHERE payment_record_id = NEW.id) = 0
+  OR EXISTS (
+    SELECT 1
+    FROM reversal_expectations e
+    JOIN loan_schedules s ON s.id = e.loan_schedule_id
+    WHERE e.payment_record_id = NEW.id
+      AND s.amount_paid_kobo != e.expected_amount_paid_kobo
+  )
+)
+BEGIN
+  INSERT INTO guard_reverse (reverse_guard) VALUES (1);
+END;
+
 -- A posted ledger transaction must balance exactly; finalisation occurs after
 -- its entries are inserted in the same D1 batch.
 CREATE TRIGGER trg_ledger_post_guard
@@ -141,12 +169,12 @@ WHEN NEW.status = 'posted' AND OLD.status = 'pending' AND (
   OR (SELECT COALESCE(SUM(debit_kobo), 0) FROM ledger_entries WHERE ledger_transaction_id = NEW.id) != NEW.amount_kobo
 )
 BEGIN
-  INSERT INTO guard_fail (value) VALUES (1);
+  INSERT INTO guard_ledger (ledger_guard) VALUES (1);
 END;
 
 CREATE TRIGGER trg_schedule_update_guard
 BEFORE UPDATE OF amount_paid_kobo ON loan_schedules
-WHEN NEW.amount_paid_kobo < OLD.amount_paid_kobo OR NEW.amount_paid_kobo > NEW.total_due_kobo
+WHEN NEW.amount_paid_kobo > NEW.total_due_kobo
 BEGIN
-  INSERT INTO guard_fail (value) VALUES (1);
+  INSERT INTO guard_schedule (schedule_guard) VALUES (1);
 END;

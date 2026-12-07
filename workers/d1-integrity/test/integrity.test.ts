@@ -6,6 +6,7 @@ const now = '2026-12-07T00:00:00.000Z'
 
 async function clean(): Promise<void> {
   await env.DB.batch([
+    env.DB.prepare('DELETE FROM reversal_expectations'),
     env.DB.prepare('DELETE FROM repayment_expectations'),
     env.DB.prepare('DELETE FROM repayment_allocations'),
     env.DB.prepare('DELETE FROM ledger_entries'),
@@ -185,10 +186,14 @@ describe('D1 financial integrity', () => {
     const originalAfter = await env.DB.prepare(
       'SELECT account_code, debit_kobo, credit_kobo FROM ledger_entries WHERE ledger_transaction_id = (SELECT id FROM ledger_transactions WHERE source_payment_id = ?) ORDER BY id'
     ).bind(payment.id).all<{ account_code: string; debit_kobo: number; credit_kobo: number }>()
+    const loanAfter = await env.DB.prepare('SELECT total_paid_kobo, outstanding_kobo, status FROM loans WHERE id = 1').first<{ total_paid_kobo: number; outstanding_kobo: number; status: string }>()
+    const scheduleAfter = await env.DB.prepare('SELECT amount_paid_kobo, status FROM loan_schedules WHERE loan_id = 1').first<{ amount_paid_kobo: number; status: string }>()
 
     expect(reversed?.status).toBe('reversed')
     expect(reversal).toMatchObject({ status: 'posted', debit: 4_000, credit: 4_000 })
     expect(originalAfter.results).toEqual(original.results)
+    expect(loanAfter).toMatchObject({ total_paid_kobo: 0, outstanding_kobo: 12_000, status: 'active' })
+    expect(scheduleAfter).toMatchObject({ amount_paid_kobo: 0, status: 'pending' })
     await expect(reversePayment(env.DB, payment.id, 'duplicate')).rejects.toBeInstanceOf(RepaymentConflict)
   })
 
