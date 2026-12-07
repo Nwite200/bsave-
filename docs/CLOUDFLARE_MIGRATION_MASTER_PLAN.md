@@ -279,7 +279,7 @@ A standalone prototype exists in `workers/d1-integrity` with D1 migrations, inte
 
 Local results cover atomic batch rollback, double entry, idempotency, concurrent repayments (with an explicit operation-token guard), partial/full repayment, early settlement, ledger reversal, constraints, manual rollback, export/restore and a 30-request local load sample.
 
-D1 remains **not approved** because remote concurrency, remote backup/Time Travel, remote load and full loan/schedule reversal parity are not yet verified. A zero-row D1 `UPDATE` did not abort the batch until an explicit operation-token guard was added. This is a mandatory design constraint.
+D1 remains **not approved** because remote concurrency, remote backup/Time Travel, remote load and full loan/schedule reversal parity are not yet verified. The aligned remote dev database `budget-s-d1-integrity-active` has applied migrations and passed a remote guarded-payment smoke test. A zero-row D1 `UPDATE` did not abort the batch until an explicit operation-token guard was added. This is a mandatory design constraint.
 
 ### Phase 3 — Workers API
 

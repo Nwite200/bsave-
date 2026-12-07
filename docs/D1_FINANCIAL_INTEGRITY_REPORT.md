@@ -2,7 +2,7 @@
 
 **Status:** Local prototype passed; **D1 is not approved for production**.
 **Branch/worktree:** `d1-financial-integrity-prototype` (separate worktree; main worktree untouched)
-**D1 database:** `budget-s-d1-integrity` (isolated dev database, ID `691a13cd-d027-41ce-a208-a4cdbf03582b`)
+**D1 database:** `budget-s-d1-integrity-active` (isolated dev database in the active Cloudflare account, ID `80c278ba-8adb-437a-9808-bea179cc5b6e`)
 **Data:** synthetic fixtures only. No customer or production financial records were copied.
 **Application modules ported:** none.
 
@@ -54,10 +54,11 @@ All tests run against D1's SQLite/workerd semantics through `@cloudflare/vitest-
 | 14 | Backup and restore | **Pass (local)** | Export 8.2 KB; drop schema; restore; counts restored and ledger imbalance 0 |
 | 15 | Consistency check | **Pass (local)** | Loans 1, schedules 1, posted ledger 1, debit-credit imbalance 0 after restore |
 | 16 | Performance | **Pass (local only)** | 30 concurrent repayments in **76 ms** in local workerd |
-| 17 | Remote D1 migration | **Schema applied** | `budget-s-d1-integrity` remote migrations applied successfully |
-| 18 | Remote data/concurrency/backup/Time Travel | **Not verified** | Remote D1 CLI query blocked by authorization `code 7403` in this environment |
-| 19 | Full lending reversal parity | **Not implemented/proven** | Prototype reverses payment + ledger, not the full loan/schedule recomputation |
-| 20 | Remote load and latency | **Not tested** | Local-only performance; no remote load evidence |
+| 17 | Remote D1 migration | **Schema applied** | `budget-s-d1-integrity-active` remote migrations applied successfully |
+| 18 | Remote trigger/guard smoke | **Pass** | Remote stale-version payment rejected by `CHECK constraint failed: value = 0`; fixture + guarded payment succeeded; cleanup completed |
+| 19 | Remote concurrency/load/backup/Time Travel | **Not verified** | No remote Worker load harness or authorized remote export/Time Travel run yet |
+| 20 | Full lending reversal parity | **Not implemented/proven** | Prototype reverses payment + ledger, not the full loan/schedule recomputation |
+| 21 | Remote load and latency | **Not tested** | Local-only performance; no remote load evidence |
 
 **Automated local suite: 10/10 tests passing** (`npm test` in `workers/d1-integrity`).
 
@@ -105,15 +106,11 @@ This confirms the master-plan warning. A production D1 design must use an operat
 
 D1 provides batched statements, not PostgreSQL-style interactive transactions or `SELECT ... FOR UPDATE`. All related writes must be in one batch, and every conditional outcome must be guarded. A service cannot read, wait, then write inside a held transaction.
 
-### 4.4 Remote authorization blocked part of the gate
+### 4.4 Remote D1 is now aligned to the active account
 
-Remote migrations applied successfully. Subsequent `wrangler d1 execute --remote` data operations failed with:
+The initial remote D1 was created under a different Cloudflare account, which caused authorization `code 7403` on follow-up operations. A new dev database, `budget-s-d1-integrity-active` (`80c278ba-8adb-437a-9808-bea179cc5b6e`), was created under the active Worker account. Remote migrations applied, a synthetic fixture was inserted, the stale-version guard rejected an invalid payment via the CHECK guard, a valid guarded payment was accepted, and the fixture was cleaned up.
 
-```
-The given account is not valid or is not authorized to access this service [code: 7403]
-```
-
-No remote concurrency, load, export/import or Time Travel test result is claimed. The remote schema exists but contains no test fixture from this run.
+Remote concurrency, remote load, remote export/restore and Time Travel remain unverified. The remote schema now exists and no synthetic fixture is retained.
 
 ### 4.5 Reversal is only partially proven
 
@@ -155,11 +152,11 @@ npm test
 Local migration/export/restore evidence was produced with:
 
 ```bash
-npx wrangler d1 migrations apply budget-s-d1-integrity --local
-npx wrangler d1 execute budget-s-d1-integrity --local --file=/tmp/d1-fixture.sql
-npx wrangler d1 export budget-s-d1-integrity --local --output=/tmp/d1-backup.sql
-npx wrangler d1 execute budget-s-d1-integrity --local --file=rollback/0001_down.sql
-npx wrangler d1 execute budget-s-d1-integrity --local --file=/tmp/d1-backup.sql
+npx wrangler d1 migrations apply budget-s-d1-integrity-active --local
+npx wrangler d1 execute budget-s-d1-integrity-active --local --file=/tmp/d1-fixture.sql
+npx wrangler d1 export budget-s-d1-integrity-active --local --output=/tmp/d1-backup.sql
+npx wrangler d1 execute budget-s-d1-integrity-active --local --file=rollback/0001_down.sql
+npx wrangler d1 execute budget-s-d1-integrity-active --local --file=/tmp/d1-backup.sql
 ```
 
 ## 7. Evidence boundaries
