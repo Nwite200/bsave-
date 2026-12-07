@@ -13,7 +13,8 @@ export function BrandIntro() {
 
   useEffect(() => {
     const alreadyShown = sessionStorage.getItem(SESSION_KEY) === '1'
-    if (alreadyShown) return
+    const forced = new URLSearchParams(window.location.search).get('intro') === '1'
+    if (alreadyShown && !forced) return
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     setVisible(true)
