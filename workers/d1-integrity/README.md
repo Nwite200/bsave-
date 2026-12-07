@@ -14,8 +14,8 @@ The schema uses integer kobo, CHECK constraints, unique idempotency keys, guarde
 ## Limits that matter
 
 - A zero-row `UPDATE` does not abort a D1 batch. The prototype writes `last_operation_key` and requires it in the payment trigger.
-- The idempotency key is still interpolated after quote escaping. Production must use bound parameters.
-- Guard failures currently surface raw `CHECK constraint failed` text. Production must map them to a stable domain error.
+- The idempotency key is bound as a SQL parameter; no request value is interpolated.
+- Guard failures are mapped to a stable `RepaymentConflict` message; SQL internals are not returned.
 - No Laravel module has been ported.
 
 ## Probe surface

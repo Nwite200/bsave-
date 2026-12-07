@@ -166,8 +166,9 @@ export async function repay(db: D1Database, input: RepayInput): Promise<{ paymen
     ).bind(loan.id, paymentReference, input.idempotencyKey, input.amountKobo, version, createdAt),
   ]
 
-  // payment id via idempotency key (unique)
-  const paymentIdExpr = `(SELECT id FROM payment_records WHERE idempotency_key = '${input.idempotencyKey.replaceAll("'", "''")}')`
+  // Payment id is resolved from the unique idempotency key with a bound
+  // parameter. Never interpolate request values into SQL.
+  const paymentIdExpr = '(SELECT id FROM payment_records WHERE idempotency_key = ?)'
 
   for (const update of scheduleUpdates) {
     statements.push(
@@ -175,7 +176,7 @@ export async function repay(db: D1Database, input: RepayInput): Promise<{ paymen
         `INSERT INTO repayment_expectations
          (payment_record_id, loan_schedule_id, expected_amount_paid_kobo)
          VALUES (${paymentIdExpr}, ?, ?)`
-      ).bind(update.schedule.id, update.newPaid)
+      ).bind(input.idempotencyKey, update.schedule.id, update.newPaid)
     )
     statements.push(
       db.prepare(
@@ -192,7 +193,7 @@ export async function repay(db: D1Database, input: RepayInput): Promise<{ paymen
         `INSERT INTO repayment_allocations
          (payment_record_id, loan_schedule_id, component, amount_kobo)
          VALUES (${paymentIdExpr}, ?, ?, ?)`
-      ).bind(allocation.scheduleId, allocation.component, allocation.amount)
+      ).bind(input.idempotencyKey, allocation.scheduleId, allocation.component, allocation.amount)
     )
   }
 
@@ -206,7 +207,7 @@ export async function repay(db: D1Database, input: RepayInput): Promise<{ paymen
       `INSERT INTO ledger_transactions
        (reference, idempotency_key, type, amount_kobo, status, source_payment_id, created_at)
        VALUES (?, ?, 'repayment', ?, 'pending', ${paymentIdExpr}, ?)`
-    ).bind(ledgerReference, `payment-ledger-${input.idempotencyKey}`, input.amountKobo, createdAt),
+    ).bind(ledgerReference, `payment-ledger-${input.idempotencyKey}`, input.amountKobo, input.idempotencyKey, createdAt),
     db.prepare(
       `INSERT INTO ledger_entries (ledger_transaction_id, account_code, debit_kobo, credit_kobo)
        SELECT id, '1000', ?, 0 FROM ledger_transactions WHERE reference = ?`
@@ -226,7 +227,7 @@ export async function repay(db: D1Database, input: RepayInput): Promise<{ paymen
   statements.push(
     db.prepare(
       `UPDATE payment_records SET status = 'posted' WHERE id = ${paymentIdExpr} AND status = 'pending'`
-    ),
+    ).bind(input.idempotencyKey),
     db.prepare(
       `UPDATE ledger_transactions SET status = 'posted' WHERE reference = ? AND status = 'pending'`
     ).bind(ledgerReference)
@@ -239,7 +240,9 @@ export async function repay(db: D1Database, input: RepayInput): Promise<{ paymen
     if (raced) return { payment: raced, wasExisting: true }
     const message = error instanceof Error ? error.message : String(error)
     if (message.includes('loan_version_conflict') || message.includes('constraint failed')) {
-      throw new RepaymentConflict(message)
+      // Guard tables intentionally abort the batch with a CHECK failure. Never
+      // return SQL internals to the caller.
+      throw new RepaymentConflict('The loan changed before the payment could be posted.')
     }
     throw error
   }
@@ -395,6 +398,9 @@ export async function reversePayment(db: D1Database, paymentId: number, reason: 
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     if (message.includes('UNIQUE constraint failed')) throw new RepaymentConflict('Payment was already reversed.')
+    if (message.includes('constraint failed')) {
+      throw new RepaymentConflict('The reversal could not be completed because the loan changed.')
+    }
     throw error
   }
   void reason

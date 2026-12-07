@@ -131,7 +131,10 @@ describe('D1 financial integrity', () => {
     expect(settled.filter((result) => result.status === 'fulfilled')).toHaveLength(1)
     expect(settled.filter((result) => result.status === 'rejected')).toHaveLength(1)
     const rejected = settled.find((result) => result.status === 'rejected')
-    expect(rejected && rejected.status === 'rejected' ? rejected.reason : null).toBeInstanceOf(RepaymentConflict)
+    const reason = rejected && rejected.status === 'rejected' ? rejected.reason : null
+    expect(reason).toBeInstanceOf(RepaymentConflict)
+    // Guard failures must never surface raw SQLite/CHECK internals to callers.
+    expect(String((reason as Error).message)).not.toMatch(/SQLITE|CHECK|constraint/i)
 
     const payments = await env.DB.prepare('SELECT COUNT(*) AS count FROM payment_records').first<{ count: number }>()
     const current = await env.DB.prepare('SELECT total_paid_kobo, outstanding_kobo FROM loans WHERE id = 1').first<{ total_paid_kobo: number; outstanding_kobo: number }>()

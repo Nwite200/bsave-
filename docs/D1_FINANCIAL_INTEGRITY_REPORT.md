@@ -70,7 +70,9 @@ This prototype tests whether Cloudflare D1 can safely support Budget S's financi
 | 22 | Remote Time Travel | **Pass** | Restored to bookmark `00000001-0000002c-...`; post-restore counts unchanged |
 | 23 | Remote latency | **Measured** | 12 sequential guarded repayments: p50 **1,038 ms**, p95 **1,086 ms**; bare `/health` baseline **~0.9 s** |
 | 24 | Laravel module-level parity | **Not done** | Prototype covers the write path, not the full Laravel lending/KYC/notification surface |
-| 25 | Production load | **Not tested** | No production-scale or multi-region load test |
+| 25 | Conflict error mapping | **Pass** | 5 parallel conflicts returned `The loan changed before the payment could be posted.`; no SQL internals |
+| 26 | Bound idempotency parameters | **Pass** | Repayment and ledger subqueries bind the key; 10/10 local tests and remote retest pass |
+| 27 | Production load | **Not tested** | No production-scale or multi-region load test |
 
 **Automated local suite: 10/10 tests passing** (`npm test` in `workers/d1-integrity`).
 
@@ -118,15 +120,18 @@ The first reversal implementation treated each component allocation as a separat
 
 **Fix:** aggregate allocations by schedule, then derive one expected paid amount per schedule. This is exactly the class of defect the reversal-parity test exists to catch, and it was found only because the guard was enforced.
 
-### 4.5 Guard failures expose internal constraint names
+### 4.5 Guard failures originally exposed internal constraint names (fixed)
 
-A rejected concurrent payment returns:
+Before hardening, a rejected concurrent payment returned:
 
 ```
 D1_ERROR: CHECK constraint failed: value = 0
 ```
 
-This is acceptable for a prototype but must not reach clients in production. A production Workers API must map guard failures to a stable domain error (for example `REPAYMENT_CONFLICT`) and log the internal detail without exposing SQL structure.
+The service now maps guard and constraint failures to a stable domain message,
+`The loan changed before the payment could be posted.`, and a regression test
+asserts that no `SQLITE`, `CHECK` or `constraint` text reaches callers. A
+production API should also log the internal detail with a request id.
 
 ### 4.6 Remote latency is dominated by client round-trip, not D1
 
@@ -144,9 +149,13 @@ D1 reported `served_by_region: WEUR`, `served_by_colo: LHR`, `served_by_primary:
 
 In the 8-request same-key test, one request returned an edge `404` with `error code: 1042` instead of reaching the Worker. The database outcome was still correct: one payment. This is recorded as an observed edge/network failure, not a data-integrity failure, and it reinforces the need for client retry with the same idempotency key.
 
-### 4.8 Idempotency key is interpolated into SQL after quote escaping
+### 4.8 Idempotency key interpolation removed
 
-The repayment builder embeds the idempotency key into a correlated subquery after escaping single quotes. It is not exploitable as written, but production code must use bound parameters (or a fixed positional placeholder such as `?1`) instead of string interpolation.
+The repayment builder originally embedded the idempotency key into a correlated
+subquery after escaping single quotes. It was not exploitable as written, but it
+was still string concatenation in SQL. The key is now a bound parameter in every
+statement, including the payment-posting and ledger subqueries. No request value
+is interpolated into SQL.
 
 ## 5. Remote evidence detail
 
@@ -211,16 +220,16 @@ Approved basis:
 
 Still required before any financial module port:
 
-1. Security review of guard tables, triggers, SQL parameterisation and error mapping.
-2. Replace interpolated idempotency keys with bound parameters.
-3. Module-level parity with Laravel: loan creation, schedule generation, partial/full/early settlement, overpayment rejection, reversals, receipts, notifications and RBAC.
-4. Staging rehearsal on a disposable database with a real migration rollback.
-5. A written decision between:
+1. Security review of guard tables and triggers. (Parameterisation and error
+   mapping are now addressed in the prototype.)
+2. Module-level parity with Laravel: loan creation, schedule generation, partial/full/early settlement, overpayment rejection, reversals, receipts, notifications and RBAC.
+3. Staging rehearsal on a disposable database with a real migration rollback.
+4. A written decision between:
    - D1 + explicit operation-token guards and batched writes, or
    - D1 + a Durable Object per loan/ledger coordinator, or
    - managed PostgreSQL if Cloudflare-native options cannot meet the invariants.
-6. Production-scale load, multi-region behaviour and Time Travel retention policy sign-off.
-7. Explicit approval before migrating any customer or financial data.
+5. Production-scale load, multi-region behaviour and Time Travel retention policy sign-off.
+6. Explicit approval before migrating any customer or financial data.
 
 Laravel/PostgreSQL remains the reference implementation. No lending, repayment, KYC, ledger or customer module has been ported.
 
