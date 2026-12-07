@@ -24,6 +24,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerLoanController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PublicController;
+use App\Http\Controllers\SandboxBankingController;
 use App\Http\Controllers\SavingsGoalController;
 use App\Http\Controllers\VoiceController;
 use App\Http\Controllers\WebAuthnController;
@@ -117,6 +118,23 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::get('/complaints', [ComplaintController::class, 'index']);
         Route::post('/complaints', [ComplaintController::class, 'store']);
+
+        // Sandbox banking. Fully functional customer journey against test funds;
+        // disabled automatically in production until a licensed partner exists.
+        Route::prefix('banking')->group(function () {
+            Route::get('/', [SandboxBankingController::class, 'dashboard']);
+            Route::get('/transactions', [SandboxBankingController::class, 'transactions']);
+            Route::post('/deposit', [SandboxBankingController::class, 'deposit']);
+            Route::post('/withdraw', [SandboxBankingController::class, 'withdraw']);
+            Route::post('/transfer', [SandboxBankingController::class, 'transfer']);
+            Route::get('/lookup', [SandboxBankingController::class, 'lookup']);
+            Route::get('/beneficiaries', [SandboxBankingController::class, 'beneficiaries']);
+            Route::post('/beneficiaries', [SandboxBankingController::class, 'storeBeneficiary']);
+            Route::delete('/beneficiaries/{beneficiary}', [SandboxBankingController::class, 'destroyBeneficiary']);
+            Route::post('/savings-goals/{goal}/fund', [SandboxBankingController::class, 'fundGoal']);
+            Route::post('/savings-goals/{goal}/withdraw', [SandboxBankingController::class, 'withdrawGoal']);
+            Route::post('/loans/{loan}/repay', [SandboxBankingController::class, 'repayLoan']);
+        });
     });
 
     Route::prefix('admin')->middleware('admin')->group(function () {

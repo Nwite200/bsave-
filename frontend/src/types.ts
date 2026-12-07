@@ -286,6 +286,8 @@ export interface SavingsGoal {
   notes?: string
   property_details?: PropertyDetails
   planned_total: string
+  funded_total?: string
+  sandbox_balance?: string
   remaining_amount: string
   progress_percent: number
   suggested_contribution: string
@@ -441,4 +443,44 @@ export interface StaffUser {
   last_login_at?: string
   role?: Role
   branch?: { id: number; name: string; code: string }
+}
+
+export interface SandboxAccount {
+  id: number
+  reference: string
+  account_number: string
+  account_name: string
+  currency: string
+  ledger_balance: string
+  available_balance: string
+  status: string
+  is_sandbox: boolean
+}
+
+export interface SandboxTransaction {
+  id: number
+  reference: string
+  type: string
+  direction: 'credit' | 'debit'
+  amount: string
+  fee: string
+  balance_after: string
+  status: string
+  counterparty_name?: string | null
+  counterparty_account_number?: string | null
+  narration?: string | null
+  metadata?: Record<string, unknown> | null
+  created_at?: string | null
+}
+
+export interface SandboxDashboard {
+  mode: 'sandbox'
+  label: string
+  account: SandboxAccount
+  month: { money_in: string; money_out: string }
+  savings_funded: string
+  recent: SandboxTransaction[]
+  goals: Array<{ id: number; reference: string; name: string; target_amount: string; sandbox_balance: string }>
+  loans: Array<{ id: number; reference: string; outstanding_balance: string; monthly_instalment: string; status: string }>
+  beneficiaries: Array<{ id: number; name: string; account_number: string; bank_name: string }>
 }

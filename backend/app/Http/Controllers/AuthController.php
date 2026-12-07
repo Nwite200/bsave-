@@ -78,7 +78,7 @@ class AuthController extends Controller
             $request->session()->regenerate();
         }
         $this->audit->record('auth.registered', 'Customer account created', $user);
-        $this->notifications->inApp($user, 'Welcome to Budget S', 'Your account is ready. Complete your profile and KYC to apply for a loan.', 'welcome');
+        $this->notifications->inApp($user, 'Welcome to Budget S Bank', 'Your account is ready. Complete your profile and KYC to apply for a loan.', 'welcome');
         $this->issueEmailCode($user, 'verify');
 
         return response()->json([
@@ -341,7 +341,7 @@ class AuthController extends Controller
     {
         $code = (string) random_int(100000, 999999);
         Cache::put($this->codeKey($user, $purpose), $code, now()->addMinutes(15));
-        $this->notifications->inApp($user, 'Your Budget S verification code', 'Use code '.$code.' to continue. It expires in 15 minutes.', 'verification');
+        $this->notifications->inApp($user, 'Your Budget S Bank verification code', 'Use code '.$code.' to continue. It expires in 15 minutes.', 'verification');
         // Phase 1 uses the log mailer; real transactional email activates with SMTP credentials.
         app(\App\Services\CommunicationService::class)->send(
             $user->customer,

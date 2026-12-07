@@ -27,7 +27,7 @@ class WebAuthnController extends Controller
             'supported' => true,
             'credentials' => $request->user()->webauthnCredentials()->latest()->get(['id', 'name', 'created_at', 'last_used_at']),
             'server_configured' => true,
-            'note' => 'Biometrics are verified by this device. Budget S stores only a public key and a signature counter.',
+            'note' => 'Biometrics are verified by this device. Budget S Bank stores only a public key and a signature counter.',
         ]);
     }
 

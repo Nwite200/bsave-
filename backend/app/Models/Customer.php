@@ -113,6 +113,16 @@ class Customer extends Model
         return $this->hasMany(SavingsGoal::class);
     }
 
+    public function sandboxAccount()
+    {
+        return $this->hasOne(SandboxAccount::class);
+    }
+
+    public function sandboxBeneficiaries()
+    {
+        return $this->hasMany(SandboxBeneficiary::class)->latest();
+    }
+
     public function complaints()
     {
         return $this->hasMany(Complaint::class);

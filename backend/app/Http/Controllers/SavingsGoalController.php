@@ -140,7 +140,7 @@ class SavingsGoalController extends Controller
 
         return response()->streamDownload(function () use ($goal, $presented) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['Budget S Savings & Goals — Planning Summary']);
+            fputcsv($out, ['Budget S Bank Savings & Goals — Planning Summary']);
             fputcsv($out, ['Goal', $goal->name]);
             fputcsv($out, ['Reference', $goal->reference]);
             fputcsv($out, ['Category', $goal->category]);
@@ -157,7 +157,7 @@ class SavingsGoalController extends Controller
                 fputcsv($out, [$contribution->contributed_at->toDateString(), $contribution->amount, $contribution->status, $contribution->note]);
             }
             fputcsv($out, []);
-            fputcsv($out, ['Disclaimer', 'Budget S Savings & Goals is a planning tool. It does not accept deposits, hold customer funds or pay returns.']);
+            fputcsv($out, ['Disclaimer', 'Budget S Bank Savings & Goals is a planning tool. It does not accept deposits, hold customer funds or pay returns.']);
             fclose($out);
         }, 'budget-s-goal-'.$goal->reference.'.csv', ['Content-Type' => 'text/csv']);
     }
@@ -167,6 +167,12 @@ class SavingsGoalController extends Controller
         $planned = '0.00';
         foreach ($goal->contributions as $contribution) {
             $planned = bcadd($planned, (string) $contribution->amount, 2);
+        }
+        $funded = '0.00';
+        foreach ($goal->contributions as $contribution) {
+            if ($contribution->status === 'funded') {
+                $funded = bcadd($funded, (string) $contribution->amount, 2);
+            }
         }
         $remaining = bcsub((string) $goal->target_amount, $planned, 2);
         if (bccomp($remaining, '0', 2) === -1) {
@@ -189,12 +195,14 @@ class SavingsGoalController extends Controller
             'notes' => $goal->notes,
             'property_details' => $goal->property_details,
             'planned_total' => number_format((float) $planned, 2, '.', ''),
+            'funded_total' => number_format((float) $funded, 2, '.', ''),
+            'sandbox_balance' => number_format((float) $goal->sandbox_balance, 2, '.', ''),
             'remaining_amount' => number_format((float) $remaining, 2, '.', ''),
             'progress_percent' => (float) $progress,
             'suggested_contribution' => $this->suggestedContribution((string) $goal->target_amount, $goal->target_date->toDateString(), $goal->contribution_frequency, $planned),
             'contributions' => $goal->contributions,
-            'planner_only' => true,
-            'disclosure' => 'Planning only. No funds are collected or held by this module.',
+            'planner_only' => $goal->sandbox_balance === '0.00',
+            'disclosure' => 'Sandbox savings are test funds held in this application. They are not real deposits and are not held by a bank.',
         ];
     }
 

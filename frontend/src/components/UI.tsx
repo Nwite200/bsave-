@@ -77,7 +77,7 @@ export function SectionHeading({ eyebrow, title, copy, align = 'left', action }:
 
 export function PageHeader({ title, copy, action, badge }: { title: string; copy?: string; action?: ReactNode; badge?: ReactNode }) {
   return (
-    <div data-reveal className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <div className="mb-2 flex items-center gap-2">{badge}</div>
         <h1 className="display text-[2rem] leading-none sm:text-[2.55rem]">{title}</h1>

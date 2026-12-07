@@ -30,7 +30,7 @@ class CommunicationService
 
         $template = MessageTemplate::where('key', $templateKey)->where('is_active', true)->first();
         $subject = $template?->subject;
-        $body = $template?->body ?? 'You have a new message from Budget S.';
+        $body = $template?->body ?? 'You have a new message from Budget S Bank.';
 
         foreach ($variables as $key => $value) {
             $body = str_replace('{{'.$key.'}}', (string) $value, $body);

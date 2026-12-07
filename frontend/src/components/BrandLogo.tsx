@@ -24,7 +24,7 @@ export function BrandLogo({ to = '/', size = 'md', wordmark = true, variant = 'd
   const [celebrating, setCelebrating] = useState(false)
   const navigate = useNavigate()
   const markDimensions = size === 'sm' ? 38 : size === 'lg' ? 60 : 46
-  const fullHeight = size === 'sm' ? 44 : size === 'lg' ? 116 : 62
+  const fullHeight = size === 'sm' ? 84 : size === 'lg' ? 176 : 124
   const wordSize = size === 'sm' ? 'text-[16px]' : size === 'lg' ? 'text-[26px]' : 'text-[20px]'
 
   const celebrate = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -66,7 +66,7 @@ export function BrandLogo({ to = '/', size = 'md', wordmark = true, variant = 'd
         <span className="brand-glow" aria-hidden="true" />
         <img
           src={full ? '/brand/budget-save-logo.png' : '/brand/budget-save-mark.png'}
-          alt="Budget Save logo"
+          alt="Budget S Bank logo"
           className={cn('brand-image relative z-[2]', full ? 'w-auto' : 'h-full w-full')}
           style={full ? { height: fullHeight, width: 'auto', maxWidth: '100%' } : undefined}
           draggable={false}
@@ -82,13 +82,13 @@ export function BrandLogo({ to = '/', size = 'md', wordmark = true, variant = 'd
         <span className="brand-sparkle sparkle-a" aria-hidden="true" />
         <span className="brand-sparkle sparkle-b" aria-hidden="true" />
         <span className="brand-sparkle sparkle-c" aria-hidden="true" />
-        <span className="sr-only" aria-live="polite">{celebrating ? 'Budget S logo animation' : ''}</span>
+        <span className="sr-only" aria-live="polite">{celebrating ? 'Budget S Bank logo animation' : ''}</span>
       </span>
 
       {wordmark && !full && (
         <span className={cn('brand-word leading-none tracking-[-0.045em]', wordSize, variant === 'light' ? 'text-white' : 'text-ink')}>
           <span className="font-extrabold">BUDGET</span>{' '}
-          <span className="font-extrabold text-gold">S</span>
+          <span className="font-extrabold text-gold">S-BANK</span>
         </span>
       )}
     </Link>
