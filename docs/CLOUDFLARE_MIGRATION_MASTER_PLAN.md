@@ -1,6 +1,6 @@
 # Budget S — Cloudflare-Native Migration Master Plan
 
-**Status:** Phase 0 complete. Phase 1 infrastructure not started.
+**Status:** Phase 0 complete. Phase 1 staging health skeleton deployed; financial API, D1, R2, Queues and production not started.
 **Decision:** Budget S will move to Cloudflare Workers, Workers Static Assets, D1 (subject to the mandatory financial-integrity gate), R2, Queues, Workflows, Cron Triggers, Durable Objects where justified, and Cloudflare security services.
 **Reference implementation:** Laravel 12 + PostgreSQL 16 remains the source of truth until parity verification is complete.
 **No production deployment, DNS change, data migration or paid resource has been performed.**
@@ -42,6 +42,7 @@
 | R8/minified `qaRelease` | Built; login, dashboard and AI verified on Android 36 emulator |
 | Physical-device QA | **Not performed — no phone connected** |
 | Current staging | Temporary Cloudflare Quick Tunnel + Laravel, separate `budget_s_staging` database |
+| Cloudflare staging skeleton | `https://budget-s-api-staging.blisslegacyfiles.workers.dev` |
 
 The migration branch was created from `39a4eba`. The `d61d0a9` milestone and its working Android QA app are preserved.
 
@@ -261,13 +262,15 @@ Infrastructure as code will use Wrangler configuration per environment and gener
 - This master plan created.
 - **Approval gate:** review this plan before any Cloudflare resource creation.
 
-### Phase 1 — Cloudflare infrastructure and skeleton (not started)
+### Phase 1 — Cloudflare infrastructure and skeleton (staging health skeleton deployed)
 
-- Workers project structure, Wrangler env configs, binding types.
-- Dev-only resources; staging/prod declarations without creation.
-- Static assets SPA fallback.
-- Secrets interface.
-- **Gate:** architecture and environment review.
+- `workers/api` Workers project created with Wrangler environment config for dev/staging/production.
+- TypeScript strict mode, generated Workers types, and Vitest tests added.
+- **Staging deployment:** `https://budget-s-api-staging.blisslegacyfiles.workers.dev`
+- Endpoints: `/health`, `/api/health`, `/api/migration/status`; all financial paths return 404.
+- The status endpoint explicitly reports `d1Approved: false` and `production.deployed: false`.
+- No D1, R2, Queue, Workflow, Durable Object, DNS or production resource created yet.
+- **Gate:** architecture/environment review before the D1 financial prototype.
 
 ### Phase 2 — D1 financial integrity prototype (mandatory)
 
