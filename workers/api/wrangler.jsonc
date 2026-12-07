@@ -1,0 +1,37 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "budget-s-api-dev",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-07",
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "ENVIRONMENT": "development",
+    "SERVICE_VERSION": "phase-1-skeleton"
+  },
+  "env": {
+    "dev": {
+      "name": "budget-s-api-dev",
+      "vars": {
+        "ENVIRONMENT": "development",
+        "SERVICE_VERSION": "phase-1-skeleton"
+      }
+    },
+    "staging": {
+      "name": "budget-s-api-staging",
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "SERVICE_VERSION": "phase-1-skeleton"
+      }
+    },
+    "production": {
+      "name": "budget-s-api-production",
+      "workers_dev": false,
+      "vars": {
+        "ENVIRONMENT": "production",
+        "SERVICE_VERSION": "phase-1-skeleton"
+      }
+    }
+  }
+}
