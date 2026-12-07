@@ -62,7 +62,7 @@ Production web build: `cd frontend && npm run build`. Serve `frontend/dist` behi
 
 ## Brand and motion system
 
-The original supplied Budget Save artwork is preserved at `frontend/public/brand/budget-save-logo.jpg`; trimmed derivatives are used at runtime without redrawing the mark. The central `BrandLogo` component plays a gold-shimmer, emerald-glow, reflection and upward-arrow animation on every deliberate click. `BrandIntro` runs one premium reveal per browser session (not on internal navigation), and skips gracefully with reduced-motion settings. The public experience also uses restrained scroll-linked text illumination and a scroll-moving phone mockup, adapted from the motion language studied on legend.xyz rather than copied.
+The original supplied Budget Save artwork is preserved at `frontend/public/brand/budget-save-logo.jpg`; trimmed derivatives are used at runtime without redrawing the mark. The central `BrandLogo` component plays a gold-shimmer, emerald-glow, reflection and upward-arrow animation on every deliberate click, with navigation delayed just long enough for the motion to be seen. `BrandIntro` reveals the brand on every full page load (never on internal navigation) and can be replayed from the footer or `/?intro=1`; reduced-motion users get a short static fade. The public experience also uses page-wide scroll reveals, a progress rail, scroll-linked headline illumination, a layered value-card campaign and a scroll-moving phone mockup, adapted from the motion language studied on legend.xyz rather than copied.
 
 ## What works
 
@@ -108,6 +108,8 @@ Latest result: **17 tests, 74 assertions passing**, including the mandatory ₦1
 
 - [Brand intro](docs/previews/brand-intro.png)
 - [Landing page](docs/previews/landing.png)
+- [Campaign section](docs/previews/campaign-section.png)
+- [Campaign mobile](docs/previews/campaign-mobile.png)
 - [Mobile motion](docs/previews/mobile-motion.png)
 - [Staff access gateway](docs/previews/staff-login.png)
 - [Biometric enrollment](docs/previews/biometric-settings.png)

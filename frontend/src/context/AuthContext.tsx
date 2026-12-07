@@ -50,7 +50,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  useEffect(() => { void refresh() }, [refresh])
+  useEffect(() => {
+    void ensureCsrf().catch(() => undefined).finally(() => { void refresh() })
+  }, [refresh])
 
   const login = useCallback(async (email: string, password: string, portal: 'customer' | 'staff' = 'customer') => {
     await ensureCsrf()

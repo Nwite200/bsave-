@@ -12,9 +12,10 @@ export function BrandIntro() {
   const [leaving, setLeaving] = useState(false)
 
   useEffect(() => {
-    const alreadyShown = sessionStorage.getItem(SESSION_KEY) === '1'
-    const forced = new URLSearchParams(window.location.search).get('intro') === '1'
-    if (alreadyShown && !forced) return
+    const params = new URLSearchParams(window.location.search)
+    const forced = params.get('intro') === '1'
+    const skipped = params.get('nointro') === '1' || sessionStorage.getItem('budget_s_intro_skipped_v1') === '1'
+    if (skipped && !forced) return
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     setVisible(true)
@@ -23,7 +24,7 @@ export function BrandIntro() {
     const hide = window.setTimeout(() => setLeaving(true), reduced ? 420 : 2750)
     const remove = window.setTimeout(() => {
       setVisible(false)
-      sessionStorage.setItem(SESSION_KEY, '1')
+      sessionStorage.removeItem(SESSION_KEY)
       document.documentElement.classList.remove('intro-active')
     }, reduced ? 760 : 3200)
 
@@ -40,7 +41,7 @@ export function BrandIntro() {
     setLeaving(true)
     window.setTimeout(() => {
       setVisible(false)
-      sessionStorage.setItem(SESSION_KEY, '1')
+      sessionStorage.removeItem(SESSION_KEY)
       document.documentElement.classList.remove('intro-active')
     }, 420)
   }

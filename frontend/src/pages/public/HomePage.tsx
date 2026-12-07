@@ -83,6 +83,59 @@ export function HomePage() {
         </div>
       </section>
 
+
+      <section className="relative overflow-hidden border-b bg-paper">
+        <div className="absolute inset-0 paper-grid opacity-40" />
+        <div className="absolute -left-24 top-10 h-72 w-72 rounded-full bg-emerald/[0.06] blur-3xl" />
+        <div className="shell relative grid items-center gap-10 py-16 lg:grid-cols-[1.05fr_.95fr] lg:gap-14 lg:py-24">
+          <div data-reveal="left">
+            <div className="mb-5 flex items-center gap-3 text-[9px] font-bold uppercase tracking-[0.22em] text-emerald"><span className="h-px w-8 bg-emerald/50" /> Money for real life</div>
+            <h2 className="campaign-title">Life happens.<br /><span>Your plan<br />keeps moving.</span></h2>
+            <p className="mt-6 max-w-lg text-[13px] leading-7 text-muted">School fees. A stock order. Rent. The car that finally gives up. Budget S gives you a clear cost, a fixed schedule and a human review — so a real-life moment does not become a financial blind spot.</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <LinkButton to="/register" variant="dark">Start an application <ArrowRight className="h-3.5 w-3.5" /></LinkButton>
+              <LinkButton to="/calculator" variant="outline">See the full cost</LinkButton>
+            </div>
+            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-[9px] font-semibold uppercase tracking-[0.1em] text-muted">
+              <span className="flex items-center gap-1.5"><ShieldCheck className="h-3 w-3 text-emerald" /> No hidden charges</span>
+              <span className="flex items-center gap-1.5"><Scale className="h-3 w-3 text-emerald" /> Human decision</span>
+              <span className="flex items-center gap-1.5"><LockKeyhole className="h-3 w-3 text-emerald" /> Private KYC</span>
+            </div>
+            <p className="mt-4 text-[8.5px] text-muted">Illustrative campaign. Approval is never guaranteed. Live disbursement remains disabled.</p>
+          </div>
+
+          <div data-reveal="right" className="money-fan" aria-label="Illustrative Budget S value cards">
+            <div className="fan-orbit" aria-hidden="true" />
+            <div className="fan-glow" aria-hidden="true" />
+            <article className="fan-card fan-1">
+              <div className="fan-note-top"><span>BUDGET S</span><span>LOAN PLAN</span></div>
+              <p className="fan-note-label">Working capital</p>
+              <p className="fan-note-amount">₦500,000</p>
+              <div className="fan-note-foot"><span>Illustrative value</span><span className="fan-note-mark">S</span></div>
+            </article>
+            <article className="fan-card fan-2">
+              <div className="fan-note-top"><span>BUDGET S</span><span>PERSONAL</span></div>
+              <p className="fan-note-label">A clear next step</p>
+              <p className="fan-note-amount">₦250,000</p>
+              <div className="fan-note-foot"><span>Illustrative value</span><span className="fan-note-mark">S</span></div>
+            </article>
+            <article className="fan-card fan-3">
+              <div className="fan-note-top"><span>BUDGET S</span><span>SAVINGS GOAL</span></div>
+              <p className="fan-note-label">Planned, not deposited</p>
+              <p className="fan-note-amount">₦100,000</p>
+              <div className="fan-note-foot"><span>Illustrative value</span><span className="fan-note-mark">S</span></div>
+            </article>
+            <article className="fan-card fan-4">
+              <div className="fan-note-top"><span>BUDGET S</span><span>TRANSPARENT</span></div>
+              <p className="fan-note-label">Built on transparency</p>
+              <p className="fan-note-amount">6%<span className="fan-note-small"> / month</span></p>
+              <div className="fan-note-foot"><span>Simple interest</span><span className="fan-note-mark">S</span></div>
+            </article>
+            <div className="fan-badge"><span className="h-1.5 w-1.5 rounded-full bg-emerald" /> Transparent from the first naira</div>
+          </div>
+        </div>
+      </section>
+
       <section className="shell py-20 lg:py-28">
         <SectionHeading
           eyebrow="Two ways to move"

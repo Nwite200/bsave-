@@ -122,7 +122,7 @@ export function PublicLayout() {
             </p>
             <div className="mt-5 flex flex-col gap-3 text-[10px] text-white/35 sm:flex-row sm:items-center sm:justify-between">
               <p>© {new Date().getFullYear()} {config?.brand.legal_name ?? 'Budget S'}. All rights reserved.</p>
-              <p className="flex items-center gap-4">NDPA 2023 · FCCPC consumer protection · <Link to="/staff/login" className="text-white/45 underline-offset-2 hover:text-white hover:underline">Staff access</Link></p>
+              <p className="flex items-center gap-4">NDPA 2023 · FCCPC consumer protection · <Link to="/staff/login" className="text-white/45 underline-offset-2 hover:text-white hover:underline">Staff access</Link> · <a href="/?intro=1" className="text-white/45 underline-offset-2 hover:text-white hover:underline">Replay brand animation</a></p>
             </div>
           </div>
         </div>

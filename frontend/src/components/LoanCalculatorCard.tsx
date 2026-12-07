@@ -21,10 +21,12 @@ export function useQuote(principal: number, months: number, productId?: number) 
   const debouncedMonths = useDebounced(months, 280)
   return useQuery({
     queryKey: ['quote', debouncedPrincipal, debouncedMonths, productId],
-    queryFn: async () => (await api.post('/public/quote', {
-      principal: debouncedPrincipal,
-      duration_months: debouncedMonths,
-      loan_product_id: productId || undefined,
+    queryFn: async () => (await api.get('/public/quote', {
+      params: {
+        principal: debouncedPrincipal,
+        duration_months: debouncedMonths,
+        loan_product_id: productId || undefined,
+      },
     })).data.data as Quote,
     enabled: debouncedPrincipal >= 1000 && debouncedMonths >= 1,
     staleTime: 30_000,

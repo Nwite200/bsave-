@@ -32,6 +32,7 @@ Route::prefix('public')->group(function () {
     Route::get('/products', [PublicController::class, 'products']);
     Route::get('/faqs', [PublicController::class, 'faqs']);
     Route::get('/stats', [PublicController::class, 'stats']);
+    Route::get('/quote', [PublicController::class, 'quote'])->middleware('throttle:120,1');
     Route::post('/quote', [PublicController::class, 'quote'])->middleware('throttle:60,1');
     Route::post('/contact', [PublicController::class, 'contact'])->middleware('throttle:10,1');
     Route::post('/complaints', [PublicController::class, 'complaint'])->middleware('throttle:10,1');

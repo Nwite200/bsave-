@@ -30,6 +30,9 @@ Covered:
 - Click animation replays on the public header, auth logo, footer and dashboard logos.
 - Phone mockup transform changes with scroll on desktop and mobile; reduced-motion disables the movement.
 - TypeScript/Vite production build passes with the new assets.
+- Public calculator now uses a CSRF-safe GET; repeated public visits return the mandatory quote without a 419.
+- Logo click animation replays across three consecutive clicks and navigation waits ~680ms so the animation is visible.
+- Campaign cards remain fully legible on desktop and mobile; brand value cards are illustrative only.
 
 ## Manual checks still recommended
 

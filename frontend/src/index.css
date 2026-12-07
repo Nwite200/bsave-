@@ -304,7 +304,48 @@ html.intro-active, html.intro-active body { overflow: hidden; }
   .js-motion [data-reveal="left"], .js-motion [data-reveal="right"] { transform: translate3d(0, 14px, 0); }
 }
 
+
+/* ---------- Campaign: money fan ---------- */
+.campaign-title { font-family: var(--font-sans); font-weight: 800; letter-spacing: -.06em; font-size: clamp(2.9rem, 6vw, 5.4rem); line-height: .88; color: var(--color-ink); }
+.campaign-title span { color: var(--color-emerald); }
+.money-fan { position: relative; min-height: 420px; max-width: 550px; width: 100%; margin: 0 auto; perspective: 1000px; }
+.fan-orbit { position: absolute; left: 50%; top: 50%; width: 420px; height: 420px; transform: translate(-50%, -50%); border: 1px solid rgba(8,122,69,.13); border-radius: 999px; }
+.fan-orbit::after { content: ""; position: absolute; inset: 44px; border: 1px dashed rgba(230,168,0,.28); border-radius: inherit; }
+.fan-glow { position: absolute; left: 50%; top: 50%; width: 310px; height: 240px; transform: translate(-50%, -50%); background: rgba(8,122,69,.12); filter: blur(38px); border-radius: 50%; }
+.fan-card { position: absolute; width: 255px; height: 158px; border-radius: 17px; border: 1px solid rgba(255,255,255,.45); padding: 15px 16px 13px; color: white; overflow: hidden; background: linear-gradient(135deg, #0b8a51 0%, #075c36 48%, #043f25 100%); box-shadow: 0 24px 45px rgba(7,40,25,.22), inset 0 1px 0 rgba(255,255,255,.18); transform: rotate(var(--fan-rot)) translate(var(--fan-x), var(--fan-y)); transition: transform 650ms cubic-bezier(.22,1,.36,1), box-shadow 650ms ease; will-change: transform; }
+.fan-card::before { content: ""; position: absolute; inset: 0; background-image: repeating-radial-gradient(circle at 80% 20%, transparent 0 12px, rgba(255,255,255,.06) 13px 14px); opacity: .8; }
+.fan-card::after { content: "₦"; position: absolute; right: -6px; bottom: -38px; font-family: var(--font-display); font-size: 130px; line-height: 1; color: rgba(255,255,255,.06); }
+.fan-1 { left: 0; top: 42px; --fan-rot: -7deg; z-index: 1; }
+.fan-2 { left: 270px; top: 0; --fan-rot: 5deg; z-index: 2; background: linear-gradient(135deg, #108f57, #076139 60%, #053d26); }
+.fan-3 { left: 22px; top: 218px; --fan-rot: 4deg; z-index: 3; }
+.fan-4 { left: 262px; top: 186px; --fan-rot: -4deg; z-index: 4; background: linear-gradient(135deg, #e9b51a, #c58c00 55%, #8f6300); color: #17251d; border-color: rgba(255,255,255,.5); }
+.fan-4 .fan-note-top, .fan-4 .fan-note-label, .fan-4 .fan-note-foot { color: rgba(23,37,29,.62); }
+.fan-4 .fan-note-mark { background: rgba(23,37,29,.12); color: #17251d; }
+.fan-note-top { position: relative; display: flex; justify-content: space-between; font-size: 7px; font-weight: 800; letter-spacing: .17em; text-transform: uppercase; color: rgba(255,255,255,.55); }
+.fan-note-label { position: relative; margin-top: 14px; font-size: 7px; text-transform: uppercase; letter-spacing: .12em; color: rgba(255,255,255,.46); }
+.fan-note-amount { position: relative; margin-top: 2px; font-family: var(--font-display); font-size: 27px; letter-spacing: -.04em; line-height: 1; }
+.fan-note-small { font-family: var(--font-sans); font-size: 9px; letter-spacing: 0; }
+.fan-note-foot { position: absolute; left: 16px; right: 16px; bottom: 13px; display: flex; align-items: center; justify-content: space-between; font-size: 6.5px; text-transform: uppercase; letter-spacing: .1em; color: rgba(255,255,255,.38); }
+.fan-note-mark { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.14); color: white; font-size: 8px; font-weight: 800; }
+.fan-badge { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; border: 1px solid var(--color-line); background: rgba(255,254,250,.9); border-radius: 999px; padding: 7px 12px; font-size: 8px; font-weight: 700; letter-spacing: .04em; color: var(--color-muted); white-space: nowrap; backdrop-filter: blur(8px); }
+.money-fan:hover .fan-1 { --fan-rot: -9deg; --fan-y: -5px; }
+.money-fan:hover .fan-3 { --fan-rot: 6deg; --fan-y: -5px; }
+.money-fan:hover .fan-3 { --fan-rot: 6deg; --fan-x: 24px; --fan-y: -54px; }
+.money-fan:hover .fan-4 { --fan-rot: -2deg; --fan-y: -8px; }
+.fan-card { transition: transform 650ms cubic-bezier(.22,1,.36,1), box-shadow 650ms ease, top 650ms ease; }
+.fan-card:hover { box-shadow: 0 34px 60px rgba(7,40,25,.3); }
+@keyframes fan-idle { 0%,100% { margin-top: -87px; } 50% { margin-top: -93px; } }
+@media (max-width: 1023px) { .money-fan { min-height: 400px; margin-top: 6px; transform: scale(.9); } }
+@media (max-width: 640px) {
+  .money-fan { min-height: 390px; transform: none; margin: 4px 0 0; }
+  .fan-1, .fan-3 { display: none; }
+  .fan-2 { left: 4% ; top: 12px; --fan-rot: -3deg; }
+  .fan-4 { left: 16%; top: 210px; --fan-rot: 4deg; }
+  .fan-badge { bottom: -2px; z-index: 6; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .fan-card { animation: none !important; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   .brand-logo.is-celebrating .logo-mark, .brand-logo.is-celebrating .coin, .brand-logo.is-celebrating .arrow, .brand-logo.is-celebrating .sparkle, .brand-logo.is-celebrating .brand-image, .brand-logo.is-celebrating .brand-shimmer::after, .brand-logo.is-celebrating .brand-arrow, .brand-logo.is-celebrating .brand-reflection { animation: none !important; }
   .brand-intro, .brand-intro-logo-wrap, .brand-intro-tagline, .brand-intro-note, .brand-intro-ring, .brand-intro-arrow { animation: none !important; opacity: 1 !important; transform: none !important; }
