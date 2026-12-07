@@ -20,3 +20,8 @@ docs/previews/qa-*.png
 workers/api/node_modules/
 workers/api/.wrangler/
 workers/api/.dev.vars
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
