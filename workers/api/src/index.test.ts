@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import worker, { type Env } from './index'
 
-const env = { ENVIRONMENT: 'test', SERVICE_VERSION: 'test' } as unknown as Env
+const env: Env = { ENVIRONMENT: 'test', SERVICE_VERSION: 'test' }
 
-describe('Budget S API skeleton', () => {
+describe('Budget S Phase 1 Worker skeleton', () => {
   it('reports health without touching financial data', async () => {
     const response = await worker.fetch(new Request('https://example.com/health'), env)
     expect(response.status).toBe(200)
@@ -12,11 +12,10 @@ describe('Budget S API skeleton', () => {
     expect(body.environment).toBe('test')
   })
 
-  it('marks financial D1 as not approved', async () => {
+  it('marks D1 as not approved', async () => {
     const response = await worker.fetch(new Request('https://example.com/api/migration/status'), env)
-    const body = await response.json() as { database: { d1Approved: boolean; authSlice: boolean } }
+    const body = await response.json() as { database: { d1Approved: boolean } }
     expect(body.database.d1Approved).toBe(false)
-    expect(body.database.authSlice).toBe(true)
   })
 
   it('rejects unsupported methods and unknown paths', async () => {

@@ -2,56 +2,35 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "budget-s-api-dev",
   "main": "src/index.ts",
-  "compatibility_date": "2026-08-22",
+  "compatibility_date": "2026-12-07",
   "observability": {
     "enabled": true
   },
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "budget-s-auth-staging",
-      "database_id": "c495bd5b-bbd9-4425-a649-5f858dca2b87"
-    }
-  ],
   "vars": {
     "ENVIRONMENT": "development",
-    "SERVICE_VERSION": "phase-3-auth-slice"
+    "SERVICE_VERSION": "phase-1-skeleton"
   },
   "env": {
     "dev": {
       "name": "budget-s-api-dev",
       "vars": {
         "ENVIRONMENT": "development",
-        "SERVICE_VERSION": "phase-3-auth-slice"
-      },
-      "d1_databases": [
-        {
-          "binding": "DB",
-          "database_name": "budget-s-auth-staging",
-          "database_id": "c495bd5b-bbd9-4425-a649-5f858dca2b87"
-        }
-      ]
+        "SERVICE_VERSION": "phase-1-skeleton"
+      }
     },
     "staging": {
-      "name": "budget-s-api-auth-staging",
+      "name": "budget-s-api-staging",
       "vars": {
         "ENVIRONMENT": "staging",
-        "SERVICE_VERSION": "phase-3-auth-slice"
-      },
-      "d1_databases": [
-        {
-          "binding": "DB",
-          "database_name": "budget-s-auth-staging",
-          "database_id": "c495bd5b-bbd9-4425-a649-5f858dca2b87"
-        }
-      ]
+        "SERVICE_VERSION": "phase-1-skeleton"
+      }
     },
     "production": {
       "name": "budget-s-api-production",
       "workers_dev": false,
       "vars": {
         "ENVIRONMENT": "production",
-        "SERVICE_VERSION": "phase-3-auth-slice"
+        "SERVICE_VERSION": "phase-1-skeleton"
       }
     }
   }
