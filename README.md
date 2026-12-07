@@ -76,7 +76,7 @@ The original supplied Budget Save artwork is preserved at `frontend/public/brand
 - Customer dashboard, loans, receipts, savings goals planner, notifications, complaints.
 - Admin dashboard with live database metrics, customers, KYC, applications, loans, payments, collections, overdue, guarantors, deposits, insurance, products, reports, staff, permissions, audit logs and settings.
 - Configurable reminder engine (`reminders:dispatch`) with dedupe and communication logs; scheduler registered in `routes/console.php`.
-- AI assistant in public, customer and admin modes with deterministic tools, role checks, sensitive-action refusal and optional Ollama fallback.
+- **Sandra**, the named Budget S AI relationship/operations agent: page-aware and returning-visitor greetings, customer personalisation, role-specific admin intelligence, consented lead capture with an admin CRM, conversation context, voice, and sensitive-action refusal.
 - One global Budget S loading identity for navigation, API actions, uploads, reports, payments and AI operations, with contextual messages and a safe minimum display time.
 
 ## Deliberately not live
@@ -103,10 +103,12 @@ cd backend && php artisan test
 cd frontend && npm run build   # TypeScript build check
 ```
 
-Latest result: **17 tests, 74 assertions passing**, including the mandatory ₦100,000 / 6-month calculation, idempotent payments, customer isolation, maker-checker enforcement, regulatory blocking, balanced ledger and AI refusal of sensitive actions.
+Latest result: **22 tests, 104 assertions passing**, including the mandatory ₦100,000 / 6-month calculation, idempotent payments, customer isolation, maker-checker enforcement, regulatory blocking, balanced ledger and AI refusal of sensitive actions.
 
 ## Visual previews
 
+- [Sandra AI assistant](docs/previews/ai-assistant.png)
+- [Sandra admin intelligence](docs/previews/ai-admin.png)
 - [Brand intro](docs/previews/brand-intro.png)
 - [Logo click celebration](docs/previews/logo-burst.png)
 - [Landing page](docs/previews/landing.png)
@@ -134,6 +136,7 @@ Latest result: **17 tests, 74 assertions passing**, including the mandatory ₦1
 - [Testing report](docs/TESTING_REPORT.md)
 - [Admin guide](docs/ADMIN_USER_GUIDE.md)
 - [Customer guide](docs/CUSTOMER_USER_GUIDE.md)
+- [Sandra AI assistant](docs/AI_ASSISTANT.md)
 - [Global loading identity](docs/GLOBAL_LOADING.md)
 - [Regulatory launch checklist](docs/REGULATORY_LAUNCH_CHECKLIST.md)
 

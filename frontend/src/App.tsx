@@ -32,6 +32,7 @@ import { AdminCustomerDetailPage, AdminCustomersPage } from './pages/admin/Custo
 import { AdminLoanDetailPage, AdminLoansPage } from './pages/admin/Loans'
 import { AdminCalculatorPage, AdminProductsPage } from './pages/admin/Products'
 import { AdminAuditPage, AdminCollectionsPage, AdminCommunicationsPage, AdminDepositsPage, AdminGuarantorsPage, AdminInsurancePage, AdminOverduePage, AdminPaymentsPage, AdminReportsPage, AdminSupportPage } from './pages/admin/Operations'
+import { AdminLeadsPage } from './pages/admin/Leads'
 import { AdminAssistantPage, AdminSettingsPage, AdminStaffPage } from './pages/admin/StaffSettings'
 
 const queryClient = new QueryClient({
@@ -109,6 +110,7 @@ export default function App() {
                 <Route path="products" element={<AdminProductsPage />} />
                 <Route path="calculator" element={<AdminCalculatorPage />} />
                 <Route path="customers" element={<AdminCustomersPage />} />
+                <Route path="leads" element={<AdminLeadsPage />} />
                 <Route path="customers/:id" element={<AdminCustomerDetailPage />} />
                 <Route path="payments" element={<AdminPaymentsPage />} />
                 <Route path="collections" element={<AdminCollectionsPage />} />

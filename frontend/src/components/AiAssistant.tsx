@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { Bot, Loader2, Mic, MicOff, Send, Sparkles, Volume2, VolumeX, X } from 'lucide-react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { Loader2, Mic, MicOff, Send, Volume2, VolumeX, X } from 'lucide-react'
 import { api, apiErrorMessage } from '../lib/api'
 import { cn } from '../lib/format'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import type { AiReply } from '../types'
-import { BrandLogo } from './BrandLogo'
 
 interface SpeechRecognitionResultLike {
   results: ArrayLike<{ 0: { transcript: string }; isFinal: boolean }>
@@ -24,16 +24,19 @@ interface SpeechRecognitionLike {
 type SpeechConstructor = new () => SpeechRecognitionLike
 
 interface Message { role: 'user' | 'assistant'; content: string; suggestions?: string[] }
+interface Insight { label: string; value: string | number; link: string }
 
 const starter: Message[] = [{
   role: 'assistant',
-  content: 'Hello. I am the Budget S assistant. I can calculate repayments, explain requirements, check authorised account records and prepare operational summaries. I never approve or move money.',
+  content: "Hello, I'm Sandra, your Budget S financial guide. I can calculate repayments, explain requirements, check authorised account records and prepare operational summaries. I never approve or move money.",
   suggestions: ['Calculate ₦100,000 for 6 months', 'What documents do I need?', 'How do I apply?'],
 }]
 
 export function AiAssistant() {
   const { user } = useAuth()
   const { push } = useToast()
+  const location = useLocation()
+  const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const [messages, setMessages] = useState<Message[]>(starter)
   const [input, setInput] = useState('')
@@ -42,10 +45,60 @@ export function AiAssistant() {
   const [speakReplies, setSpeakReplies] = useState(false)
   const [sessionToken, setSessionToken] = useState<string | null>(() => localStorage.getItem('bs_ai_session'))
   const [suggestions, setSuggestions] = useState<string[]>(starter[0].suggestions ?? [])
+  const [insights, setInsights] = useState<Insight[]>([])
+  const [agent, setAgent] = useState({ name: 'Sandra', avatar: '/brand/sandra-agent.jpg' })
+  const [greeted, setGreeted] = useState(false)
+  const [teaser, setTeaser] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null)
 
   const mode = user?.is_admin ? 'admin' : user?.customer ? 'customer' : 'public'
+  const previousMode = useRef(mode)
+
+  useEffect(() => {
+    if (previousMode.current === mode) return
+    previousMode.current = mode
+    setGreeted(false)
+    setMessages(starter)
+    setSuggestions(starter[0].suggestions ?? [])
+    setInsights([])
+    setSessionToken(null)
+    sessionStorage.removeItem('bs_ai_greeted_session')
+    localStorage.removeItem('bs_ai_session')
+  }, [mode])
+
+  useEffect(() => {
+    if (mode !== 'public' || open || sessionStorage.getItem('bs_ai_teaser_seen') === '1') return
+    const timer = window.setTimeout(() => { setTeaser(true); sessionStorage.setItem('bs_ai_teaser_seen', '1') }, 4200)
+    return () => window.clearTimeout(timer)
+  }, [mode, open])
+
+  useEffect(() => {
+    if (!open || greeted) return
+    if (messages.length > 1) { setGreeted(true); return }
+    const frequency = localStorage.getItem('bs_ai_greeting_frequency') ?? 'once_per_session'
+    const today = new Date().toISOString().slice(0, 10)
+    if (frequency === 'once_per_session' && sessionStorage.getItem(`bs_ai_greeted_session_${mode}`) === '1') { setGreeted(true); return }
+    if (frequency === 'once_per_day' && localStorage.getItem('bs_ai_greeted_day') === today) { setGreeted(true); return }
+
+    const returning = Boolean(localStorage.getItem('bs_ai_last_seen'))
+    setGreeted(true)
+    sessionStorage.setItem(`bs_ai_greeted_session_${mode}`, '1')
+    localStorage.setItem('bs_ai_greeted_day', today)
+    localStorage.setItem('bs_ai_last_seen', new Date().toISOString())
+
+    void api.get('/ai/greeting', { params: { mode, page: location.pathname, returning: returning ? 1 : 0 } })
+      .then((response) => {
+        if (response.data?.greeting) {
+          setMessages([{ role: 'assistant', content: response.data.greeting }])
+          setSuggestions(response.data.suggestions ?? [])
+          setInsights(response.data.insights ?? [])
+          if (response.data.agent) setAgent(response.data.agent)
+          if (response.data.greeting_frequency) localStorage.setItem('bs_ai_greeting_frequency', response.data.greeting_frequency)
+        }
+      })
+      .catch(() => undefined)
+  }, [open, greeted, mode, location.pathname, messages.length])
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' })
@@ -74,7 +127,7 @@ export function AiAssistant() {
     setInput('')
     setSending(true)
     try {
-      const response = await api.post('/ai/chat', { message: trimmed, session_token: sessionToken, mode })
+      const response = await api.post('/ai/chat', { message: trimmed, session_token: sessionToken, mode, page: location.pathname })
       const reply = response.data as AiReply
       setSessionToken(reply.session_token)
       localStorage.setItem('bs_ai_session', reply.session_token)
@@ -123,16 +176,25 @@ export function AiAssistant() {
 
   return (
     <>
+      {teaser && !open && (
+        <div className="no-print fixed bottom-[86px] right-5 z-[69] w-[min(300px,calc(100vw-40px))] rounded-2xl border bg-paper p-4 shadow-2xl animate-rise">
+          <button onClick={() => setTeaser(false)} className="absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full text-muted hover:bg-cream" aria-label="Dismiss assistant introduction"><X className="h-3.5 w-3.5" /></button>
+          <div className="flex items-center gap-2"><img src={agent.avatar} alt={agent.name} className="h-9 w-9 rounded-full object-cover" /><div><p className="text-[11px] font-bold">{agent.name} · Budget S</p><p className="text-[8px] uppercase tracking-[0.1em] text-emerald">Online now</p></div></div>
+          <p className="mt-3 text-[10.5px] leading-5 text-muted">Hello, I’m {agent.name}, your financial guide. I can help you explore loans, calculate repayments or plan a savings goal.</p>
+          <button onClick={() => { setTeaser(false); setOpen(true) }} className="btn-dark mt-3 w-full !py-2 !text-[9.5px]">Chat with {agent.name}</button>
+        </div>
+      )}
+
       <button
         onClick={() => setOpen(true)}
         className={cn('no-print fixed bottom-5 right-5 z-[70] flex items-center gap-2 rounded-full bg-ink py-3 pl-3 pr-4 text-white shadow-[0_18px_45px_rgba(7,40,25,0.28)] transition hover:-translate-y-0.5 hover:bg-emerald-deep', open && 'hidden')}
         aria-label="Open Budget S assistant"
       >
-        <span className="relative grid h-8 w-8 place-items-center rounded-full bg-gold text-ink">
-          <Sparkles className="h-4 w-4" />
-          <span className="absolute -right-0.5 -top-0.5 h-2 w-2 animate-pulse rounded-full bg-white ring-2 ring-gold" />
+        <span className="relative h-8 w-8 overflow-hidden rounded-full border border-gold/50">
+          <img src={agent.avatar} alt={agent.name} className="h-full w-full object-cover" />
+          <span className="absolute -right-0.5 -top-0.5 h-2 w-2 animate-pulse rounded-full bg-[#6ee7a8] ring-2 ring-ink" />
         </span>
-        <span className="text-[11px] font-bold uppercase tracking-[0.1em]">Ask Budget S</span>
+        <span className="text-[11px] font-bold uppercase tracking-[0.1em]">Ask {agent.name}</span>
       </button>
 
       {open && (
@@ -140,10 +202,10 @@ export function AiAssistant() {
           <div className="flex h-[92dvh] w-full flex-col overflow-hidden rounded-t-[1.5rem] border bg-paper shadow-2xl sm:h-[min(720px,88dvh)] sm:max-w-[430px] sm:rounded-[1.5rem]">
             <div className="flex items-center justify-between border-b bg-ink px-5 py-4 text-white">
               <div className="flex items-center gap-3">
-                <BrandLogo to={user?.is_admin ? '/admin' : user?.customer ? '/portal' : '/'} wordmark={false} size="sm" onClick={() => setOpen(false)} />
+                <img src={agent.avatar} alt={agent.name} className="h-9 w-9 rounded-full border border-gold/40 object-cover" />
                 <div>
-                  <p className="text-[13px] font-bold">Budget S Assistant</p>
-                  <p className="flex items-center gap-1.5 text-[10px] text-white/55"><span className="h-1.5 w-1.5 rounded-full bg-[#6ee7a8]" /> Private rules engine · voice ready</p>
+                  <p className="text-[13px] font-bold">{agent.name} · Budget S</p>
+                  <p className="flex items-center gap-1.5 text-[10px] text-white/55"><span className="h-1.5 w-1.5 rounded-full bg-[#6ee7a8]" /> Online · Your financial guide</p>
                 </div>
               </div>
               <div className="flex items-center gap-1">
@@ -157,9 +219,19 @@ export function AiAssistant() {
             </div>
 
             <div ref={scrollRef} className="scrollbar-thin flex-1 space-y-4 overflow-y-auto px-4 py-5">
+              {insights.length > 0 && (
+                <div className="grid grid-cols-2 gap-2 rounded-xl border bg-cream/60 p-2.5">
+                  {insights.slice(0, 4).map((insight) => (
+                    <button key={insight.label} onClick={() => { navigate(insight.link); setOpen(false) }} className="rounded-lg border bg-paper px-2.5 py-2 text-left transition hover:border-emerald/30">
+                      <p className="text-[8px] font-bold uppercase tracking-[0.1em] text-muted">{insight.label}</p>
+                      <p className="mt-1 truncate text-[11px] font-bold text-ink">{insight.value}</p>
+                    </button>
+                  ))}
+                </div>
+              )}
               {messages.map((message, index) => (
                 <div key={index} className={cn('flex gap-2.5', message.role === 'user' && 'justify-end')}>
-                  {message.role === 'assistant' && <div className="mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-emerald-soft text-emerald"><Bot className="h-3.5 w-3.5" /></div>}
+                  {message.role === 'assistant' && <img src={agent.avatar} alt={agent.name} className="mt-1 h-7 w-7 shrink-0 rounded-full border border-emerald/20 object-cover" />}
                   <div className={cn('max-w-[86%] rounded-2xl px-4 py-3 text-[12.5px] leading-6', message.role === 'user' ? 'rounded-br-md bg-emerald text-white' : 'rounded-bl-md border bg-cream/70 text-ink')}>
                     {message.content}
                   </div>

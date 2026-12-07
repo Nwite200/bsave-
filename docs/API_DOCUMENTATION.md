@@ -32,7 +32,7 @@ WebAuthn: `GET /auth/webauthn` (credential state), `POST /auth/webauthn/register
 
 ## AI
 
-`POST /ai/chat` (public/customer/admin mode; rate-limited), `GET /ai/history/{token}`, `POST /ai/transcribe` (optional Whisper), `POST /ai/speak` (optional Piper). The assistant returns `intent`, `message`, `suggestions`, `data`, `disclaimer` and a conversation token.
+`GET /ai/greeting` (mode, page, returning), `POST /ai/chat` (public/customer/admin mode, page; rate-limited), `GET /ai/history/{token}`, `POST /ai/transcribe` (optional Whisper), `POST /ai/speak` (optional Piper). Admin leads: `GET /admin/leads` and `PUT /admin/leads/{lead}`. The assistant returns `intent`, `message`, `suggestions`, `data`, `disclaimer` and a conversation token.
 
 ## Admin (auth + admin + permissions)
 

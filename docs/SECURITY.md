@@ -12,7 +12,7 @@
 - Validation on all writes; Eloquent parameter binding; escaped React output; upload MIME/size limits.
 - Immutable ledger/payment records, reversal entries, idempotency, DB transactions and row locks.
 - Audit logs for auth, KYC, applications, payments, deposits, staff, settings and regulatory actions.
-- AI access is tool-based, permission-gated, masked and refuses sensitive transactions.
+- AI access is tool-based, permission-gated, masked and refuses sensitive transactions. Sensitive refusals and consented lead capture are recorded in AI action logs. Customer context is isolated per authenticated account.
 
 ## Secrets and production hardening
 

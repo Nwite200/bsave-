@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\AdminCustomerController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminGuarantorController;
 use App\Http\Controllers\Admin\AdminKycController;
+use App\Http\Controllers\Admin\AdminLeadController;
 use App\Http\Controllers\Admin\AdminLoanController;
 use App\Http\Controllers\Admin\AdminProductController;
 use App\Http\Controllers\Admin\AdminReportController;
@@ -63,6 +64,7 @@ Route::prefix('auth')->group(function () {
 });
 
 Route::middleware('throttle:ai')->group(function () {
+    Route::get('/ai/greeting', [AiController::class, 'greeting'])->middleware('throttle:30,1');
     Route::post('/ai/chat', [AiController::class, 'chat']);
     Route::get('/ai/history/{token}', [AiController::class, 'history']);
 });
@@ -170,6 +172,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/communications', [AdminCommunicationController::class, 'index'])->middleware('permission:communications.view');
         Route::put('/communications/templates/{template}', [AdminCommunicationController::class, 'updateTemplate'])->middleware('permission:communications.send');
         Route::post('/communications/broadcast', [AdminCommunicationController::class, 'broadcast'])->middleware('permission:communications.send');
+
+        Route::get('/leads', [AdminLeadController::class, 'index'])->middleware('permission:leads.view');
+        Route::put('/leads/{lead}', [AdminLeadController::class, 'update'])->middleware('permission:leads.manage');
 
         Route::get('/support', [AdminSupportController::class, 'index'])->middleware('permission:support.view');
         Route::put('/support/complaints/{complaint}', [AdminSupportController::class, 'updateComplaint'])->middleware('permission:support.manage');

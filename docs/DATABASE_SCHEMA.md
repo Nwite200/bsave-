@@ -38,7 +38,8 @@ PostgreSQL 16. Migrations live in `backend/database/migrations`.
 - `audit_logs` — actor, action, auditable morph, before/after, request metadata.
 - `contact_messages`, `complaints` — support and the complaints procedure.
 - `savings_goals`, `savings_contributions` — planning data only.
-- `ai_conversations`, `ai_messages`, `ai_action_logs` — scoped history and proposed actions.
+- `ai_conversations`, `ai_messages`, `ai_action_logs` — scoped history, role-aware context and proposed/refused actions.
+- `leads` — consented AI-collected enquiries, source page, conversation, assignment and follow-up status.
 - `phone_verification_codes`, `two_factor_challenges` — hashed, expiring, attempt-limited codes.
 - `webauthn_credentials` — user, credential id (base64url), public key PEM, signature counter, AAGUID, transports, last used. Private biometric data never leaves the device.
 

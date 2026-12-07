@@ -24,7 +24,7 @@ Browser / PWA / future Flutter
 - **Money:** idempotent payments, component allocations, double-entry ledger, reversals, refunds, trial balance, exports.
 - **Operations:** collections, reminder engine, communications, complaints/support, reports.
 - **Savings & Goals:** planning-only goals and planned contributions. Never a deposit account.
-- **AI:** deterministic intent/tool layer, optional self-hosted model, conversation and action logs.
+- **AI (Sandra):** page-aware greetings, customer/admin context, deterministic tools, consented lead capture, optional self-hosted model, conversation/action logs.
 - **Global loading:** one provider, one real-logo loader, navigation observer, Axios interceptors and contextual operation messages. See `GLOBAL_LOADING.md`.
 
 ## Key services

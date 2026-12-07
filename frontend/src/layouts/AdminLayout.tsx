@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { useQuery } from '@tanstack/react-query'
 import {
   Banknote, Bell, BookOpenCheck, Calculator, ChevronDown, ClipboardCheck, FileSearch,
-  FileText, Gauge, HandCoins, Landmark, LayoutDashboard, LifeBuoy, LogOut, Menu, Receipt,
+  FileText, Gauge, HandCoins, Inbox, Landmark, LayoutDashboard, LifeBuoy, LogOut, Menu, Receipt,
   Search, Settings, ShieldCheck, Sparkles, UserRound, Users, Wallet, X,
 } from 'lucide-react'
 import { BrandLogo } from '../components/BrandLogo'
@@ -31,6 +31,7 @@ const groups: NavGroup[] = [
   ] },
   { label: 'Operations', items: [
     { to: '/admin/customers', label: 'Customers', icon: Users, permission: 'customers.view' },
+    { to: '/admin/leads', label: 'AI leads', icon: Inbox, permission: 'leads.view' },
     { to: '/admin/payments', label: 'Repayments', icon: Receipt, permission: 'payments.view' },
     { to: '/admin/collections', label: 'Collections', icon: HandCoins, permission: 'collections.view' },
     { to: '/admin/overdue', label: 'Overdue loans', icon: Gauge, permission: 'collections.view' },

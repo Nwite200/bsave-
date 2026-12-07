@@ -19,6 +19,10 @@ To enable fingerprint/Face ID sign-in, sign in with your password, open **Profil
 
 Create goals for land, property, rent, education, business or emergencies. Set a target date and daily/weekly/monthly rhythm. Record planned contributions to track progress and download a summary. **This is a planner, not a deposit account — no money is collected, held or invested.**
 
+## Sandra, your financial guide
+
+Open the Sandra assistant to check your own schedule, outstanding balance, KYC status, savings goals or calculate a repayment. Sandra is scoped to your account and will never show another customer’s records. She cannot approve loans or move money.
+
 ## Support and complaints
 
 Use **Support** to log a complaint with a tracked reference. Never send full BVN/NIN, card numbers or one-time codes. If unresolved, ask for the compliance officer.

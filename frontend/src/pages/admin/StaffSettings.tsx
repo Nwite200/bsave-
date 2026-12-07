@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bot, Check, KeyRound, LockKeyhole, Save, Send, ShieldCheck, Sparkles, UserPlus } from 'lucide-react'
+import { Check, KeyRound, LockKeyhole, Save, Send, ShieldCheck, Sparkles, UserPlus } from 'lucide-react'
 import { api, apiErrorMessage } from '../../lib/api'
 import { dateTime, titleCase } from '../../lib/format'
 import type { Permission, Role, StaffUser, SystemSetting } from '../../types'
@@ -109,12 +110,21 @@ export function AdminAssistantPage() {
   const [messages, setMessages] = useState<Array<{ role: string; content: string }>>([{ role: 'assistant', content: 'Administrator assistant. I can summarise applications, outstanding balances, overdue accounts, KYC queues and collection performance from authorised records. I cannot approve, disburse or move money.' }])
   const [input, setInput] = useState(''); const [busy, setBusy] = useState(false)
   const [token, setToken] = useState<string | null>(localStorage.getItem('bs_admin_ai_session'))
-  const commands = ["Show me today's applications", 'How much is outstanding?', 'Which customers are overdue?', 'Generate this month\'s collection report', 'Find borrowers due within seven days', 'Prepare reminders for tomorrow']
+  const [insights, setInsights] = useState<Array<{ label: string; value: string | number; link: string }>>([])
+  const [commands, setCommands] = useState(["Show me today's applications", 'How much is outstanding?', 'Which customers are overdue?', 'Generate this month\'s collection report', 'Find borrowers due within seven days', 'Prepare reminders for tomorrow'])
+
+  useEffect(() => {
+    void api.get('/ai/greeting', { params: { mode: 'admin', page: '/admin/assistant', returning: false } }).then((response) => {
+      if (response.data?.greeting) setMessages([{ role: 'assistant', content: response.data.greeting }])
+      if (response.data?.suggestions) setCommands(response.data.suggestions)
+      if (response.data?.insights) setInsights(response.data.insights)
+    }).catch(() => undefined)
+  }, [])
 
   const send = async (text: string) => {
     if (!text.trim() || busy) return
     setMessages((current) => [...current, { role: 'user', content: text }]); setInput(''); setBusy(true)
-    try { const response = await api.post('/ai/chat', { message: text, session_token: token, mode: 'admin' }); setMessages((current) => [...current, { role: 'assistant', content: response.data.message }]); setToken(response.data.session_token); localStorage.setItem('bs_admin_ai_session', response.data.session_token) } catch (error) { toast(apiErrorMessage(error), 'error') } finally { setBusy(false) }
+    try { const response = await api.post('/ai/chat', { message: text, session_token: token, mode: 'admin', page: '/admin/assistant' }); setMessages((current) => [...current, { role: 'assistant', content: response.data.message }]); setToken(response.data.session_token); localStorage.setItem('bs_admin_ai_session', response.data.session_token) } catch (error) { toast(apiErrorMessage(error), 'error') } finally { setBusy(false) }
   }
 
   return (
@@ -122,7 +132,7 @@ export function AdminAssistantPage() {
       <PageHeader title="AI assistant" copy="Deterministic business tools first, with an optional self-hosted model. No paid AI API is required." badge={<Badge tone="green" dot>Role-scoped</Badge>} />
       <div className="grid gap-4 lg:grid-cols-[.62fr_1.38fr]">
         <div className="surface p-5"><div className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-gold" /><p className="text-[11px] font-bold">Command suggestions</p></div><div className="mt-3 space-y-1.5">{commands.map((command) => <button key={command} onClick={() => void send(command)} className="w-full rounded-lg border bg-cream/40 px-3 py-2.5 text-left text-[10px] font-semibold hover:border-emerald/30">{command}</button>)}</div><div className="mt-5 rounded-lg bg-ink p-4"><p className="text-[9px] font-bold uppercase tracking-[0.12em] text-gold">Guardrail</p><p className="mt-2 text-[9px] leading-4 text-white/50">The assistant prepares authorised summaries only. Sensitive actions require explicit human confirmation and the controlled workflow.</p></div></div>
-        <div className="surface flex min-h-[520px] flex-col overflow-hidden"><div className="flex items-center justify-between border-b bg-ink px-5 py-4 text-white"><div className="flex items-center gap-2"><Bot className="h-4 w-4 text-gold" /><p className="text-[11px] font-bold">Operations assistant</p></div><Badge tone="green">Rules engine</Badge></div><div className="flex-1 space-y-3 overflow-y-auto p-5">{messages.map((message, index) => <div key={index} className={`flex ${message.role === 'user' ? 'justify-end' : ''}`}><div className={`max-w-[85%] rounded-xl px-4 py-3 text-[11px] leading-5 ${message.role === 'user' ? 'bg-emerald text-white' : 'border bg-cream/60'}`}>{message.content}</div></div>)}{busy && <div className="flex items-center gap-2 text-[10px] text-muted"><Spinner /> Retrieving authorised records…</div>}</div><div className="border-t p-4"><div className="flex gap-2"><input value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void send(input) }} placeholder="Ask an operational question…" className="input !py-2.5 !text-[11px]" /><button onClick={() => void send(input)} disabled={busy} className="btn-dark !px-4"><Send className="h-3.5 w-3.5" /></button></div></div></div>
+        <div className="surface flex min-h-[520px] flex-col overflow-hidden"><div className="flex items-center justify-between border-b bg-ink px-5 py-4 text-white"><div className="flex items-center gap-2"><img src="/brand/sandra-agent.jpg" alt="Sandra" className="h-8 w-8 rounded-full border border-gold/40 object-cover" /><div><p className="text-[11px] font-bold">Sandra · Budget S</p><p className="text-[8px] text-white/45">Your operations colleague</p></div></div><Badge tone="green">Online</Badge></div><div className="flex-1 space-y-3 overflow-y-auto p-5">{insights.length > 0 && <div className="grid grid-cols-2 gap-2 rounded-xl border bg-cream/60 p-2.5">{insights.slice(0,4).map((insight) => <Link key={insight.label} to={insight.link} className="rounded-lg border bg-paper px-2.5 py-2"><p className="text-[8px] font-bold uppercase tracking-[0.1em] text-muted">{insight.label}</p><p className="mt-1 truncate text-[11px] font-bold">{insight.value}</p></Link>)}</div>}{messages.map((message, index) => <div key={index} className={`flex ${message.role === 'user' ? 'justify-end' : ''}`}><div className={`max-w-[85%] rounded-xl px-4 py-3 text-[11px] leading-5 ${message.role === 'user' ? 'bg-emerald text-white' : 'border bg-cream/60'}`}>{message.content}</div></div>)}{busy && <div className="flex items-center gap-2 text-[10px] text-muted"><Spinner /> Retrieving authorised records…</div>}</div><div className="border-t p-4"><div className="flex gap-2"><input value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void send(input) }} placeholder="Ask an operational question…" className="input !py-2.5 !text-[11px]" /><button onClick={() => void send(input)} disabled={busy} className="btn-dark !px-4"><Send className="h-3.5 w-3.5" /></button></div></div></div>
       </div>
       <div className="mt-3 flex flex-wrap gap-2 text-[8.5px] text-muted"><span className="flex items-center gap-1"><Check className="h-3 w-3 text-emerald" /> No unrestricted SQL</span><span className="flex items-center gap-1"><Check className="h-3 w-3 text-emerald" /> No BVN/NIN exposure</span><span className="flex items-center gap-1"><Check className="h-3 w-3 text-emerald" /> Customer isolation</span><span className="flex items-center gap-1"><KeyRound className="h-3 w-3 text-emerald" /> Permission checks</span></div>
     </div>

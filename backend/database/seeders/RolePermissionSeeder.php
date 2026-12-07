@@ -41,6 +41,8 @@ class RolePermissionSeeder extends Seeder
             ['communications.send', 'Send communications', 'communications'],
             ['support.view', 'View support desk', 'support'],
             ['support.manage', 'Manage complaints and messages', 'support'],
+            ['leads.view', 'View AI leads', 'leads'],
+            ['leads.manage', 'Manage and assign AI leads', 'leads'],
         ];
 
         foreach ($permissions as [$slug, $name, $group]) {
@@ -52,20 +54,20 @@ class RolePermissionSeeder extends Seeder
             'admin' => ['name' => 'Administrator', 'permissions' => '*'],
             'credit_officer' => ['name' => 'Credit Officer', 'permissions' => [
                 'dashboard.view', 'customers.view', 'kyc.view', 'applications.view', 'applications.review',
-                'applications.approve', 'loans.view', 'products.view', 'guarantors.manage', 'reports.view', 'support.view',
+                'applications.approve', 'loans.view', 'products.view', 'guarantors.manage', 'reports.view', 'support.view', 'leads.view', 'leads.manage',
             ]],
             'collections_officer' => ['name' => 'Collections Officer', 'permissions' => [
                 'dashboard.view', 'customers.view', 'loans.view', 'payments.view', 'repayments.record',
                 'payments.reverse', 'collections.view', 'deposits.manage', 'insurance.view',
-                'communications.view', 'communications.send', 'support.view',
+                'communications.view', 'communications.send', 'support.view', 'leads.view',
             ]],
             'compliance_officer' => ['name' => 'Compliance Officer', 'permissions' => [
                 'dashboard.view', 'customers.view', 'kyc.view', 'kyc.review', 'applications.view',
-                'audit.view', 'reports.view', 'settings.view',
+                'audit.view', 'reports.view', 'settings.view', 'leads.view',
             ]],
             'support_agent' => ['name' => 'Support Agent', 'permissions' => [
                 'dashboard.view', 'customers.view', 'kyc.view', 'applications.view', 'loans.view',
-                'support.view', 'support.manage', 'communications.view', 'communications.send',
+                'support.view', 'support.manage', 'communications.view', 'communications.send', 'leads.view',
             ]],
             'customer' => ['name' => 'Customer', 'permissions' => []],
         ];
