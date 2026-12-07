@@ -96,6 +96,7 @@ export function PhoneShowcase() {
   return (
     <section className="phone-showcase relative overflow-hidden border-y border-white/10 bg-ink py-20 text-white lg:py-28">
       <div className="absolute inset-0 paper-grid opacity-20" aria-hidden="true" />
+      <div className="louvre" aria-hidden="true" />
       <div className="absolute -left-32 top-1/4 h-96 w-96 rounded-full bg-emerald/20 blur-3xl" aria-hidden="true" />
       <div className="absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-gold/[0.08] blur-3xl" aria-hidden="true" />
       <div className="shell relative grid items-center gap-14 lg:grid-cols-[1.02fr_.98fr]">

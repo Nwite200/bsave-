@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ToastProvider } from './context/ToastContext'
 import { BrandIntro } from './components/BrandIntro'
+import { LogoBurst } from './components/LogoBurst'
 import { AuthProvider } from './context/AuthContext'
 import { PublicLayout } from './layouts/PublicLayout'
 import { PortalLayout } from './layouts/PortalLayout'
@@ -52,6 +53,7 @@ export default function App() {
         <AuthProvider>
           <ToastProvider>
             <BrandIntro />
+            <LogoBurst />
             <Routes>
               <Route element={<PublicLayout />}>
                 <Route path="/" element={<HomePage />} />

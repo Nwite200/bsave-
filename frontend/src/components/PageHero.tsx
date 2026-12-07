@@ -18,6 +18,7 @@ export function PageHero({ eyebrow, title, copy, primary, secondary, points = []
   return (
     <section className="relative overflow-hidden border-b bg-[#08281b] text-white">
       <div className="absolute inset-0 paper-grid opacity-[0.13]" aria-hidden="true" />
+      <div className="louvre" aria-hidden="true" />
       <div className="absolute -left-24 top-0 h-72 w-72 rounded-full bg-emerald/25 blur-3xl" aria-hidden="true" />
       <div className="absolute -right-16 bottom-0 h-64 w-64 rounded-full bg-gold/[0.09] blur-3xl" aria-hidden="true" />
       <div className="shell relative grid items-center gap-10 py-12 lg:grid-cols-[1.05fr_.95fr] lg:py-16">

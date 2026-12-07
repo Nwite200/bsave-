@@ -14,6 +14,8 @@ import { Badge, Callout, LinkButton, SectionHeading } from '../../components/UI'
 import { BrandLogo } from '../../components/BrandLogo'
 import { PhoneShowcase } from '../../components/PhoneShowcase'
 
+const capabilities = ['Transparent pricing', 'Private KYC vault', 'Double-entry ledger', 'Repayment schedules', 'Maker-checker control', 'Savings goals', 'Audit trail', 'Regulated by design']
+
 export function HomePage() {
   const { data: config } = usePublicConfig()
   const { data: products } = useQuery({
@@ -41,6 +43,11 @@ export function HomePage() {
         </div>
       </section>
 
+      <div className="capability-marquee" aria-hidden="true">
+        <div className="capability-track">
+          {[...capabilities, ...capabilities].flatMap((item, index) => [<span key={`${item}-${index}`}>{item}</span>, <span key={`dot-${index}`} className="marquee-dot">·</span>])}
+        </div>
+      </div>
       <section className="shell py-14 lg:py-20">
         <div className="grid items-center gap-10 lg:grid-cols-[.78fr_1.22fr]">
           <div data-reveal>

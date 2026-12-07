@@ -83,7 +83,8 @@ export function PublicLayout() {
       </header>
 
       <main className="relative min-h-[60vh]" data-auto-reveal={location.pathname !== '/' ? '' : undefined}>
-        <div key={location.pathname} className="page-enter"><Outlet /></div>
+        <div className="public-louvre" aria-hidden="true" />
+        <div key={location.pathname} className="page-enter relative z-[1]"><Outlet /></div>
       </main>
 
       <footer className="mt-24 bg-ink text-white">

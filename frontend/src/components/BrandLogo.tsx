@@ -1,6 +1,7 @@
 import { useState, type MouseEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { cn } from '../lib/format'
+import { playLogoBurst } from './LogoBurst'
 
 interface Props {
   to?: string
@@ -40,10 +41,11 @@ export function BrandLogo({ to = '/', size = 'md', wordmark = true, variant = 'd
     if (celebrating) return
 
     setCelebrating(true)
+    playLogoBurst()
     window.setTimeout(() => {
       setCelebrating(false)
       navigate(to)
-    }, 680)
+    }, 780)
   }
 
   return (
