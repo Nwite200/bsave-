@@ -1,6 +1,6 @@
 # Budget S Android QA Report
 
-**Commit under review:** `98a6d45` plus the QA fixes in this working tree  
+**Base commit:** `98a6d45`. **QA fix commit:** `720c73b`.  
 **Environment:** macOS, Android 36 (API 36) ARM64 emulator, 1080×2400 at 420 dpi, JDK 21, Capacitor 8, Laravel 12  
 **Artifact:** debug APK `ng.budgets.app`, 13,463,255 bytes (12.8 MiB)  
 **Production release:** not generated, by instruction
