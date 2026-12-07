@@ -23,66 +23,37 @@ export function HomePage() {
 
   return (
     <>
-      <section className="relative overflow-hidden border-b">
-        <div className="absolute inset-0 paper-grid opacity-70" />
-        <div data-parallax="0.06" className="absolute -right-40 top-0 h-[600px] w-[600px] rounded-full bg-emerald/[0.06] blur-3xl" />
-        <div data-parallax="0.1" className="absolute bottom-0 left-1/4 h-56 w-56 rounded-full bg-gold/[0.08] blur-3xl" />
+      <PhoneShowcase />
 
-        <div className="shell relative grid items-center gap-10 pb-14 pt-12 lg:grid-cols-[1.02fr_.98fr] lg:gap-14 lg:pb-20 lg:pt-16">
-          <div className="animate-rise">
-            <div className="mb-6 flex flex-wrap items-center gap-2">
-              <Badge tone="green" dot>Built for Nigerian ambition</Badge>
-              <Badge tone="gold">Simulation-first lending</Badge>
+      <section className="border-b bg-paper">
+        <div data-reveal-stagger className="shell grid grid-cols-2 divide-x divide-line md:grid-cols-4">
+          {[
+            ['6%', 'Monthly simple interest'],
+            ['₦10k–₦50m', 'Configurable loan range'],
+            ['48h', 'Complaint acknowledgement target'],
+            ['100%', 'Ledger-balanced transactions'],
+          ].map(([value, label], index) => (
+            <div key={label} className={`px-4 py-5 sm:px-6 ${index > 1 ? 'border-t md:border-t-0' : ''}`}>
+              <p className="font-display text-[1.5rem] leading-none tracking-[-0.03em]">{value}</p>
+              <p className="mt-1.5 text-[9.5px] font-semibold uppercase tracking-[0.1em] text-muted">{label}</p>
             </div>
-            <h1 className="display text-[clamp(3.2rem,6.4vw,5.9rem)] leading-[0.92]">
-              Financial<br />
-              <span className="italic text-emerald">momentum,</span><br />
-              without guesswork.
-            </h1>
-            <p className="mt-6 max-w-xl text-[14px] leading-7 text-muted">
-              Clear personal and business loans. A repayment plan you can see before you commit.
-              And a savings planner for the things you are building next.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <LinkButton to="/register" variant="dark" size="lg">Open your account <ArrowUpRight className="h-4 w-4" /></LinkButton>
-              <LinkButton to="/calculator" variant="outline" size="lg">Try the calculator</LinkButton>
-            </div>
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-[10.5px] font-semibold text-muted">
-              <span className="flex items-center gap-2"><ShieldCheck className="h-3.5 w-3.5 text-emerald" /> Private KYC vault</span>
-              <span className="flex items-center gap-2"><Scale className="h-3.5 w-3.5 text-emerald" /> No hidden fees</span>
-              <span className="flex items-center gap-2"><Fingerprint className="h-3.5 w-3.5 text-emerald" /> Maker-checker controls</span>
-            </div>
-          </div>
-
-          <div className="animate-rise lg:pl-2" style={{ animationDelay: '120ms' }}>
-            <div className="relative">
-              <div className="absolute -left-4 -top-4 hidden h-24 w-24 rounded-full border border-gold/30 sm:block" />
-              <LoanCalculatorCard initialAmount={100000} initialMonths={6} title="The loan studio" />
-              <div className="mt-3 flex items-center justify-between px-1 text-[9px] text-muted">
-                <span>Powered by the same pricing engine as every application.</span>
-                <span className="font-bold uppercase tracking-[0.1em] text-emerald">NGN</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="relative border-t bg-paper/70">
-          <div data-reveal-stagger className="shell grid grid-cols-2 divide-x divide-line md:grid-cols-4">
-            {[
-              ['6%', 'Monthly simple interest'],
-              ['₦10k–₦50m', 'Configurable loan range'],
-              ['48h', 'Complaint acknowledgement target'],
-              ['100%', 'Ledger-balanced transactions'],
-            ].map(([value, label], index) => (
-              <div key={label} className={`px-4 py-5 sm:px-6 ${index > 1 ? 'border-t md:border-t-0' : ''}`}>
-                <p className="font-display text-[1.5rem] leading-none tracking-[-0.03em]">{value}</p>
-                <p className="mt-1.5 text-[9.5px] font-semibold uppercase tracking-[0.1em] text-muted">{label}</p>
-              </div>
-            ))}
-          </div>
+          ))}
         </div>
       </section>
 
+      <section className="shell py-14 lg:py-20">
+        <div className="grid items-center gap-10 lg:grid-cols-[.78fr_1.22fr]">
+          <div data-reveal>
+            <p className="eyebrow">The loan studio</p>
+            <h2 className="display mt-4 text-[2.4rem] leading-[0.98] sm:text-[3rem]">Model it before<br /><span className="italic text-emerald">you move.</span></h2>
+            <p className="mt-4 max-w-md text-[12.5px] leading-6 text-muted">Adjust the amount and duration. The same decimal-safe engine used by every application returns the full cost, monthly instalment and refundable deposit.</p>
+            <div className="mt-5 flex items-center gap-3 text-[9px] font-bold uppercase tracking-[0.12em] text-emerald"><span className="h-px w-7 bg-emerald/50" /> No account required</div>
+          </div>
+          <div data-reveal="right">
+            <LoanCalculatorCard initialAmount={100000} initialMonths={6} title="See your numbers" />
+          </div>
+        </div>
+      </section>
 
       <section className="relative overflow-hidden border-b bg-paper">
         <div className="absolute inset-0 paper-grid opacity-40" />
@@ -220,7 +191,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <PhoneShowcase />
+      
 
       <section className="relative overflow-hidden bg-ink py-20 text-white lg:py-28">
         <div className="absolute inset-0 opacity-20 paper-grid" />

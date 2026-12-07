@@ -10,10 +10,11 @@ import { api, apiErrorMessage } from '../../lib/api'
 import { money, percent } from '../../lib/format'
 import type { LoanProduct, Quote } from '../../types'
 import { usePublicConfig } from '../../hooks/usePublicConfig'
-import { Badge, Callout, Field, LinkButton, PageHeader, SectionHeading, Spinner } from '../../components/UI'
+import { Badge, Callout, Field, LinkButton, SectionHeading, Spinner } from '../../components/UI'
 import { LoanCalculatorCard, useQuote } from '../../components/LoanCalculatorCard'
 import { useAuth } from '../../context/AuthContext'
 import { InnerPageCampaign } from '../../components/InnerPageCampaign'
+import { PageHero } from '../../components/PageHero'
 import { useToast } from '../../context/ToastContext'
 
 export function AboutPage() {
@@ -169,7 +170,17 @@ export function CalculatorPage() {
 
   return (
     <div className="shell py-12 lg:py-16">
-      <PageHeader title="Loan calculator" copy="The same backend pricing engine that powers applications and administrative quotes. Decimal-safe, schedule-aware and transparent." badge={<Badge tone="green" dot>No account required</Badge>} />
+      <div className="mb-6 overflow-hidden rounded-[1.5rem]">
+        <PageHero
+          eyebrow="Loan calculator"
+          title={<>See the whole number.<br /><span className="italic text-gold">Then decide.</span></>}
+          copy="The same backend pricing engine that powers applications and administrative quotes. Decimal-safe, schedule-aware and transparent."
+          primary={{ label: 'Start an application', to: '/register' }}
+          secondary={{ label: 'Personal loans', to: '/loans/personal' }}
+          points={['No account required', 'Full schedule', 'Refundable deposit shown']}
+          badge="No account required"
+        />
+      </div>
       <div className="grid gap-6 lg:grid-cols-[.85fr_1.15fr]">
         <div className="surface p-5 sm:p-6">
           <Field label="Loan product">
@@ -247,12 +258,17 @@ function ScheduleTable({ quote }: { quote: Quote }) {
 export function HowItWorksPage() {
   return (
     <div className="shell py-14 lg:py-20">
-      <div className="max-w-3xl">
-        <p className="eyebrow">The journey</p>
-        <h1 className="display mt-4 text-[clamp(3rem,5.5vw,5rem)] leading-[0.93]">Every step,<br /><span className="italic text-emerald">accounted for.</span></h1>
-        <p className="mt-5 text-[14px] leading-7 text-muted">A loan is a sequence of decisions, not a single button. Here is exactly how Budget S handles each one.</p>
+      <div className="overflow-hidden rounded-[1.5rem]">
+        <PageHero
+          eyebrow="How it works"
+          title={<>Every step,<br /><span className="italic text-gold">accounted for.</span></>}
+          copy="A loan is a sequence of decisions, not a single button. See exactly what Budget S does with each one — from the calculation to the controlled release."
+          primary={{ label: 'Start an application', to: '/register' }}
+          secondary={{ label: 'Open calculator', to: '/calculator' }}
+          points={['Full cost first', 'Private KYC', 'Independent review', 'Regulatory gate']}
+        />
       </div>
-      <div data-reveal-stagger className="mt-12 grid gap-4 lg:grid-cols-2">
+<div data-reveal-stagger className="mt-12 grid gap-4 lg:grid-cols-2">
         {[
           { n: '01', icon: Wallet, title: 'Model the decision', copy: 'Use the public calculator or product studio. You see principal, interest, insurance, annual charge, total repayment and the refundable deposit before creating an account.', detail: 'Same backend engine as staff quoting' },
           { n: '02', icon: UserCheck, title: 'Build your profile', copy: 'Register, verify your phone and email, add your address, employment or business details, then submit identity documents through the private KYC process.', detail: 'Data-minimised and access-controlled' },
@@ -376,7 +392,16 @@ export function FaqPage() {
 
   return (
     <div className="shell py-14 lg:py-20">
-      <div className="max-w-2xl"><p className="eyebrow">Frequently asked</p><h1 className="display mt-4 text-[clamp(3rem,5vw,4.6rem)] leading-[0.94]">The answers<br /><span className="italic text-emerald">that matter.</span></h1><p className="mt-4 text-[13px] leading-7 text-muted">Clear language, no asterisks. If something is still unclear, a human is one message away.</p></div>
+      <div className="overflow-hidden rounded-[1.5rem]">
+        <PageHero
+          eyebrow="Frequently asked"
+          title={<>The answers<br /><span className="italic text-gold">that matter.</span></>}
+          copy="Clear language, no asterisks. If something is still unclear, a human is one message away."
+          primary={{ label: 'Contact support', to: '/contact' }}
+          secondary={{ label: 'Read eligibility', to: '/eligibility' }}
+          points={['No hidden fees', 'Refundable deposit', 'Human decisions']}
+        />
+      </div>
       <div className="mt-8 flex flex-wrap gap-2">{['All', ...categories].map((item) => <button key={item} onClick={() => { setCategory(item); setOpen(0) }} className={`rounded-full border px-3.5 py-2 text-[10.5px] font-bold transition ${category === item ? 'border-emerald bg-emerald text-white' : 'bg-paper text-muted hover:border-emerald/30'}`}>{item}</button>)}</div>
       <div className="mt-6 divide-y border-y bg-paper px-5 sm:px-7">
         {faqs.map((faq, index) => <div key={faq.question}><button onClick={() => setOpen(open === index ? -1 : index)} className="flex w-full items-center justify-between gap-4 py-6 text-left"><span className="text-[13px] font-bold">{faq.question}</span><ChevronDown className={`h-4 w-4 shrink-0 text-muted transition ${open === index ? 'rotate-180' : ''}`} /></button>{open === index && <p className="max-w-3xl pb-6 text-[12px] leading-6 text-muted">{faq.answer}</p>}</div>)}
@@ -434,7 +459,16 @@ export function ContactPage() {
 export function SupportPage() {
   return (
     <div className="shell py-14 lg:py-20">
-      <div className="max-w-2xl"><p className="eyebrow">Customer support</p><h1 className="display mt-4 text-[clamp(3rem,5vw,4.5rem)] leading-[0.94]">Help, without<br /><span className="italic text-emerald">the runaround.</span></h1><p className="mt-4 text-[13px] leading-7 text-muted">We aim to acknowledge complaints within 48 hours and keep you updated until resolution.</p></div>
+      <div className="overflow-hidden rounded-[1.5rem]">
+        <PageHero
+          eyebrow="Customer support"
+          title={<>Help, without<br /><span className="italic text-gold">the runaround.</span></>}
+          copy="We aim to acknowledge complaints within 48 hours and keep you updated until resolution."
+          primary={{ label: 'Log a complaint', to: '/complaints' }}
+          secondary={{ label: 'Read the FAQ', to: '/faq' }}
+          points={['48h acknowledgement', 'Tracked reference', 'Human escalation']}
+        />
+      </div>
       <div data-reveal-stagger className="mt-10 grid gap-4 md:grid-cols-3">
         {[
           { icon: LifeBuoyIcon, title: 'In-app support', copy: 'Sign in and open Support to log a complaint with a tracked reference.' },
