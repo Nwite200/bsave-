@@ -1,8 +1,16 @@
 # Budget S
 
-A production-structured digital lending and financial planning platform for the Nigerian market. Phase 1 delivers a working public website, customer portal, administration command centre, deterministic loan engine, KYC workflow, repayment/ledger accounting, reminders, reports, audit logs, regulatory controls, and a zero-paid-API AI assistant with voice support.
+A production-structured digital banking and financial-management platform for the Nigerian market, currently delivering lending, KYC, savings planning, ledger accounting and an AI assistant.
 
-> **Regulatory status: unapproved / simulation.** Budget S is not a licensed bank, microfinance bank, or deposit-taking institution. Live disbursement and savings collection are disabled. The platform must not be presented as authorised to lend or accept deposits.
+> **Expansion in progress.** Budget S is being expanded from a lending platform into a digital banking platform through a licensed financial partner. The banking product, partner, Cloudflare architecture, D1 test plan, migration plan, operations model and regulatory dependencies are documented in **[docs/banking](docs/banking/README.md)**. No banking implementation starts until those documents are reviewed.
+
+> **Regulatory status: unapproved / simulation.** Budget S is not a licensed bank, microfinance bank, or deposit-taking institution. Live disbursement and savings collection are disabled. It does not hold customer funds, issue bank accounts or move money. The platform must not be presented as authorised to lend, accept deposits or provide banking services.
+
+## Banking expansion planning pack
+
+Read **[docs/banking/README.md](docs/banking/README.md)** first. It contains the existing-application audit, product requirements, partner integration requirements, Cloudflare architecture, D1 banking test plan, database migration plan, banking operations workflow and regulatory launch dependencies.
+
+No banking code, fake account numbers, simulated balances or real money movement are added until that pack is reviewed and a licensed partner is selected.
 
 ## Live local preview
 
