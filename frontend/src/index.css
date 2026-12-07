@@ -395,6 +395,87 @@ html.intro-active, html.intro-active body { overflow: hidden; }
 @keyframes burst-shimmer { to { transform: translateX(150%) skewX(-16deg); } }
 @keyframes burst-word { 0% { opacity: 0; transform: translateY(8px); letter-spacing: .24em; } 100% { opacity: 1; transform: none; letter-spacing: .12em; } }
 @media (prefers-reduced-motion: reduce) { .louvre, .louvre::after { animation: none; } .logo-burst { display: none; } }
+
+
+
+/* ---------- Savings & Goals campaign panel ---------- */
+.savings-ad { position: relative; min-height: 585px; overflow: hidden; border-radius: 2rem; background: #e4fbf5; color: #06483c; box-shadow: 0 30px 70px rgba(7,40,25,.14); isolation: isolate; }
+.savings-ad::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(circle, rgba(6,72,60,.13) 1px, transparent 1px); background-size: 22px 22px; mask-image: linear-gradient(135deg, #000, transparent 64%); opacity: .35; }
+.savings-ad-organic { position: absolute; left: 4%; top: 4%; width: 88%; height: 58%; background: #f7fffc; border-radius: 30px 110px 30px 110px; box-shadow: 0 22px 50px rgba(7,61,39,.08); }
+.savings-ad-copy { position: relative; z-index: 3; max-width: 80%; padding: 28px 26px; }
+.savings-ad-brand { display: flex; align-items: center; gap: 6px; font-size: 8px; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; color: #067a63; }
+.savings-ad-mark { display: grid; place-items: center; width: 21px; height: 21px; border: 1px solid rgba(6,72,60,.18); border-radius: 50%; background: #fff; font-family: var(--font-display); font-size: 13px; }
+.savings-ad-dot { width: 3px; height: 3px; border-radius: 50%; background: #067a63; }
+.savings-ad-copy h2 { margin-top: 22px; font-size: clamp(2.7rem, 4.3vw, 3.9rem); font-weight: 800; line-height: .88; letter-spacing: -.065em; color: #06483c; }
+.savings-ad-copy h2 span { color: #0aa886; }
+.savings-ad-copy p { margin-top: 13px; max-width: 260px; font-size: 9px; line-height: 1.7; color: rgba(6,72,60,.58); }
+.savings-ad-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 13px; }
+.savings-ad-chips span { border: 1px solid rgba(6,72,60,.13); border-radius: 999px; padding: 4px 7px; background: rgba(255,255,255,.5); font-size: 6px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #067a63; }
+.savings-ad-chips .planner { background: #06483c; color: #fff; border-color: #06483c; }
+.savings-ad-photo { position: absolute; z-index: 1; left: -5%; bottom: -4%; width: 72%; height: 58%; overflow: hidden; border-radius: 0 58% 0 0; }
+.savings-ad-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 40% 28%; }
+.savings-ad-fade { position: absolute; inset: 0; background: linear-gradient(90deg, transparent 55%, #e4fbf5 100%), linear-gradient(0deg, #e4fbf5 0%, transparent 28%); }
+.savings-goal-card { position: absolute; z-index: 4; right: 18px; bottom: 37px; width: min(270px, 56%); border: 1px solid rgba(6,72,60,.12); background: rgba(255,255,255,.95); border-radius: 17px; padding: 13px; box-shadow: 0 18px 40px rgba(7,40,25,.16); backdrop-filter: blur(10px); }
+.savings-goal-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.savings-goal-top p { font-size: 8px; font-weight: 800; }
+.savings-goal-top span { display: block; margin-top: 2px; font-size: 6px; text-transform: uppercase; letter-spacing: .06em; color: #6a8078; }
+.savings-goal-amount { margin-top: 10px; font-family: var(--font-display); font-size: 22px; line-height: 1; letter-spacing: -.04em; }
+.savings-goal-bar { height: 5px; margin-top: 9px; border-radius: 999px; background: #e0ece6; overflow: hidden; }
+.savings-goal-bar span { display: block; height: 100%; width: 30%; border-radius: inherit; background: linear-gradient(90deg, #0aa886, #e6a800); }
+.savings-goal-foot { display: flex; justify-content: space-between; margin-top: 6px; font-size: 5.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #6a8078; }
+.savings-goal-rows { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 10px; border-top: 1px solid #e0ece6; padding-top: 8px; }
+.savings-goal-rows span { display: block; font-size: 5px; text-transform: uppercase; letter-spacing: .06em; color: #8a9c94; }
+.savings-goal-rows b { font-size: 7px; color: #06483c; }
+.savings-ad-note { position: absolute; z-index: 4; left: 20px; bottom: 15px; font-size: 5.5px; text-transform: uppercase; letter-spacing: .08em; color: rgba(6,72,60,.4); }
+@media (max-width: 767px) { .savings-ad { min-height: 540px; } .savings-ad-copy { padding: 24px 20px; max-width: 88%; } .savings-ad-organic { width: 92%; } .savings-ad-photo { width: 82%; height: 48%; } .savings-goal-card { right: 12px; bottom: 34px; width: 62%; } .savings-ad-note { display: none; } }
+/* ---------- Business loans campaign panel ---------- */
+.business-ad { position: relative; min-height: 585px; overflow: hidden; border-radius: 2rem; background: #075c36; box-shadow: 0 30px 70px rgba(7,40,25,.2); isolation: isolate; }
+.business-ad > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 78%; filter: saturate(.82) contrast(.96); }
+.business-ad-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4,37,23,.96) 0%, rgba(4,37,23,.7) 34%, rgba(4,37,23,.35) 62%, rgba(4,37,23,.92) 100%), linear-gradient(90deg, rgba(4,37,23,.85), transparent 65%); }
+.business-ad-copy { position: relative; z-index: 3; max-width: 76%; padding: 30px 27px; color: white; }
+.business-ad-eyebrow { display: flex; align-items: center; gap: 8px; font-size: 7.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .18em; color: #d4ecc6; }
+.business-ad-eyebrow span { width: 24px; height: 1px; background: var(--color-gold); }
+.business-ad-copy h2 { margin-top: 22px; font-size: clamp(2.5rem, 4.3vw, 3.8rem); font-weight: 800; line-height: .9; letter-spacing: -.06em; }
+.business-ad-copy h2 span { color: var(--color-gold); }
+.business-ad-copy p { margin-top: 15px; max-width: 290px; font-size: 9.5px; line-height: 1.7; color: rgba(255,255,255,.58); }
+.business-ad-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 14px; }
+.business-ad-chips span { border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06); border-radius: 999px; padding: 4px 7px; font-size: 6px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: rgba(255,255,255,.68); }
+.business-ad-quote { position: absolute; z-index: 4; left: 20px; bottom: 31px; width: min(340px, 78%); border: 1px solid rgba(255,255,255,.16); background: rgba(6,31,20,.82); border-radius: 14px; padding: 11px 13px; color: white; backdrop-filter: blur(12px); }
+.business-ad-quote > div:first-child { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.business-ad-quote > div:first-child p { font-size: 6.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .11em; color: var(--color-gold); }
+.business-ad-quote > div:first-child span { font-size: 6px; color: rgba(255,255,255,.42); }
+.business-ad-amount { margin-top: 5px; font-family: var(--font-display); font-size: 21px; line-height: 1; letter-spacing: -.04em; }
+.business-ad-amount span { font-family: var(--font-sans); font-size: 7px; font-weight: 700; color: rgba(255,255,255,.4); }
+.business-ad-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; border-top: 1px solid rgba(255,255,255,.1); padding-top: 6px; font-size: 6px; text-transform: uppercase; letter-spacing: .06em; color: rgba(255,255,255,.38); }
+.business-ad-note { position: absolute; z-index: 4; right: 18px; bottom: 16px; font-size: 5.5px; text-transform: uppercase; letter-spacing: .08em; color: rgba(255,255,255,.3); }
+@media (max-width: 767px) { .business-ad { min-height: 530px; } .business-ad-copy { padding: 24px 20px; max-width: 88%; } .business-ad-copy h2 { margin-top: 16px; } .business-ad-quote { left: 12px; bottom: 30px; width: calc(100% - 24px); } .business-ad-note { display: none; } }
+/* ---------- Personal loans campaign panel ---------- */
+.personal-ad { position: relative; min-height: 585px; overflow: hidden; border-radius: 2rem; background: #dff5a5; color: #073d27; box-shadow: 0 30px 70px rgba(7,40,25,.16); isolation: isolate; }
+.personal-ad::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(circle, rgba(7,92,54,.12) 1px, transparent 1px); background-size: 22px 22px; mask-image: radial-gradient(circle at 80% 20%, #000, transparent 60%); opacity: .35; pointer-events: none; }
+.personal-ad-organic { position: absolute; z-index: 1; left: 4%; top: 4%; width: 74%; height: 68%; background: #fffdf7; border-radius: 34px 120px 34px 120px; box-shadow: 0 24px 50px rgba(7,61,39,.09); }
+.personal-ad-copy { position: relative; z-index: 3; padding: 30px 26px; max-width: 68%; }
+.personal-ad-brand { display: flex; align-items: center; gap: 7px; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; color: #075c36; }
+.personal-ad-mark { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid rgba(7,92,54,.18); border-radius: 50%; font-family: var(--font-display); font-size: 14px; color: #075c36; background: rgba(255,255,255,.7); }
+.personal-ad-dot { width: 3px; height: 3px; border-radius: 50%; background: #075c36; }
+.personal-ad-tag { font-size: 7px; font-weight: 600; letter-spacing: .08em; color: rgba(7,61,39,.45); }
+.personal-ad-copy h2 { margin-top: 20px; font-size: clamp(2.45rem, 4vw, 3.55rem); font-weight: 800; line-height: .88; letter-spacing: -.065em; color: #075c36; }
+.personal-ad-copy h2 span { color: #0b8a4f; }
+.personal-ad-sub { margin-top: 12px; max-width: 250px; font-size: 9.5px; line-height: 1.7; color: rgba(7,61,39,.6); }
+.personal-ad-portrait { position: absolute; right: -7%; bottom: -4%; z-index: 2; width: 63%; height: 82%; overflow: hidden; border-radius: 44% 0 0 0; }
+.personal-ad-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.personal-ad-fade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(223,245,165,.55) 0%, transparent 24%, transparent 70%, rgba(7,61,39,.35) 100%), linear-gradient(90deg, rgba(223,245,165,.7), transparent 28%); }
+.personal-ad-mini { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; }
+.personal-ad-mini span { border: 1px solid rgba(7,61,39,.14); border-radius: 999px; padding: 4px 7px; background: rgba(255,255,255,.5); font-size: 6.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: #075c36; }
+.personal-ad-quote { position: absolute; z-index: 4; left: 20px; bottom: 27px; width: min(355px, 76%); border: 1px solid rgba(7,61,39,.15); border-radius: 15px; background: rgba(255,253,247,.94); padding: 12px 13px; box-shadow: 0 16px 35px rgba(7,40,25,.16); backdrop-filter: blur(10px); }
+.personal-ad-quote-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 7px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: rgba(7,61,39,.48); }
+.personal-ad-quote-main { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-family: var(--font-display); font-size: 20px; line-height: 1; letter-spacing: -.04em; }
+.personal-ad-quote-main small, .personal-ad-quote-main span span { font-family: var(--font-sans); font-size: 7px; font-weight: 700; letter-spacing: 0; color: rgba(7,61,39,.45); }
+.personal-ad-arrow { color: #0b8a4f; font-family: var(--font-sans); font-size: 14px; }
+.personal-ad-quote-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 9px; border-top: 1px solid rgba(7,61,39,.1); padding-top: 7px; font-size: 6.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: rgba(7,61,39,.45); }
+.personal-ad-badges { position: absolute; z-index: 4; right: 18px; bottom: 34px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.personal-ad-badges span { border-radius: 999px; background: rgba(7,61,39,.82); color: #fff; padding: 4px 7px; font-size: 6px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.personal-ad-badges span:nth-child(2) { background: rgba(255,253,247,.8); color: #075c36; }
+@media (max-width: 767px) { .personal-ad { min-height: 530px; } .personal-ad-copy { padding: 24px 20px; max-width: 82%; } .personal-ad-copy h2 { margin-top: 20px; } .personal-ad-organic { width: 88%; height: 66%; } .personal-ad-portrait { width: 72%; height: 70%; } .personal-ad-badges { display: none; } .personal-ad-quote { left: 12px; bottom: 14px; width: calc(100% - 24px); } }
 /* ---------- Campaign: money fan ---------- */
 .campaign-title { font-family: var(--font-sans); font-weight: 800; letter-spacing: -.06em; font-size: clamp(2.9rem, 6vw, 5.4rem); line-height: .88; color: var(--color-ink); }
 .campaign-title span { color: var(--color-emerald); }

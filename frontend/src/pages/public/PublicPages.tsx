@@ -122,17 +122,41 @@ export function LoanProductPage({ category }: { category: 'personal' | 'business
             <div className="mt-8 flex flex-wrap gap-3"><LinkButton to="/register" variant="dark">Start application</LinkButton><LinkButton to="/calculator" variant="outline">Calculate cost</LinkButton></div>
           </div>
           {isBusiness ? (
-            <LoanCalculatorCard products={filtered} initialAmount={500000} initialMonths={9} title="Business loan studio" />
-          ) : (
-            <div className="relative min-h-[540px] overflow-hidden rounded-[1.5rem] border border-emerald/20 bg-emerald-deep shadow-[0_28px_70px_rgba(7,40,25,.18)]">
-              <img src="/brand/personal-loans-lifestyle.jpg" alt="A person using a phone surrounded by a fan of naira notes" className="absolute inset-0 h-full w-full object-cover object-[center_38%]" />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/10 to-transparent" />
-              <div className="absolute left-4 top-4 flex flex-wrap gap-2"><Badge tone="gold" dot>Illustrative</Badge><Badge tone="green">Built for real life</Badge></div>
-              <div className="absolute inset-x-4 bottom-4 rounded-xl border border-white/10 bg-ink/80 p-4 text-white backdrop-blur-md">
-                <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-gold">Personal financing</p>
-                <p className="display mt-2 text-[1.9rem] leading-[0.95]">Life happens.<br /><span className="italic text-gold">Your plan keeps moving.</span></p>
-                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[8.5px] uppercase tracking-[0.08em] text-white/45"><span>From ₦20,000</span><span>1–24 months</span><span>Refundable 10% deposit</span></div>
+            <div className="business-ad">
+              <img src="/brand/business-loans-lifestyle.jpg" alt="Business owners using digital financial tools" />
+              <div className="business-ad-scrim" aria-hidden="true" />
+              <div className="business-ad-copy">
+                <div className="business-ad-eyebrow"><span /> Business financing</div>
+                <h2>One partner.<br /><span>More possibilities.</span></h2>
+                <p>Working capital for inventory, equipment and expansion — with a clear repayment schedule and a guarantor workflow where required.</p>
+                <div className="business-ad-chips"><span>₦250k–₦5m</span><span>6–18 months</span><span>Guarantor ready</span></div>
               </div>
+              <div className="business-ad-quote">
+                <div><p>Business Boost example</p><span>₦500,000 · 9 months</span></div>
+                <p className="business-ad-amount">₦90,416.67<span>/mo</span></p>
+                <div className="business-ad-foot"><span>Total repayment ₦813,750</span><span>Deposit ₦50,000</span></div>
+              </div>
+              <p className="business-ad-note">Illustrative only · approval not guaranteed</p>
+            </div>
+          ) : (
+            <div className="personal-ad">
+              <div className="personal-ad-organic" aria-hidden="true" />
+              <div className="personal-ad-copy">
+                <div className="personal-ad-brand"><span className="personal-ad-mark">S</span><span>Budget S</span><span className="personal-ad-dot" /> <span className="personal-ad-tag">Clear personal finance</span></div>
+                <h2>Don’t wait<br />for the <span>fine print.</span></h2>
+                <p className="personal-ad-sub">See the full cost, schedule and refundable deposit before you apply.</p>
+                <div className="personal-ad-mini"><span>Interest shown upfront</span><span>No hidden charges</span></div>
+              </div>
+              <div className="personal-ad-portrait">
+                <img src="/brand/lifestyle-phone.jpg" alt="A customer using the Budget S mobile experience" />
+                <div className="personal-ad-fade" />
+              </div>
+              <div className="personal-ad-quote">
+                <div className="personal-ad-quote-top"><span>6-month example</span><Badge tone="green">6% / month</Badge></div>
+                <div className="personal-ad-quote-main"><span>₦100,000</span><span className="personal-ad-arrow">→</span><span>₦23,916.67<span>/mo</span></span></div>
+                <div className="personal-ad-quote-foot"><span>Total repayment ₦143,500</span><span>Deposit ₦10,000</span></div>
+              </div>
+              <div className="personal-ad-badges"><span>No hidden fees</span><span>Refundable deposit</span><span>Human review</span></div>
             </div>
           )}
         </div>
@@ -172,15 +196,13 @@ export function LoanProductPage({ category }: { category: 'personal' | 'business
             <Callout tone="warning">Approval is never guaranteed. Applications are assessed on affordability, documentation and responsible lending criteria.</Callout>
           </div>
         </div>
-        {!isBusiness && (
-          <section className="mt-16">
+        <section className="mt-16">
             <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div><p className="eyebrow">Model the repayment</p><h2 className="display mt-3 text-[2.2rem] leading-none">See the full cost first.</h2></div>
               <p className="max-w-sm text-[11px] leading-5 text-muted">The same decimal-safe engine used by every application. The security deposit is shown separately because it is refundable.</p>
             </div>
-            <LoanCalculatorCard products={filtered} initialAmount={100000} initialMonths={6} title="Personal loan studio" />
+            <LoanCalculatorCard products={filtered} initialAmount={isBusiness ? 500000 : 100000} initialMonths={isBusiness ? 9 : 6} title={isBusiness ? 'Business loan studio' : 'Personal loan studio'} />
           </section>
-        )}
 
         <InnerPageCampaign
           eyebrow="Built for the real world"
@@ -387,17 +409,23 @@ export function SavingsPage() {
               Phase 1 does not collect, hold or invest savings. Contributions are recorded as plans so you can track intent. Any future collection feature activates only under an authorised legal structure.
             </Callout>
           </div>
-          <div className="surface p-5 sm:p-6">
-            <div className="flex items-center justify-between border-b pb-4"><div className="flex items-center gap-2"><Target className="h-4 w-4 text-emerald" /><p className="text-[12px] font-bold">Property planner</p></div><Badge tone="green">Illustration</Badge></div>
-            <div className="mt-5 grid grid-cols-2 gap-3">
-              {[['Land purchase', '₦4,500,000'], ['Agency fee', '₦150,000'], ['Legal fee', '₦200,000'], ['Survey fee', '₦150,000']].map(([label, value]) => <div key={label} className="rounded-lg bg-cream p-3"><p className="text-[8.5px] uppercase tracking-[0.1em] text-muted">{label}</p><p className="mt-1.5 text-[13px] font-bold">{value}</p></div>)}
+          <div className="savings-ad">
+            <div className="savings-ad-organic" aria-hidden="true" />
+            <div className="savings-ad-copy">
+              <div className="savings-ad-brand"><span className="savings-ad-mark">S</span> Budget S <span className="savings-ad-dot" /> Savings & Goals</div>
+              <h2>Plan it.<br /><span>Then live it.</span></h2>
+              <p>Property, rent, education or a business reserve — with a contribution rhythm and a progress view.</p>
+              <div className="savings-ad-chips"><span>Daily</span><span>Weekly</span><span>Monthly</span><span className="planner">Planner only</span></div>
             </div>
-            <div className="mt-5 rounded-xl bg-emerald-deep p-5 text-white">
-              <div className="flex justify-between"><div><p className="text-[9px] uppercase tracking-[0.12em] text-white/45">Full target</p><p className="display mt-1 text-[2rem] leading-none">₦5,000,000</p></div><span className="rounded-full bg-gold px-2 py-1 text-[9px] font-bold text-ink">18 months</span></div>
-              <div className="mt-5 h-2 overflow-hidden rounded-full bg-white/15"><div className="h-full w-[30%] rounded-full bg-gold" /></div>
-              <div className="mt-2 flex justify-between text-[9px] text-white/45"><span>30% planned</span><span>₦250,000 / month</span></div>
+            <div className="savings-ad-photo"><img src="/brand/savings-goals-lifestyle.jpg" alt="A customer planning financial goals from their phone" /><div className="savings-ad-fade" /></div>
+            <div className="savings-goal-card">
+              <div className="savings-goal-top"><div><p>Land at Ibeju-Lekki</p><span>Property goal · 18 months</span></div><Target className="h-4 w-4 text-emerald" /></div>
+              <p className="savings-goal-amount">₦5,000,000</p>
+              <div className="savings-goal-bar"><span /></div>
+              <div className="savings-goal-foot"><span>30% planned</span><span>₦1,500,000</span></div>
+              <div className="savings-goal-rows"><div><span>Agency</span><b>₦150k</b></div><div><span>Legal</span><b>₦200k</b></div><div><span>Survey</span><b>₦150k</b></div></div>
             </div>
-            <p className="mt-3 text-[9px] leading-4 text-muted">Illustrative only. Actual property costs vary. No funds are collected.</p>
+            <p className="savings-ad-note">No funds are collected in this module</p>
           </div>
         </div>
       </section>

@@ -12,7 +12,7 @@ The real Budget Save logo is the loading identity of the entire platform. One pr
 
 ## Coverage
 
-Navigation: home, personal/business loans, calculator, savings, how-it-works, eligibility, about, FAQ, contact, support, complaints, legal; all customer portal pages; all admin sections and detail pages; back/forward route changes.
+Navigation: home, personal/business loans, calculator, savings, how-it-works, eligibility, about, FAQ, contact, support, complaints, legal; all customer portal pages; all admin sections and detail pages; back/forward route changes. The personal, business and savings campaign images are local derivatives with third-party branding removed.
 
 Customer actions: registration, login, staff login, biometric login, profile update, address/business/guarantor updates, KYC documents and submission, loan application submit/accept/cancel, repayment history, receipts, settlement quote, savings goal create/update/contribute/summary, complaints, notifications, AI/voice.
 

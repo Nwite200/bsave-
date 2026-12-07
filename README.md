@@ -62,7 +62,7 @@ Production web build: `cd frontend && npm run build`. Serve `frontend/dist` behi
 
 ## Brand and motion system
 
-The original supplied Budget Save artwork is preserved at `frontend/public/brand/budget-save-logo.jpg`; trimmed derivatives are used at runtime without redrawing the mark. The central `BrandLogo` component now plays a full-screen logo celebration — rising logo, gold shimmer, emerald glow, orbit rings and a replayable reveal — on every deliberate click, with navigation delayed just long enough for the motion to be seen. `BrandIntro` reveals the brand on every full page load (never on internal navigation) and can be replayed from the footer or `/?intro=1`; reduced-motion users get a short static fade. The public experience opens with the live phone mockup as the homepage hero, then keeps the loan studio as a second interactive stop. Every inner page begins with a branded hero or visual panel, carries emerald/gold editorial campaign bands and uses automatic card reveals, route transitions and a scroll-progress rail. Mono-inspired louvre textures and a capability marquee add quiet continuous motion. The motion language is adapted from the references studied (including legend.xyz and Mono) rather than copied.
+The original supplied Budget Save artwork is preserved at `frontend/public/brand/budget-save-logo.jpg`; trimmed derivatives are used at runtime without redrawing the mark. The central `BrandLogo` component now plays a full-screen logo celebration — rising logo, gold shimmer, emerald glow, orbit rings and a replayable reveal — on every deliberate click, with navigation delayed just long enough for the motion to be seen. `BrandIntro` reveals the brand on every full page load (never on internal navigation) and can be replayed from the footer or `/?intro=1`; reduced-motion users get a short static fade. Personal loans, business loans and Savings & Goals use distinct campaign panels built from the supplied reference imagery, with third-party logos, contact details and product names cropped out and replaced with Budget S brand content. The public experience opens with the live phone mockup as the homepage hero, then keeps the loan studio as a second interactive stop. Every inner page begins with a branded hero or visual panel, carries emerald/gold editorial campaign bands and uses automatic card reveals, route transitions and a scroll-progress rail. Mono-inspired louvre textures and a capability marquee add quiet continuous motion. The motion language is adapted from the references studied (including legend.xyz and Mono) rather than copied.
 
 ## What works
 
@@ -113,6 +113,10 @@ Latest result: **17 tests, 74 assertions passing**, including the mandatory ₦1
 - [Campaign section](docs/previews/campaign-section.png)
 - [Campaign mobile](docs/previews/campaign-mobile.png)
 - [Mobile motion](docs/previews/mobile-motion.png)
+- [Personal loans](docs/previews/personal-loans.png)
+- [Savings & Goals](docs/previews/savings-goals.png)
+- [Business loans](docs/previews/business-loans.png)
+- [Global loader](docs/previews/global-loader.png)
 - [Staff access gateway](docs/previews/staff-login.png)
 - [Biometric enrollment](docs/previews/biometric-settings.png)
 - [Customer dashboard](docs/previews/customer-dashboard.png)
