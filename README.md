@@ -59,6 +59,10 @@ npm run dev -- --host 0.0.0.0 --port 5180 --strictPort
 
 Production web build: `cd frontend && npm run build`. Serve `frontend/dist` behind the same origin as the API, or configure `CORS_ALLOWED_ORIGINS` and `SANCTUM_STATEFUL_DOMAINS` for a split origin.
 
+## Brand and motion system
+
+The original supplied Budget Save artwork is preserved at `frontend/public/brand/budget-save-logo.jpg`; trimmed derivatives are used at runtime without redrawing the mark. The central `BrandLogo` component plays a gold-shimmer, emerald-glow, reflection and upward-arrow animation on every deliberate click. `BrandIntro` runs one premium reveal per browser session (not on internal navigation), and skips gracefully with reduced-motion settings. The public experience also uses restrained scroll-linked text illumination and a scroll-moving phone mockup, adapted from the motion language studied on legend.xyz rather than copied.
+
 ## What works
 
 - Registration, login, email/phone verification codes, optional email 2FA challenge, password reset, RBAC and audit logging.
@@ -100,7 +104,9 @@ Latest result: **15 tests, 63 assertions passing**, including the mandatory ₦1
 
 ## Visual previews
 
+- [Brand intro](docs/previews/brand-intro.png)
 - [Landing page](docs/previews/landing.png)
+- [Mobile motion](docs/previews/mobile-motion.png)
 - [Customer dashboard](docs/previews/customer-dashboard.png)
 - [Admin dashboard](docs/previews/admin-dashboard.png)
 - [Admin reports](docs/previews/admin-reports.png)

@@ -50,6 +50,13 @@ Browser / PWA / future Flutter
 7. The AI cannot approve, disburse, transfer, deduct, refund or change permissions.
 8. Provider checks and message deliveries are never claimed unless a provider confirms them.
 
+## Brand and interaction layer
+
+- `BrandLogo` is the single brand component used by the public site, auth screens, customer portal, admin sidebar and footer. It uses the original Budget Save artwork and replays a click animation (bounce, gold shimmer, emerald glow, reflection, arrow rise) without distorting the logo.
+- `BrandIntro` is mounted once at the app root. It reveals the real logo, tagline, arrow and shimmer on a fresh session, then fades into the app. It does not replay on route changes and is shortened when `prefers-reduced-motion` is set.
+- The landing page adds Legend-inspired restrained motion: scroll-linked word illumination, viewport reveals and a phone mockup that translates/rotates with scroll. All motion uses transform/opacity only and disables under reduced-motion.
+- The future Android/PWA client should reuse the same animation tokens, timings and reduced-motion policy.
+
 ## Future phases
 
 - Phase 2: activated KYC/payment/SMS/WhatsApp/email adapters with sandbox credentials, reconciliation, credit bureau.

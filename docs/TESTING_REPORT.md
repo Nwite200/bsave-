@@ -21,6 +21,14 @@ Covered:
 
 `npm run build` succeeds (TypeScript + Vite production build). Browser smoke test via headless Chrome: login as admin succeeds, `/admin` renders live KPI data, charts and queues; no page exception observed. Public page and calculator verified against API numbers. Some earlier console noise came from React render-time navigation and was corrected.
 
+## Brand and motion checks
+
+- Real logo asset verified at 1080×959 and derivatives generated without redrawing.
+- Intro runs once per session, does not replay on internal navigation, and clears under reduced motion in ~0.8s.
+- Click animation replays on the public header, auth logo, footer and dashboard logos.
+- Phone mockup transform changes with scroll on desktop and mobile; reduced-motion disables the movement.
+- TypeScript/Vite production build passes with the new assets.
+
 ## Manual checks still recommended
 
 - Full responsive sweep on physical iOS/Android.
@@ -29,6 +37,7 @@ Covered:
 - Run a VAPT and accessibility audit (WCAG 2.2 AA).
 - Load test with 100k customers/loans and verify index/query plans.
 - Test reminder scheduling and provider delivery with real sandbox credentials.
+- Test the intro/logo/phone motion on physical iOS Safari and low-end Android devices.
 - Validate exported CSVs in spreadsheet tooling and reconcile to ledger.
 
 ## Not tested / blocked

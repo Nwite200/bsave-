@@ -14,7 +14,7 @@ function AuthShell({ children, title, eyebrow, copy }: { children: React.ReactNo
       <aside className="relative hidden overflow-hidden bg-ink p-10 text-white lg:flex lg:flex-col lg:justify-between">
         <div className="absolute inset-0 paper-grid opacity-20" />
         <div className="absolute -left-32 bottom-10 h-96 w-96 rounded-full bg-emerald/25 blur-3xl" />
-        <div className="relative"><BrandLogo to="/" variant="light" size="lg" /></div>
+        <div className="relative"><BrandLogo to="/" variant="light" size="lg" full /></div>
         <div className="relative max-w-md">
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold">A financial operating system</p>
           <h2 className="display mt-5 text-[3.4rem] leading-[0.92]">Clarity is<br /><span className="italic text-gold">a feature.</span></h2>

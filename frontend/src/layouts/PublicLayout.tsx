@@ -85,7 +85,7 @@ export function PublicLayout() {
         <div className="shell py-14">
           <div className="grid gap-12 lg:grid-cols-[1.4fr_2fr]">
             <div>
-              <BrandLogo to="/" variant="light" size="lg" />
+              <BrandLogo to="/" variant="light" size="lg" full />
               <p className="mt-5 max-w-sm text-[13px] leading-6 text-white/55">{config?.brand.tagline}</p>
               <div className="mt-6 space-y-1 text-[12px] text-white/50">
                 <p>{config?.brand.support_email}</p>

@@ -12,6 +12,7 @@ import { usePublicConfig } from '../../hooks/usePublicConfig'
 import { LoanCalculatorCard } from '../../components/LoanCalculatorCard'
 import { Badge, Callout, LinkButton, SectionHeading } from '../../components/UI'
 import { BrandLogo } from '../../components/BrandLogo'
+import { PhoneShowcase } from '../../components/PhoneShowcase'
 
 export function HomePage() {
   const { data: config } = usePublicConfig()
@@ -165,6 +166,8 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      <PhoneShowcase />
 
       <section className="relative overflow-hidden bg-ink py-20 text-white lg:py-28">
         <div className="absolute inset-0 opacity-20 paper-grid" />

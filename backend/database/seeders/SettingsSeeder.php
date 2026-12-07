@@ -13,7 +13,7 @@ class SettingsSeeder extends Seeder
             ['brand_name', 'Budget S', 'string', 'brand', 'Brand name', 'Configurable product name shown across the platform.', true],
             ['legal_name', 'Budget S', 'string', 'brand', 'Registered business name', 'Used on legal and agreement content.', true],
             ['tagline', 'Plan boldly. Borrow responsibly. Grow steadily.', 'string', 'brand', 'Tagline', 'Short brand line.', true],
-            ['logo_url', '/brand/budget-s-mark.svg', 'string', 'brand', 'Logo URL', 'Official logo asset path.', true],
+            ['logo_url', '/brand/budget-save-logo.png', 'string', 'brand', 'Logo URL', 'Official logo asset path.', true],
             ['support_email', 'support@budgets.ng', 'string', 'brand', 'Support email', 'Public support email.', true],
             ['support_phone', '+234 800 000 0000', 'string', 'brand', 'Support phone', 'Public support phone.', true],
             ['company_address', 'Lagos, Nigeria', 'string', 'brand', 'Business address', 'Public address.', true],
