@@ -118,6 +118,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/savings-goals/{goal}/status', [SavingsGoalController::class, 'status']);
         Route::post('/savings-goals/{goal}/contributions', [SavingsGoalController::class, 'contribute']);
         Route::delete('/savings-goals/{goal}/contributions/{contribution}', [SavingsGoalController::class, 'destroyContribution']);
+        Route::post('/savings-goals/{goal}/images', [SavingsGoalController::class, 'uploadImage']);
+        Route::get('/savings-goals/{goal}/images/{image}', [SavingsGoalController::class, 'downloadImage']);
+        Route::delete('/savings-goals/{goal}/images/{image}', [SavingsGoalController::class, 'deleteImage']);
         Route::get('/savings-goals/{goal}/summary', [SavingsGoalController::class, 'summary']);
 
         Route::get('/complaints', [ComplaintController::class, 'index']);

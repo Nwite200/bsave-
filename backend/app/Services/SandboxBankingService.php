@@ -19,6 +19,7 @@ class SandboxBankingService
     public function __construct(
         private readonly RepaymentService $repayments,
         private readonly AuditLogger $audit,
+        private readonly BankLedgerService $bankLedger,
     ) {}
 
     public function enabled(): bool
@@ -80,6 +81,17 @@ class SandboxBankingService
 
             $account->update(['ledger_balance' => $next, 'available_balance' => $next]);
 
+            $journal = $this->bankLedger->post(
+                'sandbox_deposit',
+                $narration ?? 'Sandbox test funding',
+                $idempotencyKey.':journal',
+                [
+                    ['code' => '1000', 'debit' => $amount, 'memo' => 'Sandbox funding received'],
+                    ['code' => '2000', 'credit' => $amount, 'memo' => 'Customer wallet liability'],
+                ],
+                ['wallet_account_id' => $account->id],
+            );
+
             $transaction = $this->record($account, [
                 'type' => 'deposit',
                 'direction' => 'credit',
@@ -87,6 +99,7 @@ class SandboxBankingService
                 'direction_key' => 'cr',
                 'narration' => $narration ?? 'Sandbox test funding',
                 'balance_after' => $next,
+                'bank_journal_entry_id' => $journal->id,
             ], $idempotencyKey);
 
             $this->audit->record('sandbox.deposit', "Sandbox deposit {$transaction->reference} of {$amount}", $transaction);
@@ -114,6 +127,17 @@ class SandboxBankingService
             $next = bcsub((string) $account->ledger_balance, $amount, 2);
             $account->update(['ledger_balance' => $next, 'available_balance' => $next]);
 
+            $journal = $this->bankLedger->post(
+                'sandbox_withdrawal',
+                $narration ?? "Sandbox withdrawal to {$destination}",
+                $idempotencyKey.':journal',
+                [
+                    ['code' => '2000', 'debit' => $amount, 'memo' => 'Customer wallet liability'],
+                    ['code' => '1000', 'credit' => $amount, 'memo' => 'Sandbox payout'],
+                ],
+                ['wallet_account_id' => $account->id],
+            );
+
             $transaction = $this->record($account, [
                 'type' => 'withdrawal',
                 'direction' => 'debit',
@@ -122,6 +146,7 @@ class SandboxBankingService
                 'counterparty_name' => $destination,
                 'narration' => $narration ?? "Sandbox withdrawal to {$destination}",
                 'balance_after' => $next,
+                'bank_journal_entry_id' => $journal->id,
             ], $idempotencyKey);
 
             $this->audit->record('sandbox.withdrawal', "Sandbox withdrawal {$transaction->reference} of {$amount}", $transaction);
@@ -167,6 +192,17 @@ class SandboxBankingService
             $sender->update(['ledger_balance' => $senderNext, 'available_balance' => $senderNext]);
             $recipient->update(['ledger_balance' => $recipientNext, 'available_balance' => $recipientNext]);
 
+            $journal = $this->bankLedger->post(
+                'sandbox_transfer',
+                $narration ?? 'Sandbox internal transfer',
+                $idempotencyKey.':journal',
+                [
+                    ['code' => '2000', 'debit' => $amount, 'memo' => 'Sender wallet'],
+                    ['code' => '2000', 'credit' => $amount, 'memo' => 'Recipient wallet'],
+                ],
+                ['sender_account_id' => $sender->id, 'recipient_account_id' => $recipient->id],
+            );
+
             $out = $this->record($sender, [
                 'type' => 'transfer_out',
                 'direction' => 'debit',
@@ -177,6 +213,7 @@ class SandboxBankingService
                 'counterparty_account_number' => $recipient->account_number,
                 'narration' => $narration ?? 'Sandbox transfer',
                 'balance_after' => $senderNext,
+                'bank_journal_entry_id' => $journal->id,
             ], $idempotencyKey.':out');
 
             $this->record($recipient, [
@@ -189,6 +226,7 @@ class SandboxBankingService
                 'counterparty_account_number' => $sender->account_number,
                 'narration' => $narration ?? 'Sandbox transfer received',
                 'balance_after' => $recipientNext,
+                'bank_journal_entry_id' => $journal->id,
             ], $idempotencyKey.':in');
 
             $this->audit->record('sandbox.transfer', "Sandbox transfer {$out->reference} of {$amount}", $out);
@@ -217,6 +255,17 @@ class SandboxBankingService
             $account->update(['ledger_balance' => $next, 'available_balance' => $next]);
             $goal->increment('sandbox_balance', (float) $amount);
 
+            $journal = $this->bankLedger->post(
+                'sandbox_savings_funding',
+                $narration ?? "Sandbox savings funding for {$goal->reference}",
+                $idempotencyKey.':savings:journal',
+                [
+                    ['code' => '2000', 'debit' => $amount, 'memo' => 'Customer wallet'],
+                    ['code' => '2010', 'credit' => $amount, 'memo' => 'Customer savings liability'],
+                ],
+                ['savings_goal_id' => $goal->id],
+            );
+
             $transaction = $this->record($account, [
                 'type' => 'savings_in',
                 'direction' => 'debit',
@@ -226,6 +275,7 @@ class SandboxBankingService
                 'narration' => $narration ?? "Sandbox savings funding for {$goal->reference}",
                 'balance_after' => $next,
                 'metadata' => ['savings_goal_id' => $goal->id, 'savings_goal_reference' => $goal->reference],
+                'bank_journal_entry_id' => $journal->id,
             ], $idempotencyKey.':savings');
 
             $goal->contributions()->create([
@@ -266,6 +316,17 @@ class SandboxBankingService
             $account->update(['ledger_balance' => $next, 'available_balance' => $next]);
             $goal->decrement('sandbox_balance', (float) $amount);
 
+            $journal = $this->bankLedger->post(
+                'sandbox_savings_withdrawal',
+                $narration ?? "Sandbox savings withdrawal from {$goal->reference}",
+                $idempotencyKey.':savings_out:journal',
+                [
+                    ['code' => '2010', 'debit' => $amount, 'memo' => 'Customer savings liability'],
+                    ['code' => '2000', 'credit' => $amount, 'memo' => 'Customer wallet'],
+                ],
+                ['savings_goal_id' => $goal->id],
+            );
+
             $transaction = $this->record($account, [
                 'type' => 'savings_out',
                 'direction' => 'credit',
@@ -275,6 +336,7 @@ class SandboxBankingService
                 'narration' => $narration ?? "Sandbox savings withdrawal from {$goal->reference}",
                 'balance_after' => $next,
                 'metadata' => ['savings_goal_id' => $goal->id, 'savings_goal_reference' => $goal->reference],
+                'bank_journal_entry_id' => $journal->id,
             ], $idempotencyKey.':savings_out');
 
             $goal->contributions()->create([
@@ -310,6 +372,17 @@ class SandboxBankingService
             $next = bcsub((string) $account->ledger_balance, $amount, 2);
             $account->update(['ledger_balance' => $next, 'available_balance' => $next]);
 
+            $journal = $this->bankLedger->post(
+                'sandbox_loan_repayment',
+                "Sandbox loan repayment {$loan->reference}",
+                $idempotencyKey.':loan:journal',
+                [
+                    ['code' => '2000', 'debit' => $amount, 'memo' => 'Customer wallet'],
+                    ['code' => '1000', 'credit' => $amount, 'memo' => 'Loan repayment settlement'],
+                ],
+                ['loan_id' => $loan->id],
+            );
+
             $transaction = $this->record($account, [
                 'type' => 'loan_repayment',
                 'direction' => 'debit',
@@ -319,6 +392,7 @@ class SandboxBankingService
                 'narration' => "Sandbox loan repayment {$loan->reference}",
                 'balance_after' => $next,
                 'metadata' => ['loan_id' => $loan->id, 'loan_reference' => $loan->reference],
+                'bank_journal_entry_id' => $journal->id,
             ], $idempotencyKey.':loan');
 
             $result = $this->repayments->confirm($loan, [
@@ -423,6 +497,7 @@ class SandboxBankingService
         try {
             return SandboxTransaction::create([
                 'account_id' => $account->id,
+                'bank_journal_entry_id' => $data['bank_journal_entry_id'] ?? null,
                 'reference' => 'SBT-'.now()->format('Ymd').'-'.Str::upper(Str::random(6)),
                 'idempotency_key' => $idempotencyKey,
                 'type' => $data['type'],

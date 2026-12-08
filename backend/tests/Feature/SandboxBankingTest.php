@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Customer;
+use App\Models\SandboxAccount;
+use App\Services\BankLedgerService;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
@@ -133,5 +135,44 @@ class SandboxBankingTest extends TestCase
             'amount' => 1000,
             'idempotency_key' => 'cross-'.Str::uuid(),
         ])->assertNotFound();
+    }
+
+    public function test_every_wallet_movement_posts_a_balanced_double_entry_journal(): void
+    {
+        $this->actingAs($this->customerUser)->postJson('/api/customer/banking/deposit', [
+            'amount' => 50000,
+            'idempotency_key' => 'ledger-deposit-'.Str::uuid(),
+        ])->assertCreated();
+
+        $recipientNumber = $this->actingAs($this->recipientUser)->getJson('/api/customer/banking')
+            ->json('data.account.account_number');
+
+        $this->actingAs($this->customerUser)->postJson('/api/customer/banking/transfer', [
+            'account_number' => $recipientNumber,
+            'amount' => 10000,
+            'idempotency_key' => 'ledger-transfer-'.Str::uuid(),
+        ])->assertCreated();
+
+        $goal = Customer::where('user_id', $this->customerUser->id)->firstOrFail()->savingsGoals()->firstOrFail();
+        $this->actingAs($this->customerUser)->postJson("/api/customer/banking/savings-goals/{$goal->id}/fund", [
+            'amount' => 15000,
+            'idempotency_key' => 'ledger-savings-'.Str::uuid(),
+        ])->assertCreated();
+
+        $ledger = app(BankLedgerService::class);
+        $trial = $ledger->trialBalance();
+
+        $this->assertTrue($trial['balanced'], 'Trial balance must balance.');
+        $this->assertSame('0.00', $trial['difference']);
+        $this->assertSame(3, \App\Models\BankJournalEntry::count());
+
+        $walletLiability = $ledger->accountBalance('2000');
+        $savingsLiability = $ledger->accountBalance('2010');
+        $walletTotal = (string) SandboxAccount::sum('ledger_balance');
+        $savingsTotal = (string) \App\Models\SavingsGoal::sum('sandbox_balance');
+
+        $this->assertSame(0, bccomp($walletLiability, $walletTotal, 2), 'Wallet liability must equal wallet balances.');
+        $this->assertSame(0, bccomp($savingsLiability, $savingsTotal, 2), 'Savings liability must equal funded goals.');
+        $this->assertSame(0, bccomp(bcadd($walletLiability, $savingsLiability, 2), $ledger->accountBalance('1000'), 2));
     }
 }

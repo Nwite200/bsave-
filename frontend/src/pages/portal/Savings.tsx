@@ -2,9 +2,9 @@ import { useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  ArrowLeft, CalendarClock, CheckCircle2, Download, Pause, Play, Plus, Target, TrendingUp, Wallet,
+  ArrowLeft, CalendarClock, CheckCircle2, Download, ImagePlus, Pause, Play, Plus, Target, Trash2, TrendingUp, Wallet,
 } from 'lucide-react'
-import { api, apiErrorMessage, downloadFile } from '../../lib/api'
+import { api, apiBaseUrl, apiErrorMessage, downloadFile } from '../../lib/api'
 import { date, money, titleCase } from '../../lib/format'
 import type { PropertyDetails, SavingsGoal } from '../../types'
 import { Badge, Callout, EmptyState, Field, Modal, PageHeader, PageLoader, Progress, Spinner, StatusBadge } from '../../components/UI'
@@ -54,7 +54,7 @@ function GoalCard({ goal }: { goal: SavingsGoal }) {
   return (
     <Link to={`/portal/savings/${goal.id}`} className="surface group p-5 transition hover:border-emerald/30 hover:shadow-md">
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-start gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-emerald-soft text-emerald"><Target className="h-4 w-4" /></span><div><p className="text-[12.5px] font-bold">{goal.name}</p><p className="mt-0.5 text-[9px] uppercase tracking-[0.1em] text-muted">{titleCase(goal.category)} · {goal.contribution_frequency}</p></div></div>
+        <div className="flex items-start gap-3">{goal.images?.[0] ? <img src={`${apiBaseUrl}${goal.images[0].url}`} alt={goal.images[0].caption ?? goal.name} className="h-12 w-12 shrink-0 rounded-lg object-cover" /> : <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-emerald-soft text-emerald"><Target className="h-4 w-4" /></span>}<div><p className="text-[12.5px] font-bold">{goal.name}</p><p className="mt-0.5 text-[9px] uppercase tracking-[0.1em] text-muted">{titleCase(goal.category)} · {goal.contribution_frequency}</p></div></div>
         <StatusBadge status={goal.status} />
       </div>
       <div className="mt-5 flex items-end justify-between"><div><p className="text-[9px] text-muted">Saved</p><p className="text-[15px] font-bold">{money(goal.sandbox_balance ?? goal.planned_total)}</p></div><div className="text-right"><p className="text-[9px] text-muted">Target</p><p className="text-[15px] font-bold">{money(goal.target_amount)}</p></div></div>
@@ -73,19 +73,29 @@ function CreateGoalModal({ open, onClose }: { open: boolean; onClose: () => void
   const [category, setCategory] = useState('property')
   const [form, setForm] = useState({ name: '', target_amount: '', target_date: '', contribution_frequency: 'monthly', contribution_amount: '', notes: '' })
   const [property, setProperty] = useState<PropertyDetails>({ property_type: 'land', location: '', estimated_cost: undefined, agency_fee: undefined, legal_fee: undefined, survey_fee: undefined })
+  const [images, setImages] = useState<File[]>([])
 
   const submit = async (event: FormEvent) => {
     event.preventDefault(); setBusy(true); setError('')
     try {
-      await api.post('/customer/savings-goals', {
+      const created = (await api.post('/customer/savings-goals', {
         ...form,
         category,
         contribution_amount: form.contribution_amount || null,
         property_details: isProperty(category) ? property : null,
-      })
+      })).data.data as SavingsGoal
+      if (isProperty(category)) {
+        for (const image of images) {
+          const body = new FormData()
+          body.append('image', image)
+          body.append('caption', image.name)
+          await api.post(`/customer/savings-goals/${created.id}/images`, body)
+        }
+      }
       toast('Goal created. This is a plan, not a deposit.', 'success')
       await queryClient.invalidateQueries({ queryKey: ['savings-goals'] })
       setForm({ name: '', target_amount: '', target_date: '', contribution_frequency: 'monthly', contribution_amount: '', notes: '' })
+      setImages([])
       onClose()
     } catch (err) { setError(apiErrorMessage(err)) } finally { setBusy(false) }
   }
@@ -113,6 +123,15 @@ function CreateGoalModal({ open, onClose }: { open: boolean; onClose: () => void
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               {([['estimated_cost', 'Estimated cost'], ['agency_fee', 'Agency fee'], ['legal_fee', 'Legal fee'], ['survey_fee', 'Survey fee']] as const).map(([key, label]) => <Field key={key} label={label}><input type="number" min={0} value={property[key] ?? ''} onChange={(e) => setProperty({ ...property, [key]: e.target.value ? Number(e.target.value) : undefined })} className="input" /></Field>)}
             </div>
+            <div className="mt-3">
+              <Field label="Property pictures" hint="JPG, PNG or WebP · up to 5 MB each. Stored privately.">
+                <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-dashed bg-paper px-3 py-3">
+                  <span className="grid h-9 w-9 place-items-center rounded-full bg-emerald-soft text-emerald"><ImagePlus className="h-4 w-4" /></span>
+                  <span className="min-w-0 flex-1"><span className="block text-[10.5px] font-semibold">{images.length ? `${images.length} picture${images.length === 1 ? '' : 's'} selected` : 'Add pictures of the property'}</span><span className="block text-[8.5px] text-muted">{images.length ? images.map((image) => image.name).join(', ') : 'Photos help you visualise and track the goal'}</span></span>
+                  <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" onChange={(e) => setImages(Array.from(e.target.files ?? []).slice(0, 8))} />
+                </label>
+              </Field>
+            </div>
           </div>
         )}
         <Field label="Notes (optional)"><textarea rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} className="input resize-none" /></Field>
@@ -129,6 +148,9 @@ export function SavingsDetailPage() {
   const { toast } = useToast()
   const [busy, setBusy] = useState(false)
   const [contribution, setContribution] = useState({ amount: '', contributed_at: new Date().toISOString().slice(0, 10), note: '' })
+  const [imageFile, setImageFile] = useState<File | null>(null)
+  const [imageCaption, setImageCaption] = useState('')
+  const [imageBusy, setImageBusy] = useState(false)
   const { data: goal, isLoading } = useQuery({ queryKey: ['savings-goal', id], queryFn: async () => (await api.get(`/customer/savings-goals/${id}`)).data.data as SavingsGoal })
 
   if (isLoading || !goal) return <PageLoader label="Loading goal" />
@@ -141,6 +163,32 @@ export function SavingsDetailPage() {
       setContribution({ amount: '', contributed_at: new Date().toISOString().slice(0, 10), note: '' })
       await queryClient.invalidateQueries({ queryKey: ['savings-goal', id] })
     } catch (error) { toast(apiErrorMessage(error), 'error') } finally { setBusy(false) }
+  }
+
+  const uploadImage = async (event: FormEvent) => {
+    event.preventDefault()
+    if (!imageFile) return
+    setImageBusy(true)
+    const body = new FormData()
+    body.append('image', imageFile)
+    if (imageCaption) body.append('caption', imageCaption)
+    try {
+      await api.post(`/customer/savings-goals/${goal.id}/images`, body)
+      toast('Property picture added.', 'success')
+      setImageFile(null); setImageCaption('')
+      await queryClient.invalidateQueries({ queryKey: ['savings-goal', id] })
+      await queryClient.invalidateQueries({ queryKey: ['savings-goals'] })
+    } catch (error) { toast(apiErrorMessage(error), 'error') } finally { setImageBusy(false) }
+  }
+
+  const removeImage = async (imageId: number) => {
+    setImageBusy(true)
+    try {
+      await api.delete(`/customer/savings-goals/${goal.id}/images/${imageId}`)
+      toast('Property picture removed.', 'success')
+      await queryClient.invalidateQueries({ queryKey: ['savings-goal', id] })
+      await queryClient.invalidateQueries({ queryKey: ['savings-goals'] })
+    } catch (error) { toast(apiErrorMessage(error), 'error') } finally { setImageBusy(false) }
   }
 
   const changeStatus = async (status: string) => {
@@ -172,6 +220,32 @@ export function SavingsDetailPage() {
               <div className="mt-4 grid gap-2 sm:grid-cols-2">{[['Property type', titleCase(goal.property_details.property_type ?? '—')], ['Location', goal.property_details.location ?? '—'], ['Estimated cost', goal.property_details.estimated_cost ? money(goal.property_details.estimated_cost) : '—'], ['Agency fee', goal.property_details.agency_fee ? money(goal.property_details.agency_fee) : '—'], ['Legal fee', goal.property_details.legal_fee ? money(goal.property_details.legal_fee) : '—'], ['Survey fee', goal.property_details.survey_fee ? money(goal.property_details.survey_fee) : '—']].map(([label, value]) => <div key={label} className="flex justify-between border-b py-2 text-[10.5px] last:border-0"><span className="text-muted">{label}</span><span className="font-semibold">{value}</span></div>)}</div>
             </div>
           )}
+
+          <div className="surface p-5">
+            <div className="flex items-center justify-between"><p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.13em]"><ImagePlus className="h-3.5 w-3.5 text-emerald" /> Property pictures</p><span className="text-[9px] text-muted">{goal.images?.length ?? 0} saved</span></div>
+            {goal.images?.length ? (
+              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {goal.images.map((image) => (
+                  <figure key={image.id} className="group relative overflow-hidden rounded-lg border bg-cream">
+                    <img src={`${apiBaseUrl}${image.url}`} alt={image.caption ?? goal.name} className="aspect-[4/3] w-full object-cover transition group-hover:scale-[1.02]" />
+                    <figcaption className="truncate px-2.5 py-2 text-[8.5px] text-muted">{image.caption ?? image.original_name}</figcaption>
+                    <button onClick={() => void removeImage(image.id)} disabled={imageBusy} className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-white/90 text-danger shadow-sm" aria-label="Remove picture"><Trash2 className="h-3 w-3" /></button>
+                  </figure>
+                ))}
+              </div>
+            ) : <p className="mt-3 rounded-lg bg-cream px-3 py-2 text-[9.5px] text-muted">No property pictures yet. Add a photo of the land, house or building project.</p>}
+            <form onSubmit={uploadImage} className="mt-4 space-y-2.5 border-t pt-4">
+              <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-dashed bg-cream/40 px-3 py-2.5">
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-emerald-soft text-emerald"><ImagePlus className="h-3.5 w-3.5" /></span>
+                <span className="min-w-0 flex-1"><span className="block text-[10px] font-semibold">{imageFile ? imageFile.name : 'Add a property picture'}</span><span className="block text-[8px] text-muted">JPG, PNG or WebP · max 5 MB</span></span>
+                <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => setImageFile(e.target.files?.[0] ?? null)} />
+              </label>
+              <div className="flex gap-2">
+                <input value={imageCaption} onChange={(e) => setImageCaption(e.target.value)} className="input !py-2 !text-[10px]" placeholder="Caption (optional)" maxLength={120} />
+                <button className="btn-dark shrink-0 !px-3 !py-2 !text-[10px]" disabled={!imageFile || imageBusy}>{imageBusy ? <Spinner /> : 'Add'}</button>
+              </div>
+            </form>
+          </div>
 
           <div className="surface overflow-hidden">
             <div className="flex items-center justify-between border-b px-5 py-4"><p className="text-[11px] font-bold uppercase tracking-[0.13em]">Contribution plan</p><span className="text-[9px] text-muted">{goal.contributions?.length ?? 0} entries</span></div>

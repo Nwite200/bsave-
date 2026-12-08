@@ -292,7 +292,18 @@ export interface SavingsGoal {
   progress_percent: number
   suggested_contribution: string
   contributions?: SavingsContribution[]
+  images?: SavingsGoalImage[]
   planner_only: boolean
+}
+
+export interface SavingsGoalImage {
+  id: number
+  caption?: string | null
+  original_name: string
+  mime_type: string
+  size: number
+  url: string
+  created_at?: string | null
 }
 
 export interface SavingsContribution {
