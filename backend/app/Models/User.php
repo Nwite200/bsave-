@@ -15,7 +15,7 @@ class User extends Authenticatable
         'staff_code', 'status', 'two_factor_enabled',
     ];
 
-    protected $hidden = ['password', 'remember_token', 'two_factor_secret'];
+    protected $hidden = ['password', 'transaction_pin_hash', 'remember_token', 'two_factor_secret'];
 
     protected function casts(): array
     {

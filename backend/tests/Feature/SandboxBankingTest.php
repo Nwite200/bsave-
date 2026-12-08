@@ -7,6 +7,7 @@ use App\Models\SandboxAccount;
 use App\Services\BankLedgerService;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -24,6 +25,9 @@ class SandboxBankingTest extends TestCase
         $this->seed();
         $this->customerUser = User::where('email', 'customer@budgets.ng')->firstOrFail();
         $this->recipientUser = User::where('email', 'chinedu@example.ng')->firstOrFail();
+        foreach ([$this->customerUser, $this->recipientUser] as $user) {
+            $user->forceFill(['transaction_pin_hash' => Hash::make('2580'), 'transaction_pin_set_at' => now()])->save();
+        }
     }
 
     public function test_dashboard_creates_a_labelled_sandbox_account(): void
@@ -63,6 +67,7 @@ class SandboxBankingTest extends TestCase
             'amount' => 5000,
             'destination' => 'Sandbox ATM',
             'idempotency_key' => 'withdraw-'.Str::uuid(),
+            'transaction_pin' => '2580',
         ])->assertStatus(422)->assertJsonValidationErrors('amount');
     }
 
@@ -71,6 +76,7 @@ class SandboxBankingTest extends TestCase
         $this->actingAs($this->customerUser)->postJson('/api/customer/banking/deposit', [
             'amount' => 10000,
             'idempotency_key' => 'fund-'.Str::uuid(),
+            'transaction_pin' => '2580',
         ])->assertCreated();
 
         $recipientNumber = $this->actingAs($this->recipientUser)->getJson('/api/customer/banking')
@@ -80,6 +86,7 @@ class SandboxBankingTest extends TestCase
             'account_number' => $recipientNumber,
             'amount' => 4000,
             'idempotency_key' => 'transfer-'.Str::uuid(),
+            'transaction_pin' => '2580',
             'save_beneficiary' => true,
         ])->assertCreated()->assertJsonPath('data.account.ledger_balance', '6000.00');
 
@@ -97,6 +104,7 @@ class SandboxBankingTest extends TestCase
         $this->actingAs($this->customerUser)->postJson('/api/customer/banking/deposit', [
             'amount' => 30000,
             'idempotency_key' => 'savings-fund-'.Str::uuid(),
+            'transaction_pin' => '2580',
         ])->assertCreated();
 
         $goal = Customer::where('user_id', $this->customerUser->id)->firstOrFail()->savingsGoals()->firstOrFail();
@@ -104,6 +112,7 @@ class SandboxBankingTest extends TestCase
         $this->actingAs($this->customerUser)->postJson("/api/customer/banking/savings-goals/{$goal->id}/fund", [
             'amount' => 12000,
             'idempotency_key' => 'goal-'.Str::uuid(),
+            'transaction_pin' => '2580',
         ])->assertCreated()->assertJsonPath('data.goal.sandbox_balance', '12000.00');
 
         $this->actingAs($this->customerUser)->postJson("/api/customer/banking/savings-goals/{$goal->id}/withdraw", [
@@ -142,6 +151,7 @@ class SandboxBankingTest extends TestCase
         $this->actingAs($this->customerUser)->postJson('/api/customer/banking/deposit', [
             'amount' => 50000,
             'idempotency_key' => 'ledger-deposit-'.Str::uuid(),
+            'transaction_pin' => '2580',
         ])->assertCreated();
 
         $recipientNumber = $this->actingAs($this->recipientUser)->getJson('/api/customer/banking')
@@ -151,12 +161,14 @@ class SandboxBankingTest extends TestCase
             'account_number' => $recipientNumber,
             'amount' => 10000,
             'idempotency_key' => 'ledger-transfer-'.Str::uuid(),
+            'transaction_pin' => '2580',
         ])->assertCreated();
 
         $goal = Customer::where('user_id', $this->customerUser->id)->firstOrFail()->savingsGoals()->firstOrFail();
         $this->actingAs($this->customerUser)->postJson("/api/customer/banking/savings-goals/{$goal->id}/fund", [
             'amount' => 15000,
             'idempotency_key' => 'ledger-savings-'.Str::uuid(),
+            'transaction_pin' => '2580',
         ])->assertCreated();
 
         $ledger = app(BankLedgerService::class);
@@ -181,6 +193,7 @@ class SandboxBankingTest extends TestCase
         $this->actingAs($this->customerUser)->postJson('/api/customer/banking/deposit', [
             'amount' => 50000,
             'idempotency_key' => 'limit-deposit-'.Str::uuid(),
+            'transaction_pin' => '2580',
         ])->assertCreated();
 
         $account = SandboxAccount::where('customer_id', Customer::where('user_id', $this->customerUser->id)->value('id'))->firstOrFail();
@@ -190,18 +203,21 @@ class SandboxBankingTest extends TestCase
             'amount' => 20000,
             'destination' => 'Sandbox ATM',
             'idempotency_key' => 'limit-over-'.Str::uuid(),
+            'transaction_pin' => '2580',
         ])->assertStatus(422)->assertJsonValidationErrors('amount');
 
         $this->actingAs($this->customerUser)->postJson('/api/customer/banking/withdraw', [
             'amount' => 10000,
             'destination' => 'Sandbox ATM',
             'idempotency_key' => 'limit-one-'.Str::uuid(),
+            'transaction_pin' => '2580',
         ])->assertCreated();
 
         $this->actingAs($this->customerUser)->postJson('/api/customer/banking/withdraw', [
             'amount' => 10000,
             'destination' => 'Sandbox ATM',
             'idempotency_key' => 'limit-two-'.Str::uuid(),
+            'transaction_pin' => '2580',
         ])->assertStatus(422)->assertJsonValidationErrors('amount');
     }
 
@@ -210,18 +226,21 @@ class SandboxBankingTest extends TestCase
         $this->actingAs($this->customerUser)->postJson('/api/customer/banking/deposit', [
             'amount' => 10000,
             'idempotency_key' => 'stmt-deposit-'.Str::uuid(),
+            'transaction_pin' => '2580',
         ])->assertCreated();
 
         $this->actingAs($this->customerUser)->postJson('/api/customer/banking/withdraw', [
             'amount' => 2000,
             'destination' => 'Sandbox ATM',
             'idempotency_key' => 'stmt-withdraw-'.Str::uuid(),
+            'transaction_pin' => '2580',
         ])->assertCreated();
 
         $goal = Customer::where('user_id', $this->customerUser->id)->firstOrFail()->savingsGoals()->firstOrFail();
         $this->actingAs($this->customerUser)->postJson("/api/customer/banking/savings-goals/{$goal->id}/fund", [
             'amount' => 3000,
             'idempotency_key' => 'stmt-savings-'.Str::uuid(),
+            'transaction_pin' => '2580',
         ])->assertCreated();
 
         $today = now()->toDateString();
@@ -247,6 +266,7 @@ class SandboxBankingTest extends TestCase
         $this->actingAs($this->customerUser)->postJson('/api/customer/banking/deposit', [
             'amount' => 7000,
             'idempotency_key' => 'admin-tb-'.Str::uuid(),
+            'transaction_pin' => '2580',
         ])->assertCreated();
 
         $admin = User::where('email', 'admin@budgets.ng')->firstOrFail();
@@ -256,5 +276,58 @@ class SandboxBankingTest extends TestCase
             ->assertJsonPath('data.difference', '0.00');
 
         $this->actingAs($this->customerUser)->getJson('/api/admin/banking/trial-balance')->assertForbidden();
+    }
+
+    public function test_debit_requires_the_transaction_pin(): void
+    {
+        $this->actingAs($this->customerUser)->postJson('/api/customer/banking/deposit', [
+            'amount' => 5000,
+            'idempotency_key' => 'pin-deposit-'.Str::uuid(),
+        ])->assertCreated();
+
+        $missing = $this->actingAs($this->customerUser)->postJson('/api/customer/banking/withdraw', [
+            'amount' => 1000,
+            'destination' => 'Sandbox ATM',
+            'idempotency_key' => 'pin-missing-'.Str::uuid(),
+        ]);
+        $missing->assertStatus(422)->assertJsonValidationErrors('transaction_pin');
+
+        $wrong = $this->actingAs($this->customerUser)->postJson('/api/customer/banking/withdraw', [
+            'amount' => 1000,
+            'destination' => 'Sandbox ATM',
+            'idempotency_key' => 'pin-wrong-'.Str::uuid(),
+            'transaction_pin' => '0001',
+        ]);
+        $wrong->assertStatus(422)->assertJsonValidationErrors('transaction_pin');
+
+        $this->actingAs($this->customerUser)->postJson('/api/customer/banking/withdraw', [
+            'amount' => 1000,
+            'destination' => 'Sandbox ATM',
+            'idempotency_key' => 'pin-ok-'.Str::uuid(),
+            'transaction_pin' => '2580',
+        ])->assertCreated();
+    }
+
+    public function test_customer_can_set_a_transaction_pin(): void
+    {
+        $user = User::where('email', 'fatima@example.ng')->firstOrFail();
+
+        $this->actingAs($user)->postJson('/api/customer/banking/pin', [
+            'current_password' => 'BudgetS!Demo2026',
+            'pin' => '2580',
+            'pin_confirmation' => '2580',
+        ])->assertOk();
+
+        $this->assertTrue((bool) $user->fresh()->transaction_pin_hash);
+        $this->actingAs($user)->getJson('/api/customer/banking/pin')->assertOk()->assertJsonPath('data.set', true);
+    }
+
+    public function test_weak_transaction_pins_are_rejected(): void
+    {
+        $this->actingAs($this->customerUser)->postJson('/api/customer/banking/pin', [
+            'current_password' => 'BudgetS!Demo2026',
+            'pin' => '1234',
+            'pin_confirmation' => '1234',
+        ])->assertStatus(422)->assertJsonValidationErrors('pin');
     }
 }

@@ -6,13 +6,34 @@ use App\Models\Loan;
 use App\Models\SandboxBeneficiary;
 use App\Models\SavingsGoal;
 use App\Services\SandboxBankingService;
+use App\Services\TransactionPinService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SandboxBankingController extends Controller
 {
-    public function __construct(private readonly SandboxBankingService $banking) {}
+    public function __construct(
+        private readonly SandboxBankingService $banking,
+        private readonly TransactionPinService $pins,
+    ) {}
+
+    public function pinStatus(Request $request): JsonResponse
+    {
+        return response()->json(['data' => ['set' => $this->pins->isSet($request->user())]]);
+    }
+
+    public function setPin(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'current_password' => ['required', 'string'],
+            'pin' => ['required', 'digits:4', 'confirmed'],
+        ]);
+
+        $this->pins->set($request->user(), $data['current_password'], $data['pin']);
+
+        return response()->json(['message' => 'Transaction PIN set.']);
+    }
 
     public function dashboard(Request $request): JsonResponse
     {
@@ -101,7 +122,10 @@ class SandboxBankingController extends Controller
             'destination' => ['required', 'string', 'max:120'],
             'idempotency_key' => ['required', 'string', 'min:8', 'max:120'],
             'narration' => ['nullable', 'string', 'max:200'],
+            'transaction_pin' => ['nullable', 'digits:4'],
         ]);
+
+        $this->pins->verify($request->user(), $data['transaction_pin'] ?? null);
 
         $result = $this->banking->withdraw(
             $customer,
@@ -131,7 +155,10 @@ class SandboxBankingController extends Controller
             'idempotency_key' => ['required', 'string', 'min:8', 'max:120'],
             'narration' => ['nullable', 'string', 'max:200'],
             'save_beneficiary' => ['sometimes', 'boolean'],
+            'transaction_pin' => ['nullable', 'digits:4'],
         ]);
+
+        $this->pins->verify($request->user(), $data['transaction_pin'] ?? null);
 
         $result = $this->banking->transfer(
             $customer,
@@ -227,7 +254,10 @@ class SandboxBankingController extends Controller
             'amount' => ['required', 'numeric', 'gt:0', 'max:1000000'],
             'idempotency_key' => ['required', 'string', 'min:8', 'max:120'],
             'narration' => ['nullable', 'string', 'max:200'],
+            'transaction_pin' => ['nullable', 'digits:4'],
         ]);
+
+        $this->pins->verify($request->user(), $data['transaction_pin'] ?? null);
 
         $result = $this->banking->fundGoal($customer, $goal, (string) $data['amount'], $data['idempotency_key'], $data['narration'] ?? null);
 
@@ -336,7 +366,10 @@ class SandboxBankingController extends Controller
         $data = $request->validate([
             'amount' => ['required', 'numeric', 'gt:0', 'max:1000000'],
             'idempotency_key' => ['required', 'string', 'min:8', 'max:120'],
+            'transaction_pin' => ['nullable', 'digits:4'],
         ]);
+
+        $this->pins->verify($request->user(), $data['transaction_pin'] ?? null);
 
         $result = $this->banking->repayLoan($customer, $loan, (string) $data['amount'], $data['idempotency_key'], $request->user());
 
