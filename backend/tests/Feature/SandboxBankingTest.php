@@ -175,4 +175,86 @@ class SandboxBankingTest extends TestCase
         $this->assertSame(0, bccomp($savingsLiability, $savingsTotal, 2), 'Savings liability must equal funded goals.');
         $this->assertSame(0, bccomp(bcadd($walletLiability, $savingsLiability, 2), $ledger->accountBalance('1000'), 2));
     }
+
+    public function test_outbound_limits_are_enforced_server_side(): void
+    {
+        $this->actingAs($this->customerUser)->postJson('/api/customer/banking/deposit', [
+            'amount' => 50000,
+            'idempotency_key' => 'limit-deposit-'.Str::uuid(),
+        ])->assertCreated();
+
+        $account = SandboxAccount::where('customer_id', Customer::where('user_id', $this->customerUser->id)->value('id'))->firstOrFail();
+        $account->update(['per_transaction_limit' => 10000, 'daily_out_limit' => 15000, 'monthly_out_limit' => 100000]);
+
+        $this->actingAs($this->customerUser)->postJson('/api/customer/banking/withdraw', [
+            'amount' => 20000,
+            'destination' => 'Sandbox ATM',
+            'idempotency_key' => 'limit-over-'.Str::uuid(),
+        ])->assertStatus(422)->assertJsonValidationErrors('amount');
+
+        $this->actingAs($this->customerUser)->postJson('/api/customer/banking/withdraw', [
+            'amount' => 10000,
+            'destination' => 'Sandbox ATM',
+            'idempotency_key' => 'limit-one-'.Str::uuid(),
+        ])->assertCreated();
+
+        $this->actingAs($this->customerUser)->postJson('/api/customer/banking/withdraw', [
+            'amount' => 10000,
+            'destination' => 'Sandbox ATM',
+            'idempotency_key' => 'limit-two-'.Str::uuid(),
+        ])->assertStatus(422)->assertJsonValidationErrors('amount');
+    }
+
+    public function test_statement_reconciles_opening_and_closing_balances(): void
+    {
+        $this->actingAs($this->customerUser)->postJson('/api/customer/banking/deposit', [
+            'amount' => 10000,
+            'idempotency_key' => 'stmt-deposit-'.Str::uuid(),
+        ])->assertCreated();
+
+        $this->actingAs($this->customerUser)->postJson('/api/customer/banking/withdraw', [
+            'amount' => 2000,
+            'destination' => 'Sandbox ATM',
+            'idempotency_key' => 'stmt-withdraw-'.Str::uuid(),
+        ])->assertCreated();
+
+        $goal = Customer::where('user_id', $this->customerUser->id)->firstOrFail()->savingsGoals()->firstOrFail();
+        $this->actingAs($this->customerUser)->postJson("/api/customer/banking/savings-goals/{$goal->id}/fund", [
+            'amount' => 3000,
+            'idempotency_key' => 'stmt-savings-'.Str::uuid(),
+        ])->assertCreated();
+
+        $today = now()->toDateString();
+        $statement = $this->actingAs($this->customerUser)
+            ->getJson("/api/customer/banking/statement?from={$today}&to={$today}");
+
+        $statement->assertOk()
+            ->assertJsonPath('data.opening_balance', '0.00')
+            ->assertJsonPath('data.closing_balance', '5000.00')
+            ->assertJsonPath('data.total_credits', '10000.00')
+            ->assertJsonPath('data.total_debits', '5000.00');
+
+        $this->assertCount(3, $statement->json('data.transactions'));
+
+        $download = $this->actingAs($this->customerUser)
+            ->get("/api/customer/banking/statement/download?from={$today}&to={$today}");
+        $download->assertOk();
+        $this->assertStringContainsString('text/csv', (string) $download->headers->get('content-type'));
+    }
+
+    public function test_admin_can_read_the_bank_trial_balance(): void
+    {
+        $this->actingAs($this->customerUser)->postJson('/api/customer/banking/deposit', [
+            'amount' => 7000,
+            'idempotency_key' => 'admin-tb-'.Str::uuid(),
+        ])->assertCreated();
+
+        $admin = User::where('email', 'admin@budgets.ng')->firstOrFail();
+        $this->actingAs($admin)->getJson('/api/admin/banking/trial-balance')
+            ->assertOk()
+            ->assertJsonPath('data.balanced', true)
+            ->assertJsonPath('data.difference', '0.00');
+
+        $this->actingAs($this->customerUser)->getJson('/api/admin/banking/trial-balance')->assertForbidden();
+    }
 }
