@@ -2,7 +2,7 @@ import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Banknote, Check, Copy, FileText, Landmark,
-  PiggyBank, Plus, ReceiptText, Send, Wallet, X,
+  LockKeyhole, PiggyBank, Plus, ReceiptText, Send, Wallet, X,
 } from 'lucide-react'
 import { api, apiErrorMessage, downloadFile } from '../../lib/api'
 import { dateTime, money, titleCase } from '../../lib/format'
@@ -10,7 +10,7 @@ import type { SandboxDashboard, SandboxTransaction } from '../../types'
 import { Badge, Callout, EmptyState, Field, Modal, PageHeader, PageLoader, Spinner } from '../../components/UI'
 import { useToast } from '../../context/ToastContext'
 
-type Dialog = 'deposit' | 'send' | 'withdraw' | 'save' | 'repay' | null
+type Dialog = 'deposit' | 'send' | 'withdraw' | 'save' | 'repay' | 'pin' | null
 
 const newKey = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto
   ? crypto.randomUUID()
@@ -105,6 +105,7 @@ export function MoneyPage() {
           <Action icon={<ReceiptText className="h-4 w-4" />} label="Repay loan" copy="From this wallet" onClick={() => setDialog('repay')} />
           <Action icon={<ArrowLeftRight className="h-4 w-4" />} label="Beneficiaries" copy={`${data.beneficiaries.length} saved`} onClick={() => setDialog('send')} />
           <Action icon={<FileText className="h-4 w-4" />} label="Statement" copy="This month · CSV" onClick={() => void downloadFile('/customer/banking/statement/download', 'budget-s-bank-statement.csv')} />
+          <Action icon={<LockKeyhole className="h-4 w-4" />} label="Security PIN" copy="Required to move money" onClick={() => setDialog('pin')} />
         </section>
       </div>
 
@@ -159,6 +160,7 @@ export function MoneyPage() {
       <WithdrawModal open={dialog === 'withdraw'} onClose={() => setDialog(null)} onDone={refresh} />
       <SaveModal open={dialog === 'save'} onClose={() => setDialog(null)} onDone={refresh} goals={data.goals} />
       <RepayModal open={dialog === 'repay'} onClose={() => setDialog(null)} onDone={refresh} loans={data.loans} />
+      <PinModal open={dialog === 'pin'} onClose={() => setDialog(null)} />
     </div>
   )
 }
@@ -251,6 +253,7 @@ function SendModal({ open, onClose, onDone, beneficiaries }: { open: boolean; on
   const [amount, setAmount] = useState('')
   const [note, setNote] = useState('')
   const [save, setSave] = useState(true)
+  const [pin, setPin] = useState('')
   const [looking, setLooking] = useState(false)
   const { busy, error, run } = useAction(onDone, onClose, 'Sandbox transfer completed.')
 
@@ -269,7 +272,7 @@ function SendModal({ open, onClose, onDone, beneficiaries }: { open: boolean; on
   const submit = (event: FormEvent) => {
     event.preventDefault()
     void run(() => api.post('/customer/banking/transfer', {
-      account_number: accountNumber.trim(), amount, narration: note || null, save_beneficiary: save, idempotency_key: newKey(),
+      account_number: accountNumber.trim(), amount, narration: note || null, save_beneficiary: save, idempotency_key: newKey(), transaction_pin: pin,
     }))
   }
 
@@ -293,6 +296,7 @@ function SendModal({ open, onClose, onDone, beneficiaries }: { open: boolean; on
           {looking ? <span className="text-muted">Checking account…</span> : name ? <span className="flex items-center gap-1.5 font-semibold text-emerald"><Check className="h-3 w-3" /> {name}</span> : accountNumber.length >= 6 ? <span className="flex items-center gap-1.5 text-danger"><X className="h-3 w-3" /> No sandbox account found</span> : null}
         </div>
         <AmountField value={amount} onChange={setAmount} />
+        <Field label="Transaction PIN" hint="4 digits · required for every debit"><input type="password" inputMode="numeric" maxLength={4} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))} required className="input tracking-[0.4em]" placeholder="••••" /></Field>
         <Field label="Note (optional)"><input value={note} onChange={(e) => setNote(e.target.value)} className="input" placeholder="What is this for?" /></Field>
         <label className="flex items-center gap-2 text-[10px] text-muted"><input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} /> Save as beneficiary</label>
         {error && <p className="rounded-lg bg-danger/5 px-3 py-2 text-[10px] text-danger">{error}</p>}
@@ -304,10 +308,11 @@ function SendModal({ open, onClose, onDone, beneficiaries }: { open: boolean; on
 function WithdrawModal({ open, onClose, onDone }: { open: boolean; onClose: () => void; onDone: () => Promise<void> }) {
   const [amount, setAmount] = useState('')
   const [destination, setDestination] = useState('')
+  const [pin, setPin] = useState('')
   const { busy, error, run } = useAction(onDone, onClose, 'Sandbox withdrawal completed.')
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    void run(() => api.post('/customer/banking/withdraw', { amount, destination, idempotency_key: newKey() }))
+    void run(() => api.post('/customer/banking/withdraw', { amount, destination, idempotency_key: newKey(), transaction_pin: pin }))
   }
   return (
     <Modal open={open} onClose={onClose} title="Withdraw sandbox money" width="max-w-md" footer={<><button onClick={onClose} className="btn-outline">Cancel</button><button form="withdraw-form" className="btn-dark" disabled={busy}>{busy ? <Spinner /> : 'Withdraw'}</button></>}>
@@ -315,6 +320,7 @@ function WithdrawModal({ open, onClose, onDone }: { open: boolean; onClose: () =
         <p className="rounded-lg bg-cream px-3 py-2 text-[9.5px] leading-4 text-muted">Sandbox withdrawals reduce your test balance. No real bank payout occurs.</p>
         <AmountField value={amount} onChange={setAmount} />
         <Field label="Destination"><input value={destination} onChange={(e) => setDestination(e.target.value)} required className="input" placeholder="e.g. GTBank •••• 0123 (test)" /></Field>
+        <Field label="Transaction PIN"><input type="password" inputMode="numeric" maxLength={4} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))} required className="input tracking-[0.4em]" placeholder="••••" /></Field>
         {error && <p className="rounded-lg bg-danger/5 px-3 py-2 text-[10px] text-danger">{error}</p>}
       </form>
     </Modal>
@@ -325,12 +331,13 @@ function SaveModal({ open, onClose, onDone, goals }: { open: boolean; onClose: (
   const [goalId, setGoalId] = useState<string>(goals[0] ? String(goals[0].id) : '')
   const [mode, setMode] = useState<'fund' | 'withdraw'>('fund')
   const [amount, setAmount] = useState('')
+  const [pin, setPin] = useState('')
   const { busy, error, run } = useAction(onDone, onClose, 'Savings updated.')
   const goal = useMemo(() => goals.find((g) => String(g.id) === goalId), [goals, goalId])
   const submit = (event: FormEvent) => {
     event.preventDefault()
     if (!goalId) return
-    void run(() => api.post(`/customer/banking/savings-goals/${goalId}/${mode}`, { amount, idempotency_key: newKey() }))
+    void run(() => api.post(`/customer/banking/savings-goals/${goalId}/${mode}`, { amount, idempotency_key: newKey(), ...(mode === 'fund' ? { transaction_pin: pin } : {}) }))
   }
   return (
     <Modal open={open} onClose={onClose} title="Save from your wallet" width="max-w-md" footer={<><button onClick={onClose} className="btn-outline">Cancel</button><button form="save-form" className="btn-dark" disabled={busy || !goalId}>{busy ? <Spinner /> : mode === 'fund' ? 'Save' : 'Withdraw'}</button></>}>
@@ -348,6 +355,7 @@ function SaveModal({ open, onClose, onDone, goals }: { open: boolean; onClose: (
             </Field>
             {goal && <p className="text-[9px] text-muted">Currently saved: <span className="font-bold text-emerald">{money(goal.sandbox_balance)}</span> of {money(goal.target_amount)}</p>}
             <AmountField value={amount} onChange={setAmount} label={mode === 'fund' ? 'Amount to save (NGN)' : 'Amount to withdraw (NGN)'} />
+            {mode === 'fund' && <Field label="Transaction PIN"><input type="password" inputMode="numeric" maxLength={4} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))} required className="input tracking-[0.4em]" placeholder="••••" /></Field>}
           </>
         )}
         {error && <p className="rounded-lg bg-danger/5 px-3 py-2 text-[10px] text-danger">{error}</p>}
@@ -359,12 +367,13 @@ function SaveModal({ open, onClose, onDone, goals }: { open: boolean; onClose: (
 function RepayModal({ open, onClose, onDone, loans }: { open: boolean; onClose: () => void; onDone: () => Promise<void>; loans: SandboxDashboard['loans'] }) {
   const [loanId, setLoanId] = useState<string>(loans[0] ? String(loans[0].id) : '')
   const [amount, setAmount] = useState('')
+  const [pin, setPin] = useState('')
   const { busy, error, run } = useAction(onDone, onClose, 'Loan repayment confirmed.')
   const loan = useMemo(() => loans.find((l) => String(l.id) === loanId), [loans, loanId])
   const submit = (event: FormEvent) => {
     event.preventDefault()
     if (!loanId) return
-    void run(() => api.post(`/customer/banking/loans/${loanId}/repay`, { amount, idempotency_key: newKey() }))
+    void run(() => api.post(`/customer/banking/loans/${loanId}/repay`, { amount, idempotency_key: newKey(), transaction_pin: pin }))
   }
   return (
     <Modal open={open} onClose={onClose} title="Repay from wallet" width="max-w-md" footer={<><button onClick={onClose} className="btn-outline">Cancel</button><button form="repay-form" className="btn-dark" disabled={busy || !loanId}>{busy ? <Spinner /> : 'Repay'}</button></>}>
@@ -378,8 +387,41 @@ function RepayModal({ open, onClose, onDone, loans }: { open: boolean; onClose: 
             </Field>
             {loan && <p className="text-[9px] text-muted">Monthly instalment {money(loan.monthly_instalment)} · outstanding {money(loan.outstanding_balance)}</p>}
             <AmountField value={amount} onChange={setAmount} label="Repayment amount (NGN)" />
+            <Field label="Transaction PIN"><input type="password" inputMode="numeric" maxLength={4} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))} required className="input tracking-[0.4em]" placeholder="••••" /></Field>
           </>
         )}
+        {error && <p className="rounded-lg bg-danger/5 px-3 py-2 text-[10px] text-danger">{error}</p>}
+      </form>
+    </Modal>
+  )
+}
+
+
+function PinModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { toast } = useToast()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [form, setForm] = useState({ current_password: '', pin: '', pin_confirmation: '' })
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault(); setBusy(true); setError('')
+    try {
+      await api.post('/customer/banking/pin', form)
+      toast('Transaction PIN saved.', 'success')
+      setForm({ current_password: '', pin: '', pin_confirmation: '' })
+      onClose()
+    } catch (err) { setError(apiErrorMessage(err)) } finally { setBusy(false) }
+  }
+
+  return (
+    <Modal open={open} onClose={onClose} title="Transaction PIN" width="max-w-md" footer={<><button onClick={onClose} className="btn-outline">Cancel</button><button form="pin-form" className="btn-dark" disabled={busy}>{busy ? <Spinner /> : 'Save PIN'}</button></>}>
+      <form id="pin-form" onSubmit={submit} className="space-y-3.5">
+        <p className="rounded-lg bg-cream px-3 py-2 text-[9.5px] leading-4 text-muted">The PIN is required for transfers, withdrawals, savings funding and loan repayment. It is hashed and never shown again.</p>
+        <Field label="Account password"><input type="password" value={form.current_password} onChange={(e) => setForm({ ...form, current_password: e.target.value })} required className="input" autoComplete="current-password" /></Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="New PIN"><input type="password" inputMode="numeric" maxLength={4} value={form.pin} onChange={(e) => setForm({ ...form, pin: e.target.value.replace(/\D/g, '').slice(0, 4) })} required className="input tracking-[0.4em]" placeholder="••••" /></Field>
+          <Field label="Confirm PIN"><input type="password" inputMode="numeric" maxLength={4} value={form.pin_confirmation} onChange={(e) => setForm({ ...form, pin_confirmation: e.target.value.replace(/\D/g, '').slice(0, 4) })} required className="input tracking-[0.4em]" placeholder="••••" /></Field>
+        </div>
         {error && <p className="rounded-lg bg-danger/5 px-3 py-2 text-[10px] text-danger">{error}</p>}
       </form>
     </Modal>

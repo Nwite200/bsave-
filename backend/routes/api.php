@@ -134,6 +134,8 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/transactions', [SandboxBankingController::class, 'transactions']);
             Route::get('/statement', [SandboxBankingController::class, 'statement']);
             Route::get('/statement/download', [SandboxBankingController::class, 'statementDownload']);
+            Route::get('/pin', [SandboxBankingController::class, 'pinStatus']);
+            Route::post('/pin', [SandboxBankingController::class, 'setPin'])->middleware('throttle:10,1');
             Route::post('/deposit', [SandboxBankingController::class, 'deposit']);
             Route::post('/withdraw', [SandboxBankingController::class, 'withdraw']);
             Route::post('/transfer', [SandboxBankingController::class, 'transfer']);
