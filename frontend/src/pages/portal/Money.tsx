@@ -88,6 +88,7 @@ export function MoneyPage() {
               {copied ? <Check className="h-3 w-3 text-emerald" /> : <Copy className="h-3 w-3" />}
             </button>
             <p className="mt-1 text-[9px] text-white/35">{data.account.account_name} · {data.account.reference}</p>
+            {data.account.daily_out_limit && <p className="mt-2 text-[8.5px] text-white/35">Limits: {money(data.account.per_transaction_limit)} per transaction · {money(data.account.daily_out_limit)} daily</p>}
 
             <div className="mt-5 grid grid-cols-3 gap-2 border-t border-white/10 pt-4 text-[9px]">
               <div><p className="text-white/40">Money in · month</p><p className="mt-1 text-[12px] font-bold text-emerald">{money(data.month.money_in)}</p></div>

@@ -40,6 +40,7 @@ const groups: NavGroup[] = [
     { to: '/admin/insurance', label: 'Insurance', icon: ClipboardCheck, permission: 'insurance.view' },
   ] },
   { label: 'Finance', items: [
+    { to: '/admin/banking', label: 'Banking operations', icon: Landmark, permission: 'reports.view' },
     { to: '/admin/reports', label: 'Reports', icon: BookOpenCheck, permission: 'reports.view' },
   ] },
   { label: 'Control', items: [

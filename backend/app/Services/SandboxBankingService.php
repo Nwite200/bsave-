@@ -523,6 +523,10 @@ class SandboxBankingService
             'available_balance' => $account->available_balance,
             'status' => $account->status,
             'is_sandbox' => true,
+            'tier' => $account->tier,
+            'per_transaction_limit' => $account->per_transaction_limit,
+            'daily_out_limit' => $account->daily_out_limit,
+            'monthly_out_limit' => $account->monthly_out_limit,
         ];
     }
 
