@@ -34,6 +34,11 @@ class SavingsGoal extends Model
         return $this->hasMany(SavingsContribution::class)->latest('contributed_at');
     }
 
+    public function images()
+    {
+        return $this->hasMany(SavingsGoalImage::class)->orderBy('sort_order')->orderBy('id');
+    }
+
     public function plannedTotal(): string
     {
         $total = '0.00';

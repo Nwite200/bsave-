@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class SandboxTransaction extends Model
 {
     protected $fillable = [
-        'account_id', 'reference', 'idempotency_key', 'type', 'direction',
+        'account_id', 'bank_journal_entry_id', 'reference', 'idempotency_key', 'type', 'direction',
         'amount', 'fee', 'balance_after', 'status', 'counterparty_account_id',
         'counterparty_name', 'counterparty_account_number', 'narration', 'metadata',
     ];

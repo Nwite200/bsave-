@@ -4,11 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\SavingsContribution;
 use App\Models\SavingsGoal;
+use App\Models\SavingsGoalImage;
 use App\Services\AuditLogger;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -19,7 +21,7 @@ class SavingsGoalController extends Controller
     public function index(Request $request): JsonResponse
     {
         $goals = $request->user()->customer->savingsGoals()
-            ->with('contributions')->latest()->get()
+            ->with(['contributions', 'images'])->latest()->get()
             ->map(fn (SavingsGoal $goal) => $this->present($goal));
 
         return response()->json(['data' => $goals]);
@@ -54,7 +56,7 @@ class SavingsGoalController extends Controller
 
         return response()->json([
             'message' => 'Goal created. This is a planning tool — no money has been collected.',
-            'data' => $this->present($goal->load('contributions')),
+            'data' => $this->present($goal->load(['contributions', 'images'])),
         ], 201);
     }
 
@@ -62,7 +64,7 @@ class SavingsGoalController extends Controller
     {
         $this->authorise($request, $goal);
 
-        return response()->json(['data' => $this->present($goal->load('contributions'))]);
+        return response()->json(['data' => $this->present($goal->load(['contributions', 'images']))]);
     }
 
     public function update(Request $request, SavingsGoal $goal): JsonResponse
@@ -72,7 +74,7 @@ class SavingsGoalController extends Controller
         $goal->update($data);
         $this->audit->record('savings_goal.updated', "Savings goal {$goal->reference} updated", $goal);
 
-        return response()->json(['message' => 'Goal updated.', 'data' => $this->present($goal->fresh()->load('contributions'))]);
+        return response()->json(['message' => 'Goal updated.', 'data' => $this->present($goal->fresh()->load(['contributions', 'images']))]);
     }
 
     public function status(Request $request, SavingsGoal $goal): JsonResponse
@@ -86,7 +88,7 @@ class SavingsGoalController extends Controller
         ]);
         $this->audit->record('savings_goal.status_changed', "Savings goal {$goal->reference} set to {$data['status']}", $goal);
 
-        return response()->json(['message' => 'Goal status updated.', 'data' => $this->present($goal->fresh()->load('contributions'))]);
+        return response()->json(['message' => 'Goal status updated.', 'data' => $this->present($goal->fresh()->load(['contributions', 'images']))]);
     }
 
     public function contribute(Request $request, SavingsGoal $goal): JsonResponse
@@ -119,7 +121,7 @@ class SavingsGoalController extends Controller
 
         return response()->json([
             'message' => 'Contribution recorded in your plan. This does not move money; the module is not a deposit account.',
-            'data' => $this->present($goal->fresh()->load('contributions')),
+            'data' => $this->present($goal->fresh()->load(['contributions', 'images'])),
         ], 201);
     }
 
@@ -129,7 +131,60 @@ class SavingsGoalController extends Controller
         abort_unless($contribution->savings_goal_id === $goal->id, 404);
         $contribution->delete();
 
-        return response()->json(['message' => 'Plan entry removed.', 'data' => $this->present($goal->fresh()->load('contributions'))]);
+        return response()->json(['message' => 'Plan entry removed.', 'data' => $this->present($goal->fresh()->load(['contributions', 'images']))]);
+    }
+
+    public function uploadImage(Request $request, SavingsGoal $goal): JsonResponse
+    {
+        $this->authorise($request, $goal);
+        $data = $request->validate([
+            'image' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'caption' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        $file = $data['image'];
+        $path = $file->store('savings-goals/'.$goal->id, 'local');
+        $image = $goal->images()->create([
+            'path' => $path,
+            'original_name' => $file->getClientOriginalName(),
+            'mime_type' => $file->getClientMimeType(),
+            'size' => $file->getSize(),
+            'caption' => $data['caption'] ?? null,
+            'sort_order' => (int) $goal->images()->max('sort_order') + 1,
+        ]);
+
+        $this->audit->record('savings_goal.image_added', "Property image added to {$goal->reference}", $image);
+
+        return response()->json([
+            'message' => 'Property image added.',
+            'data' => $this->present($goal->fresh()->load(['contributions', 'images'])),
+        ], 201);
+    }
+
+    public function deleteImage(Request $request, SavingsGoal $goal, SavingsGoalImage $image): JsonResponse
+    {
+        $this->authorise($request, $goal);
+        abort_unless($image->savings_goal_id === $goal->id, 404);
+        Storage::disk('local')->delete($image->path);
+        $image->delete();
+        $this->audit->record('savings_goal.image_removed', "Property image removed from {$goal->reference}", $goal);
+
+        return response()->json([
+            'message' => 'Property image removed.',
+            'data' => $this->present($goal->fresh()->load(['contributions', 'images'])),
+        ]);
+    }
+
+    public function downloadImage(Request $request, SavingsGoal $goal, SavingsGoalImage $image)
+    {
+        $this->authorise($request, $goal);
+        abort_unless($image->savings_goal_id === $goal->id, 404);
+        abort_unless(Storage::disk('local')->exists($image->path), 404);
+
+        return Storage::disk('local')->response($image->path, $image->original_name, [
+            'Content-Type' => $image->mime_type,
+            'Cache-Control' => 'private, max-age=300',
+        ]);
     }
 
     public function summary(Request $request, SavingsGoal $goal): StreamedResponse
@@ -201,6 +256,15 @@ class SavingsGoalController extends Controller
             'progress_percent' => (float) $progress,
             'suggested_contribution' => $this->suggestedContribution((string) $goal->target_amount, $goal->target_date->toDateString(), $goal->contribution_frequency, $planned),
             'contributions' => $goal->contributions,
+            'images' => $goal->images->map(fn (SavingsGoalImage $image) => [
+                'id' => $image->id,
+                'caption' => $image->caption,
+                'original_name' => $image->original_name,
+                'mime_type' => $image->mime_type,
+                'size' => $image->size,
+                'url' => '/customer/savings-goals/'.$goal->id.'/images/'.$image->id,
+                'created_at' => $image->created_at?->toIso8601String(),
+            ])->all(),
             'planner_only' => $goal->sandbox_balance === '0.00',
             'disclosure' => 'Sandbox savings are test funds held in this application. They are not real deposits and are not held by a bank.',
         ];
