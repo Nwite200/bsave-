@@ -1,10 +1,10 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Banknote, Check, Copy, Landmark,
+  ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Banknote, Check, Copy, FileText, Landmark,
   PiggyBank, Plus, ReceiptText, Send, Wallet, X,
 } from 'lucide-react'
-import { api, apiErrorMessage } from '../../lib/api'
+import { api, apiErrorMessage, downloadFile } from '../../lib/api'
 import { dateTime, money, titleCase } from '../../lib/format'
 import type { SandboxDashboard, SandboxTransaction } from '../../types'
 import { Badge, Callout, EmptyState, Field, Modal, PageHeader, PageLoader, Spinner } from '../../components/UI'
@@ -104,6 +104,7 @@ export function MoneyPage() {
           <Action icon={<PiggyBank className="h-4 w-4" />} label="Save" copy="Fund a goal" onClick={() => setDialog('save')} />
           <Action icon={<ReceiptText className="h-4 w-4" />} label="Repay loan" copy="From this wallet" onClick={() => setDialog('repay')} />
           <Action icon={<ArrowLeftRight className="h-4 w-4" />} label="Beneficiaries" copy={`${data.beneficiaries.length} saved`} onClick={() => setDialog('send')} />
+          <Action icon={<FileText className="h-4 w-4" />} label="Statement" copy="This month · CSV" onClick={() => void downloadFile('/customer/banking/statement/download', 'budget-s-bank-statement.csv')} />
         </section>
       </div>
 

@@ -43,9 +43,13 @@ A sandbox banking slice is implemented in the Laravel/React application:
 
 - per-customer sandbox account with an unmistakable `SBX...` account number,
 - test deposits, withdrawals, internal transfers and beneficiaries,
-- savings goals funded from the sandbox wallet,
+- savings goals funded from the sandbox wallet, with private property photos,
 - loan repayment from the sandbox wallet,
-- idempotent writes and customer isolation,
+- double-entry journal postings for every wallet movement,
+- per-transaction, daily and monthly outbound limits,
+- account statements and CSV download,
+- admin trial balance, account and transaction reads,
+- idempotent writes, row locking and customer isolation,
 - production hard-disabled.
 
 ## What must not happen next

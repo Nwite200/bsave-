@@ -74,6 +74,11 @@ class SandboxBankingService
                 ?? $this->accountFor($customer);
             $account = SandboxAccount::whereKey($account->id)->lockForUpdate()->firstOrFail();
 
+            $raced = SandboxTransaction::where('idempotency_key', $idempotencyKey)->first();
+            if ($raced) {
+                return ['transaction' => $raced, 'was_existing' => true];
+            }
+
             $next = bcadd((string) $account->ledger_balance, $amount, 2);
             if (bccomp($next, (string) config('banking.sandbox.max_balance', '5000000.00'), 2) === 1) {
                 throw ValidationException::withMessages(['amount' => 'This sandbox account has reached its test funding limit.']);
@@ -122,8 +127,14 @@ class SandboxBankingService
 
             $account = $this->accountFor($customer);
             $account = SandboxAccount::whereKey($account->id)->lockForUpdate()->firstOrFail();
-            $this->assertFunds($account, $amount);
 
+            $raced = SandboxTransaction::where('idempotency_key', $idempotencyKey)->first();
+            if ($raced) {
+                return ['transaction' => $raced, 'was_existing' => true];
+            }
+
+            $this->assertFunds($account, $amount);
+            $this->assertWithinLimits($account, $amount);
             $next = bcsub((string) $account->ledger_balance, $amount, 2);
             $account->update(['ledger_balance' => $next, 'available_balance' => $next]);
 
@@ -184,7 +195,13 @@ class SandboxBankingService
             $sender = $locked[$sender->id];
             $recipient = $locked[$recipient->id];
 
+            $raced = SandboxTransaction::where('idempotency_key', $idempotencyKey.':out')->first();
+            if ($raced) {
+                return ['transaction' => $raced, 'was_existing' => true];
+            }
+
             $this->assertFunds($sender, $amount);
+            $this->assertWithinLimits($sender, $amount);
 
             $senderNext = bcsub((string) $sender->ledger_balance, $amount, 2);
             $recipientNext = bcadd((string) $recipient->ledger_balance, $amount, 2);
@@ -249,8 +266,14 @@ class SandboxBankingService
             $account = $this->accountFor($customer);
             $account = SandboxAccount::whereKey($account->id)->lockForUpdate()->firstOrFail();
             $goal = SavingsGoal::whereKey($goal->id)->lockForUpdate()->firstOrFail();
-            $this->assertFunds($account, $amount);
 
+            $raced = SandboxTransaction::where('idempotency_key', $idempotencyKey.':savings')->first();
+            if ($raced) {
+                return ['transaction' => $raced, 'was_existing' => true];
+            }
+
+            $this->assertFunds($account, $amount);
+            $this->assertWithinLimits($account, $amount);
             $next = bcsub((string) $account->ledger_balance, $amount, 2);
             $account->update(['ledger_balance' => $next, 'available_balance' => $next]);
             $goal->increment('sandbox_balance', (float) $amount);
@@ -312,6 +335,11 @@ class SandboxBankingService
             $account = $this->accountFor($customer);
             $account = SandboxAccount::whereKey($account->id)->lockForUpdate()->firstOrFail();
 
+            $raced = SandboxTransaction::where('idempotency_key', $idempotencyKey.':savings_out')->first();
+            if ($raced) {
+                return ['transaction' => $raced, 'was_existing' => true];
+            }
+
             $next = bcadd((string) $account->ledger_balance, $amount, 2);
             $account->update(['ledger_balance' => $next, 'available_balance' => $next]);
             $goal->decrement('sandbox_balance', (float) $amount);
@@ -367,8 +395,14 @@ class SandboxBankingService
 
             $account = $this->accountFor($customer);
             $account = SandboxAccount::whereKey($account->id)->lockForUpdate()->firstOrFail();
-            $this->assertFunds($account, $amount);
 
+            $raced = SandboxTransaction::where('idempotency_key', $idempotencyKey)->first();
+            if ($raced) {
+                return ['transaction' => $raced, 'was_existing' => true];
+            }
+
+            $this->assertFunds($account, $amount);
+            $this->assertWithinLimits($account, $amount);
             $next = bcsub((string) $account->ledger_balance, $amount, 2);
             $account->update(['ledger_balance' => $next, 'available_balance' => $next]);
 
@@ -412,6 +446,45 @@ class SandboxBankingService
                 'payment' => $result['payment'],
             ];
         });
+    }
+
+    public function statement(Customer $customer, string $from, string $to): array
+    {
+        $this->assertEnabled();
+        $account = $this->accountFor($customer);
+        $start = \Carbon\CarbonImmutable::parse($from)->startOfDay();
+        $end = \Carbon\CarbonImmutable::parse($to)->endOfDay();
+
+        $transactions = $account->transactions()
+            ->whereBetween('created_at', [$start, $end])
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->get();
+
+        $credits = '0.00';
+        $debits = '0.00';
+        foreach ($transactions as $transaction) {
+            if ($transaction->direction === 'credit') {
+                $credits = bcadd($credits, (string) $transaction->amount, 2);
+            } else {
+                $debits = bcadd($debits, (string) $transaction->amount, 2);
+            }
+        }
+
+        $closing = (string) $account->ledger_balance;
+        $opening = bcsub(bcadd($closing, $debits, 2), $credits, 2);
+
+        return [
+            'account' => $this->presentAccount($account),
+            'from' => $start->toDateString(),
+            'to' => $end->toDateString(),
+            'opening_balance' => $opening,
+            'closing_balance' => $closing,
+            'total_credits' => $credits,
+            'total_debits' => $debits,
+            'transactions' => $transactions->map(fn (SandboxTransaction $transaction) => $this->presentTransaction($transaction))->all(),
+            'disclosure' => 'Sandbox statement. Not a bank statement and not a partner-confirmed record.',
+        ];
     }
 
     public function summary(Customer $customer): array
@@ -538,6 +611,40 @@ class SandboxBankingService
     {
         if (bccomp($amount, $max, 2) === 1) {
             throw ValidationException::withMessages([$field => 'The sandbox limit for a single transaction is ₦'.number_format((float) $max, 2).'.']);
+        }
+    }
+
+    /**
+     * Enforce per-transaction, daily and monthly outbound limits at the service
+     * layer. Limits are account configuration, not client-side copy.
+     */
+    private function assertWithinLimits(SandboxAccount $account, string $amount): void
+    {
+        if (bccomp($amount, (string) $account->per_transaction_limit, 2) === 1) {
+            throw ValidationException::withMessages([
+                'amount' => 'This exceeds the per-transaction limit of ₦'.number_format((float) $account->per_transaction_limit, 2).'.',
+            ]);
+        }
+
+        $outboundTypes = ['withdrawal', 'transfer_out', 'savings_in', 'loan_repayment'];
+        $today = (string) $account->transactions()
+            ->whereIn('type', $outboundTypes)
+            ->where('created_at', '>=', now()->startOfDay())
+            ->sum('amount');
+        if (bccomp(bcadd($today, $amount, 2), (string) $account->daily_out_limit, 2) === 1) {
+            throw ValidationException::withMessages([
+                'amount' => 'This exceeds the remaining daily limit of ₦'.number_format((float) bcsub((string) $account->daily_out_limit, $today, 2), 2).'.',
+            ]);
+        }
+
+        $month = (string) $account->transactions()
+            ->whereIn('type', $outboundTypes)
+            ->where('created_at', '>=', now()->startOfMonth())
+            ->sum('amount');
+        if (bccomp(bcadd($month, $amount, 2), (string) $account->monthly_out_limit, 2) === 1) {
+            throw ValidationException::withMessages([
+                'amount' => 'This exceeds the remaining monthly limit of ₦'.number_format((float) bcsub((string) $account->monthly_out_limit, $month, 2), 2).'.',
+            ]);
         }
     }
 

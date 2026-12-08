@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminApplicationController;
+use App\Http\Controllers\Admin\AdminBankingController;
 use App\Http\Controllers\Admin\AdminAuditController;
 use App\Http\Controllers\Admin\AdminAuditController as AuditController;
 use App\Http\Controllers\Admin\AdminCollectionsController;
@@ -131,6 +132,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::prefix('banking')->group(function () {
             Route::get('/', [SandboxBankingController::class, 'dashboard']);
             Route::get('/transactions', [SandboxBankingController::class, 'transactions']);
+            Route::get('/statement', [SandboxBankingController::class, 'statement']);
+            Route::get('/statement/download', [SandboxBankingController::class, 'statementDownload']);
             Route::post('/deposit', [SandboxBankingController::class, 'deposit']);
             Route::post('/withdraw', [SandboxBankingController::class, 'withdraw']);
             Route::post('/transfer', [SandboxBankingController::class, 'transfer']);
@@ -191,6 +194,10 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::get('/guarantors', [AdminGuarantorController::class, 'index'])->middleware('permission:guarantors.manage');
         Route::post('/guarantors/{guarantor}/review', [AdminGuarantorController::class, 'review'])->middleware('permission:guarantors.manage');
+
+        Route::get('/banking/accounts', [AdminBankingController::class, 'accounts'])->middleware('permission:reports.view');
+        Route::get('/banking/transactions', [AdminBankingController::class, 'transactions'])->middleware('permission:reports.view');
+        Route::get('/banking/trial-balance', [AdminBankingController::class, 'trialBalance'])->middleware('permission:reports.view');
 
         Route::get('/reports/portfolio', [AdminReportController::class, 'portfolio'])->middleware('permission:reports.view');
         Route::get('/reports/collections', [AdminReportController::class, 'collections'])->middleware('permission:reports.view');

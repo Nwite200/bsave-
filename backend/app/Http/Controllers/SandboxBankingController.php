@@ -8,6 +8,7 @@ use App\Models\SavingsGoal;
 use App\Services\SandboxBankingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SandboxBankingController extends Controller
 {
@@ -267,6 +268,64 @@ class SandboxBankingController extends Controller
                 ],
             ],
         ], $result['was_existing'] ? 200 : 201);
+    }
+
+    public function statement(Request $request): JsonResponse
+    {
+        $customer = $request->user()->customer;
+        abort_unless($customer, 403);
+        $data = $request->validate([
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
+        ]);
+
+        $from = $data['from'] ?? now()->startOfMonth()->toDateString();
+        $to = $data['to'] ?? now()->toDateString();
+
+        return response()->json(['data' => $this->banking->statement($customer, $from, $to)]);
+    }
+
+    public function statementDownload(Request $request): StreamedResponse
+    {
+        $customer = $request->user()->customer;
+        abort_unless($customer, 403);
+        $data = $request->validate([
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
+        ]);
+
+        $from = $data['from'] ?? now()->startOfMonth()->toDateString();
+        $to = $data['to'] ?? now()->toDateString();
+        $statement = $this->banking->statement($customer, $from, $to);
+
+        return response()->streamDownload(function () use ($statement) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['Budget S Bank — Sandbox account statement']);
+            fputcsv($out, ['Account', $statement['account']['account_number']]);
+            fputcsv($out, ['Period', $statement['from'].' to '.$statement['to']]);
+            fputcsv($out, ['Opening balance', $statement['opening_balance']]);
+            fputcsv($out, ['Closing balance', $statement['closing_balance']]);
+            fputcsv($out, ['Total credits', $statement['total_credits']]);
+            fputcsv($out, ['Total debits', $statement['total_debits']]);
+            fputcsv($out, []);
+            fputcsv($out, ['Date', 'Reference', 'Type', 'Direction', 'Amount', 'Fee', 'Balance after', 'Counterparty', 'Narration']);
+            foreach ($statement['transactions'] as $transaction) {
+                fputcsv($out, [
+                    $transaction['created_at'],
+                    $transaction['reference'],
+                    $transaction['type'],
+                    $transaction['direction'],
+                    $transaction['amount'],
+                    $transaction['fee'],
+                    $transaction['balance_after'],
+                    $transaction['counterparty_name'] ?? '',
+                    $transaction['narration'] ?? '',
+                ]);
+            }
+            fclose($out);
+        }, 'budget-s-bank-statement-'.$statement['from'].'-to-'.$statement['to'].'.csv', [
+            'Content-Type' => 'text/csv',
+        ]);
     }
 
     public function repayLoan(Request $request, Loan $loan): JsonResponse
