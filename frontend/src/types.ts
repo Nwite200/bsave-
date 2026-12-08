@@ -466,6 +466,10 @@ export interface SandboxAccount {
   available_balance: string
   status: string
   is_sandbox: boolean
+  tier?: string
+  per_transaction_limit?: string
+  daily_out_limit?: string
+  monthly_out_limit?: string
 }
 
 export interface SandboxTransaction {

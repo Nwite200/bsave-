@@ -29,6 +29,7 @@ import { SavingsDetailPage, SavingsPage as PortalSavingsPage } from './pages/por
 import { NotificationsPage } from './pages/portal/Notifications'
 import { PortalSupportPage } from './pages/portal/Support'
 import { AdminDashboardPage } from './pages/admin/AdminDashboard'
+import { AdminBankingPage } from './pages/admin/Banking'
 import { AdminApplicationDetailPage, AdminApplicationsPage } from './pages/admin/Applications'
 import { AdminKycDetailPage, AdminKycPage } from './pages/admin/Kyc'
 import { AdminCustomerDetailPage, AdminCustomersPage } from './pages/admin/Customers'
@@ -124,6 +125,7 @@ export default function App() {
                 <Route path="guarantors" element={<AdminGuarantorsPage />} />
                 <Route path="deposits" element={<AdminDepositsPage />} />
                 <Route path="insurance" element={<AdminInsurancePage />} />
+                <Route path="banking" element={<AdminBankingPage />} />
                 <Route path="reports" element={<AdminReportsPage />} />
                 <Route path="communications" element={<AdminCommunicationsPage />} />
                 <Route path="support" element={<AdminSupportPage />} />
