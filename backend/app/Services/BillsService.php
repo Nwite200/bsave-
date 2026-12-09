@@ -94,10 +94,13 @@ class BillsService
         $token = $isPrepaidToken ? $this->token() : null;
         $units = $category['key'] === 'electricity' ? bcdiv($amount, self::TARIFF_PER_KWH, 1) : null;
         $planName = $plan['name'] ?? null;
+        $customerName = $this->simulatedName($provider['code'].'|'.$identifier);
+        $address = $this->simulatedAddress($category['key'], $provider['code'].'|'.$identifier);
+        $tariff = $category['key'] === 'electricity' ? self::TARIFF_PER_KWH : null;
 
         $narration = $this->narration($provider, $category, $meterType, $identifier, $planName);
 
-        return DB::transaction(function () use ($customer, $provider, $category, $identifier, $meterType, $amount, $plan, $planName, $token, $units, $narration, $idempotencyKey) {
+        return DB::transaction(function () use ($customer, $provider, $category, $identifier, $meterType, $amount, $plan, $planName, $token, $units, $narration, $idempotencyKey, $customerName, $address, $tariff) {
             $raced = BillPayment::where('customer_id', $customer->id)
                 ->where('idempotency_key', $idempotencyKey)
                 ->first();
@@ -136,7 +139,7 @@ class BillsService
                 'status' => 'completed',
                 'token' => $token,
                 'units' => $units,
-                'customer_name' => $this->simulatedName($provider['code'].'|'.$identifier),
+                'customer_name' => $customerName,
                 'narration' => $narration,
                 'metadata' => [
                     'sandbox' => true,
@@ -146,6 +149,8 @@ class BillsService
                     'meter_type' => $meterType,
                     'token' => $token,
                     'units' => $units,
+                    'address' => $address,
+                    'tariff' => $tariff,
                 ],
                 'paid_at' => now(),
             ]);
@@ -201,6 +206,8 @@ class BillsService
             'status' => $payment->status,
             'token' => $payment->token,
             'units' => $payment->units,
+            'address' => $payment->metadata['address'] ?? null,
+            'tariff' => $payment->metadata['tariff'] ?? null,
             'customer_name' => $payment->customer_name,
             'narration' => $payment->narration,
             'transaction_reference' => $payment->metadata['transaction_reference'] ?? null,

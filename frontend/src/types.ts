@@ -565,6 +565,8 @@ export interface BillPayment {
   status: string
   token?: string | null
   units?: string | null
+  address?: string | null
+  tariff?: string | null
   customer_name?: string | null
   narration?: string | null
   transaction_reference?: string | null

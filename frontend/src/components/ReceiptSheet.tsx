@@ -68,15 +68,6 @@ export function ReceiptSheet({ open, onClose, receipt }: { open: boolean; onClos
               <p className="text-[15px] font-bold leading-tight">{receipt.title}</p>
               {receipt.subtitle && <p className="mt-0.5 text-[10px] leading-4 text-muted">{receipt.subtitle}</p>}
 
-              <div className="mt-3 divide-y divide-line/70">
-                {receipt.rows.map((row) => (
-                  <div key={row.label} className="flex items-start justify-between gap-4 py-2.5">
-                    <span className="shrink-0 text-[9.5px] text-muted">{row.label}</span>
-                    <span className="min-w-0 break-words text-right text-[10.5px] font-semibold">{row.value}</span>
-                  </div>
-                ))}
-              </div>
-
               {receipt.token && (
                 <div className="mt-3 rounded-xl border border-gold/30 bg-gold-soft/70 px-3.5 py-3">
                   <div className="flex items-center justify-between gap-2">
@@ -86,9 +77,20 @@ export function ReceiptSheet({ open, onClose, receipt }: { open: boolean; onClos
                     </button>
                   </div>
                   <p className="mt-1.5 break-all font-mono text-[15px] font-bold tracking-[0.06em] text-[#5f4700]">{receipt.token}</p>
-                  {receipt.units && <p className="mt-1 text-[9px] text-[#8a6500]">{receipt.units} units</p>}
+                  {receipt.units && <p className="mt-1 text-[9px] text-[#8a6500]">{receipt.units} units · {receipt.rows.find((row) => row.label === 'Tariff')?.value ?? ''}</p>}
+                  {receipt.tokenHelp && <p className="mt-2 border-t border-gold/20 pt-2 text-[8.5px] leading-4 text-[#715200]">{receipt.tokenHelp}</p>}
                 </div>
               )}
+
+
+              <div className="mt-3 divide-y divide-line/70">
+                {receipt.rows.map((row) => (
+                  <div key={row.label} className="flex items-start justify-between gap-4 py-2.5">
+                    <span className="shrink-0 text-[9.5px] text-muted">{row.label}</span>
+                    <span className="min-w-0 break-words text-right text-[10.5px] font-semibold">{row.value}</span>
+                  </div>
+                ))}
+              </div>
 
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-[8px] text-muted">
                 <span>Ref <button onClick={() => void copy(receipt.reference, 'ref')} className="font-mono font-semibold text-ink">{receipt.reference}</button>{copied === 'ref' && <Check className="ml-1 inline h-2.5 w-2.5 text-emerald" />}</span>

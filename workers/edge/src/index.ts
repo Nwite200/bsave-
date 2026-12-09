@@ -21,6 +21,15 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
 
+    if (url.pathname === '/BudgetS-Bank-QA.apk') {
+      const asset = await env.ASSETS.fetch(request)
+      const headers = new Headers(asset.headers)
+      headers.set('Content-Type', 'application/vnd.android.package-archive')
+      headers.set('Content-Disposition', 'attachment; filename="BudgetS-Bank-QA.apk"')
+      headers.set('Cache-Control', 'no-store')
+      return new Response(asset.body, { status: asset.status, headers })
+    }
+
     if (!isProxyPath(url.pathname)) {
       return env.ASSETS.fetch(request)
     }
