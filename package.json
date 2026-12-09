@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "description": "Cloudflare static frontend shell for the existing Budget S React app",
   "scripts": {
+    "dev": "bash scripts/dev-app.sh",
     "build": "npm --prefix frontend ci && npm --prefix frontend run build",
     "deploy": "npm run build && wrangler deploy"
   },

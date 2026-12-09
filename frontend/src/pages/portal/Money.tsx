@@ -1,13 +1,17 @@
-import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Banknote, Check, Copy, FileText, Landmark,
-  LockKeyhole, PiggyBank, Plus, ReceiptText, Send, Wallet, X,
+  LockKeyhole, PiggyBank, Plus, Receipt, ReceiptText, Send, Wallet, X,
 } from 'lucide-react'
 import { api, apiErrorMessage, downloadFile } from '../../lib/api'
 import { dateTime, money, titleCase } from '../../lib/format'
 import type { SandboxDashboard, SandboxTransaction } from '../../types'
 import { Badge, Callout, EmptyState, Field, Modal, PageHeader, PageLoader, Spinner } from '../../components/UI'
+import { ReceiptSheet } from '../../components/ReceiptSheet'
+import { transactionReceipt } from '../../lib/receiptData'
+import type { ReceiptData } from '../../lib/receipt'
 import { useToast } from '../../context/ToastContext'
 
 type Dialog = 'deposit' | 'send' | 'withdraw' | 'save' | 'repay' | 'pin' | null
@@ -17,10 +21,23 @@ const newKey = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto
   : `sandbox-${Date.now()}-${Math.random().toString(16).slice(2)}`)
 
 export function MoneyPage() {
+  const navigate = useNavigate()
   const [dialog, setDialog] = useState<Dialog>(null)
   const [copied, setCopied] = useState(false)
+  const [receipt, setReceipt] = useState<ReceiptData | null>(null)
+  const [receiptOpen, setReceiptOpen] = useState(false)
   const { toast } = useToast()
   const queryClient = useQueryClient()
+  const [params, setParams] = useSearchParams()
+
+  useEffect(() => {
+    const requested = params.get('action')
+    if (requested && ['deposit', 'send', 'withdraw', 'save', 'repay', 'pin'].includes(requested)) {
+      setDialog(requested as Dialog)
+      params.delete('action')
+      setParams(params, { replace: true })
+    }
+  }, [params, setParams])
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['banking'],
@@ -98,13 +115,13 @@ export function MoneyPage() {
           </div>
         </section>
 
-        <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-2">
+        <section className="app-keep-cols grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-2">
           <Action icon={<Plus className="h-4 w-4" />} label="Add money" copy="Test funds" onClick={() => setDialog('deposit')} />
           <Action icon={<Send className="h-4 w-4" />} label="Send" copy="To a sandbox account" onClick={() => setDialog('send')} />
           <Action icon={<Banknote className="h-4 w-4" />} label="Withdraw" copy="To an external destination" onClick={() => setDialog('withdraw')} />
           <Action icon={<PiggyBank className="h-4 w-4" />} label="Save" copy="Fund a goal" onClick={() => setDialog('save')} />
           <Action icon={<ReceiptText className="h-4 w-4" />} label="Repay loan" copy="From this wallet" onClick={() => setDialog('repay')} />
-          <Action icon={<ArrowLeftRight className="h-4 w-4" />} label="Beneficiaries" copy={`${data.beneficiaries.length} saved`} onClick={() => setDialog('send')} />
+          <Action icon={<Receipt className="h-4 w-4" />} label="Pay bill" copy="Power, airtime, TV" onClick={() => navigate('/portal/bills')} />
           <Action icon={<FileText className="h-4 w-4" />} label="Statement" copy="This month · CSV" onClick={() => void downloadFile('/customer/banking/statement/download', 'budget-s-bank-statement.csv')} />
           <Action icon={<LockKeyhole className="h-4 w-4" />} label="Security PIN" copy="Required to move money" onClick={() => setDialog('pin')} />
         </section>
@@ -120,7 +137,7 @@ export function MoneyPage() {
             <div className="mt-4"><EmptyState icon={<Wallet className="h-5 w-5" />} title="No transactions yet" copy="Add sandbox funds to start testing deposits, transfers, savings and loan repayments." /></div>
           ) : (
             <ul className="mt-4 divide-y">
-              {data.recent.map((transaction) => <TransactionRow key={transaction.id} transaction={transaction} />)}
+              {data.recent.map((transaction) => <TransactionRow key={transaction.id} transaction={transaction} onSelect={() => { setReceipt(transactionReceipt(transaction)); setReceiptOpen(true) }} />)}
             </ul>
           )}
         </section>
@@ -162,6 +179,8 @@ export function MoneyPage() {
       <SaveModal open={dialog === 'save'} onClose={() => setDialog(null)} onDone={refresh} goals={data.goals} />
       <RepayModal open={dialog === 'repay'} onClose={() => setDialog(null)} onDone={refresh} loans={data.loans} />
       <PinModal open={dialog === 'pin'} onClose={() => setDialog(null)} />
+
+      <ReceiptSheet open={receiptOpen} onClose={() => setReceiptOpen(false)} receipt={receipt} />
     </div>
   )
 }
@@ -183,13 +202,14 @@ const typeMeta: Record<string, { label: string; icon: ReactNode; tone: string }>
   savings_in: { label: 'Saved to goal', icon: <PiggyBank className="h-3.5 w-3.5" />, tone: 'text-emerald' },
   savings_out: { label: 'Savings withdrawal', icon: <PiggyBank className="h-3.5 w-3.5" />, tone: 'text-gold' },
   loan_repayment: { label: 'Loan repayment', icon: <ReceiptText className="h-3.5 w-3.5" />, tone: 'text-gold' },
+  bill_payment: { label: 'Bill payment', icon: <Receipt className="h-3.5 w-3.5" />, tone: 'text-gold' },
 }
 
-function TransactionRow({ transaction }: { transaction: SandboxTransaction }) {
+function TransactionRow({ transaction, onSelect }: { transaction: SandboxTransaction; onSelect?: () => void }) {
   const meta = typeMeta[transaction.type] ?? { label: titleCase(transaction.type), icon: <ArrowLeftRight className="h-3.5 w-3.5" />, tone: 'text-muted' }
   const credit = transaction.direction === 'credit'
   return (
-    <li className="flex items-center gap-3 py-3">
+    <li className="-mx-2 flex cursor-pointer items-center gap-3 rounded-lg px-2 py-3 transition hover:bg-cream/70" onClick={onSelect}>
       <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full bg-cream ${meta.tone}`}>{meta.icon}</span>
       <div className="min-w-0 flex-1">
         <p className="truncate text-[11px] font-bold">{meta.label}</p>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Loader2, Mic, MicOff, Send, Volume2, VolumeX, X } from 'lucide-react'
+import { Loader2, MessageCircle, Mic, MicOff, Send, Volume2, VolumeX, X } from 'lucide-react'
 import { api, apiErrorMessage } from '../lib/api'
 import { cn } from '../lib/format'
 import { useAuth } from '../context/AuthContext'
@@ -37,6 +37,7 @@ export function AiAssistant() {
   const { push } = useToast()
   const location = useLocation()
   const navigate = useNavigate()
+  const inApp = location.pathname.startsWith('/portal')
   const [open, setOpen] = useState(false)
   const [messages, setMessages] = useState<Message[]>(starter)
   const [input, setInput] = useState('')
@@ -188,19 +189,27 @@ export function AiAssistant() {
 
       <button
         onClick={() => setOpen(true)}
-        className={cn('no-print fixed right-5 z-[70] flex items-center gap-2 rounded-full bg-ink py-3 pl-3 pr-3 text-white shadow-[0_18px_45px_rgba(7,40,25,0.28)] transition hover:-translate-y-0.5 hover:bg-emerald-deep sm:pr-4', aboveMobileNav ? 'bottom-24 lg:bottom-5' : 'bottom-5', open && 'hidden')}
+        style={{ right: inApp ? 'max(12px, calc(50vw - 260px + 12px))' : undefined }}
+        className={cn('no-print fixed right-5 z-[70] flex items-center justify-center gap-2 rounded-full bg-ink text-white shadow-[0_18px_45px_rgba(7,40,25,0.28)] transition hover:-translate-y-0.5 hover:bg-emerald-deep', inApp ? 'h-12 w-12 p-0' : 'py-3 pl-3 pr-3', !inApp && 'sm:pr-4', aboveMobileNav ? 'bottom-24 lg:bottom-5' : 'bottom-5', inApp && 'bottom-24 lg:bottom-24', open && 'hidden')}
         aria-label="Open Budget S Bank assistant"
       >
-        <span className="relative h-8 w-8 overflow-hidden rounded-full border border-gold/50">
-          <img src={agent.avatar} alt={agent.name} className="h-full w-full object-cover" />
-          <span className="absolute -right-0.5 -top-0.5 h-2 w-2 animate-pulse rounded-full bg-[#6ee7a8] ring-2 ring-ink" />
-        </span>
-        <span className="hidden text-[11px] font-bold uppercase tracking-[0.1em] sm:inline">Ask {agent.name}</span>
+        {inApp ? (
+          <span className="relative grid h-8 w-8 place-items-center">
+            <MessageCircle className="h-5 w-5" />
+            <span className="absolute -right-1 -top-1 h-2.5 w-2.5 animate-pulse rounded-full bg-[#6ee7a8] ring-2 ring-ink" />
+          </span>
+        ) : (
+          <span className="relative h-8 w-8 overflow-hidden rounded-full border border-gold/50">
+            <img src={agent.avatar} alt={agent.name} className="h-full w-full object-cover" />
+            <span className="absolute -right-0.5 -top-0.5 h-2 w-2 animate-pulse rounded-full bg-[#6ee7a8] ring-2 ring-ink" />
+          </span>
+        )}
+        {!inApp && <span className="hidden text-[11px] font-bold uppercase tracking-[0.1em] sm:inline">Ask {agent.name}</span>}
       </button>
 
       {open && (
-        <div className="no-print fixed inset-0 z-[100] flex items-end justify-end bg-ink/25 backdrop-blur-[2px] sm:p-5" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false) }}>
-          <div className="flex h-[92dvh] w-full flex-col overflow-hidden rounded-t-[1.5rem] border bg-paper shadow-2xl sm:h-[min(720px,88dvh)] sm:max-w-[430px] sm:rounded-[1.5rem]">
+        <div className={cn('no-print fixed inset-0 z-[100] flex items-end justify-end bg-ink/25 backdrop-blur-[2px] sm:p-5', inApp && 'justify-center')} onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false) }}>
+          <div className={cn('flex h-[92dvh] w-full flex-col overflow-hidden rounded-t-[1.5rem] border bg-paper shadow-2xl sm:h-[min(720px,88dvh)] sm:max-w-[430px] sm:rounded-[1.5rem]', inApp && 'sm:max-w-[500px]')}>
             <div className="flex items-center justify-between border-b bg-ink px-5 py-4 text-white">
               <div className="flex items-center gap-3">
                 <img src={agent.avatar} alt={agent.name} className="h-9 w-9 rounded-full border border-gold/40 object-cover" />

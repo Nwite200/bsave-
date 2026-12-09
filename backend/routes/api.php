@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\AdminStaffController;
 use App\Http\Controllers\Admin\AdminSupportController;
 use App\Http\Controllers\AiController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BillPaymentController;
 use App\Http\Controllers\ComplaintController;
 use App\Http\Controllers\CsrfTokenController;
 use App\Http\Controllers\CustomerController;
@@ -28,6 +29,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\SandboxBankingController;
 use App\Http\Controllers\SavingsGoalController;
+use App\Http\Controllers\VirtualCardController;
 use App\Http\Controllers\VoiceController;
 use App\Http\Controllers\WebAuthnController;
 use Illuminate\Support\Facades\Route;
@@ -146,6 +148,24 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/savings-goals/{goal}/fund', [SandboxBankingController::class, 'fundGoal']);
             Route::post('/savings-goals/{goal}/withdraw', [SandboxBankingController::class, 'withdrawGoal']);
             Route::post('/loans/{loan}/repay', [SandboxBankingController::class, 'repayLoan']);
+        });
+
+        // Sandbox branded virtual cards.
+        Route::prefix('cards')->group(function () {
+            Route::get('/', [VirtualCardController::class, 'index']);
+            Route::post('/', [VirtualCardController::class, 'store'])->middleware('throttle:10,1');
+            Route::post('/{card}/details', [VirtualCardController::class, 'details'])->middleware('throttle:20,1');
+            Route::patch('/{card}', [VirtualCardController::class, 'update'])->middleware('throttle:20,1');
+            Route::delete('/{card}', [VirtualCardController::class, 'destroy'])->middleware('throttle:10,1');
+        });
+
+        // Sandbox bill payments: electricity, airtime, data, TV, internet, water and ePINs.
+        Route::prefix('bills')->group(function () {
+            Route::get('/catalog', [BillPaymentController::class, 'catalog']);
+            Route::post('/validate', [BillPaymentController::class, 'validateIdentifier'])->middleware('throttle:30,1');
+            Route::post('/pay', [BillPaymentController::class, 'pay'])->middleware('throttle:20,1');
+            Route::get('/payments', [BillPaymentController::class, 'index']);
+            Route::get('/payments/{payment}', [BillPaymentController::class, 'show']);
         });
     });
 

@@ -11,34 +11,28 @@ import { useToast } from '../../context/ToastContext'
 
 function AuthShell({ children, title, eyebrow, copy }: { children: React.ReactNode; title: string; eyebrow: string; copy: string }) {
   return (
-    <div className="grid min-h-[calc(100vh-0px)] bg-cream lg:grid-cols-[.92fr_1.08fr]">
-      <aside className="relative hidden overflow-hidden bg-ink p-10 text-white lg:flex lg:flex-col lg:justify-between">
-        <div className="absolute inset-0 paper-grid opacity-20" />
-        <div className="absolute -left-32 bottom-10 h-96 w-96 rounded-full bg-emerald/25 blur-3xl" />
-        <div className="relative"><BrandLogo to="/" variant="light" size="lg" full /></div>
-        <div className="relative max-w-md">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold">A financial operating system</p>
-          <h2 className="display mt-5 text-[3.4rem] leading-[0.92]">Clarity is<br /><span className="italic text-gold">a feature.</span></h2>
-          <p className="mt-5 text-[12.5px] leading-6 text-white/50">See the full cost. Understand the schedule. Keep control of your identity. Budget S Bank is built to make every financial decision legible.</p>
-          <div className="mt-9 grid grid-cols-2 gap-3">
-            {[['Double-entry', 'Ledger-balanced records'], ['Maker-checker', 'Independent approvals'], ['Private KYC', 'Restricted document access'], ['Audit trail', 'Every sensitive action']].map(([title, copy]) => <div key={title} className="rounded-lg border border-white/10 bg-white/[0.03] p-3"><p className="text-[10px] font-bold text-gold">{title}</p><p className="mt-1 text-[9px] text-white/40">{copy}</p></div>)}
+    <div className="auth-stage">
+      <div className="auth-shell">
+        <header className="auth-hero">
+          <div className="auth-hero-inner">
+            <Link to="/login" className="auth-brand">
+              <span className="auth-brand-plate"><img src="/brand/budget-save-mark.png" alt="" draggable={false} /></span>
+              <span>
+                <span className="auth-brand-name block">BUDGET <span>S-BANK</span></span>
+                <span className="auth-brand-sub">The money app</span>
+              </span>
+            </Link>
+            <span className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[8px] font-bold uppercase tracking-[0.14em] text-gold">
+              <span className="h-1.5 w-1.5 rounded-full bg-gold" /> {eyebrow}
+            </span>
+            <h1>{title}</h1>
+            <p>{copy}</p>
           </div>
+        </header>
+        <div className="auth-sheet">
+          <div className="animate-rise">{children}</div>
         </div>
-        <div className="relative flex items-center gap-2 text-[9px] text-white/30"><span className="h-1.5 w-1.5 rounded-full bg-gold" /> Simulation environment · live lending disabled</div>
-      </aside>
-
-      <main className="flex flex-col">
-        <div className="flex items-center justify-between border-b px-5 py-4 lg:hidden"><BrandLogo to="/" size="sm" /><Link to="/" className="inline-flex min-h-11 items-center text-[11px] font-semibold text-muted">Back home</Link></div>
-        <div className="flex flex-1 items-center justify-center px-5 py-12 sm:px-10">
-          <div className="w-full max-w-[440px] animate-rise">
-            <div className="mb-8 lg:hidden"><Badge tone="gold" dot>Simulation environment</Badge></div>
-            <p className="eyebrow">{eyebrow}</p>
-            <h1 className="display mt-3 text-[2.5rem] leading-none">{title}</h1>
-            <p className="mt-3 text-[12px] leading-6 text-muted">{copy}</p>
-            <div className="mt-8">{children}</div>
-          </div>
-        </div>
-      </main>
+      </div>
     </div>
   )
 }
@@ -48,6 +42,7 @@ export function LoginPage() {
   const { toast } = useToast()
   const navigate = useNavigate()
   const [params] = useSearchParams()
+  const { data: config } = usePublicConfig()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -57,12 +52,19 @@ export function LoginPage() {
   const [code, setCode] = useState('')
 
   const destination = (isAdmin: boolean) => params.get('next') ?? (isAdmin ? '/admin' : '/portal')
+  const showDemo = import.meta.env.DEV || Boolean(config?.regulatory.simulation_mode)
 
   useEffect(() => {
     if (user && !challenge) navigate(destination(user.is_admin), { replace: true })
   }, [user, challenge])
 
   if (user && !challenge) return null
+
+  const fillDemo = () => {
+    setEmail('customer@budgets.ng')
+    setPassword('BudgetS!Demo2026')
+    setError('')
+  }
 
   const submit = async (event: FormEvent) => {
     event.preventDefault(); setBusy(true); setError('')
@@ -89,14 +91,18 @@ export function LoginPage() {
   }
 
   return (
-    <AuthShell eyebrow={challenge ? 'Two-factor verification' : 'Welcome back'} title={challenge ? 'One more step.' : 'Sign in.'} copy={challenge ? `Enter the 10-minute code sent to ${challenge.destination ?? 'your registered destination'}.` : 'Access your applications, repayment schedule, identity vault and savings plan.'}>
+    <AuthShell
+      eyebrow={challenge ? 'Two-factor verification' : 'Welcome back'}
+      title={challenge ? 'One more step.' : 'Sign in to your money.'}
+      copy={challenge ? `Enter the 10-minute code sent to ${challenge.destination ?? 'your registered destination'}.` : 'Your wallet, loans, savings and receipts — one clean app.'}
+    >
       {challenge ? (
         <form onSubmit={submitCode} className="space-y-4">
-          <div className="grid place-items-center rounded-xl border bg-paper py-8"><KeyRound className="h-7 w-7 text-emerald" /></div>
+          <div className="grid place-items-center rounded-2xl border bg-paper py-8"><KeyRound className="h-7 w-7 text-emerald" /></div>
           <Field label="Verification code"><input value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" className="input text-center text-[22px] tracking-[0.5em]" placeholder="000000" required /></Field>
           {import.meta.env.DEV && challenge.debugCode && <Callout tone="info" title="Local development code">Use <span className="font-bold">{challenge.debugCode}</span>. This is only shown when the app runs locally.</Callout>}
           {error && <p className="text-[11px] text-danger">{error}</p>}
-          <button className="btn-dark min-h-12 w-full" disabled={busy || code.length !== 6}>{busy ? <><Spinner /> Verifying…</> : 'Verify and continue'}</button>
+          <button className="btn-primary min-h-12 w-full" disabled={busy || code.length !== 6}>{busy ? <><Spinner /> Verifying…</> : 'Verify and continue'}</button>
           <button type="button" onClick={() => setChallenge(null)} className="w-full text-center text-[10.5px] font-semibold text-muted">Use a different account</button>
         </form>
       ) : (
@@ -108,14 +114,30 @@ export function LoginPage() {
               <button type="button" onClick={() => setShowPassword((v) => !v)} className="absolute right-0 top-0 grid h-full w-11 place-items-center text-muted hover:text-ink" aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
             </div>
           </Field>
-          <div className="flex items-center justify-between"><label className="flex items-center gap-2 text-[10.5px] text-muted"><input type="checkbox" className="accent-emerald" /> Keep me signed in</label><Link to="/forgot-password" className="inline-flex min-h-11 items-center text-[10.5px] font-semibold text-emerald">Forgot password?</Link></div>
+          <div className="flex items-center justify-between">
+            <label className="flex items-center gap-2 text-[10.5px] text-muted"><input type="checkbox" className="accent-emerald" /> Keep me signed in</label>
+            <Link to="/forgot-password" className="inline-flex min-h-11 items-center text-[10.5px] font-semibold text-emerald">Forgot password?</Link>
+          </div>
           {error && <p className="rounded-lg bg-danger/5 px-3 py-2 text-[11px] text-danger">{error}</p>}
-          <button className="btn-dark min-h-12 w-full" disabled={busy}>{busy ? <><Spinner /> Signing in…</> : <>Sign in <ArrowRight className="h-3.5 w-3.5" /></>}</button>
+          <button className="btn-primary min-h-12 w-full" disabled={busy}>{busy ? <><Spinner /> Signing in…</> : <>Sign in <ArrowRight className="h-3.5 w-3.5" /></>}</button>
           <BiometricLoginButton email={email} portal="customer" />
-          <div className="relative py-2 text-center"><span className="relative z-10 bg-cream px-3 text-[9px] uppercase tracking-[0.12em] text-muted">New to Budget S Bank?</span><span className="absolute left-0 top-1/2 h-px w-full bg-line" /></div>
+
+          {showDemo && (
+            <div className="rounded-2xl border border-dashed border-emerald/30 bg-emerald-soft/50 p-3.5">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-emerald-deep">Test account</p>
+                  <p className="mt-1 font-mono text-[10px] text-ink/75">customer@budgets.ng</p>
+                  <p className="font-mono text-[10px] text-ink/75">BudgetS!Demo2026</p>
+                </div>
+                <button type="button" onClick={fillDemo} className="shrink-0 rounded-full bg-emerald px-3.5 py-2 text-[10px] font-bold text-white">Use demo</button>
+              </div>
+            </div>
+          )}
+
+          <div className="relative py-1 text-center"><span className="relative z-10 bg-cream px-3 text-[9px] uppercase tracking-[0.12em] text-muted">New here?</span><span className="absolute left-0 top-1/2 h-px w-full bg-line" /></div>
           <Link to="/register" className="btn-outline w-full">Create an account</Link>
-          <div className="flex items-center justify-center gap-2 pt-2 text-[9px] text-muted"><LockKeyhole className="h-3 w-3" /> Session-protected · CSRF shielded · rate limited</div>
-          <div className="text-center text-[9.5px] text-muted">Staff member? <Link to="/staff/login" className="inline-flex min-h-11 items-center font-semibold text-emerald">Use the staff sign-in</Link></div>
+          <div className="flex items-center justify-center gap-2 pt-1 text-[9px] text-muted"><LockKeyhole className="h-3 w-3" /> Session-protected · CSRF shielded · rate limited</div>
         </form>
       )}
     </AuthShell>
@@ -152,7 +174,7 @@ export function RegisterPage() {
   }
 
   return (
-    <AuthShell eyebrow="Open an account" title="Start with a clear view." copy="Create your customer profile. It takes a few minutes; KYC can be completed before or after your first application.">
+    <AuthShell eyebrow="Open an account" title="Create your account." copy="A few minutes to open your wallet. Identity checks can be completed now or after your first application.">
       <form onSubmit={submit} className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="First name"><input value={form.first_name} onChange={(e) => update('first_name', e.target.value)} className="input" required autoComplete="given-name" /></Field>
@@ -190,8 +212,8 @@ export function RegisterPage() {
           </div>
         </div>
         <div className="space-y-2.5 rounded-xl border bg-paper p-3.5">
-          <label className="flex items-start gap-2.5 text-[10.5px] leading-5 text-muted"><input type="checkbox" checked={form.terms} onChange={(e) => update('terms', e.target.checked)} className="mt-1 accent-emerald" required /> I accept the <Link to="/terms" className="font-semibold text-emerald underline">terms and conditions</Link> and understand that this is a simulation environment.</label>
-          <label className="flex items-start gap-2.5 text-[10.5px] leading-5 text-muted"><input type="checkbox" checked={form.privacy} onChange={(e) => update('privacy', e.target.checked)} className="mt-1 accent-emerald" required /> I have read the <Link to="/privacy" className="font-semibold text-emerald underline">privacy notice</Link> and consent to processing for account and KYC purposes.</label>
+          <label className="flex items-start gap-2.5 text-[10.5px] leading-5 text-muted"><input type="checkbox" checked={form.terms} onChange={(e) => update('terms', e.target.checked)} className="mt-1 accent-emerald" required /> <span>I accept the <Link to="/terms" className="font-semibold text-emerald underline">terms and conditions</Link> and understand that this is a simulation environment.</span></label>
+          <label className="flex items-start gap-2.5 text-[10.5px] leading-5 text-muted"><input type="checkbox" checked={form.privacy} onChange={(e) => update('privacy', e.target.checked)} className="mt-1 accent-emerald" required /> <span>I have read the <Link to="/privacy" className="font-semibold text-emerald underline">privacy notice</Link> and consent to processing for account and KYC purposes.</span></label>
         </div>
         {error && <p className="rounded-lg bg-danger/5 px-3 py-2 text-[11px] text-danger">{error}</p>}
         {debug && <Callout tone="info" title="Local verification code">Email verification code: <strong>{debug}</strong></Callout>}
@@ -228,7 +250,7 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <AuthShell eyebrow="Account recovery" title={step === 'done' ? 'Password updated.' : 'Reset access.'} copy="We issue a short-lived code to the registered email address. Codes are rate limited and never shown in production.">
+    <AuthShell eyebrow="Account recovery" title={step === 'done' ? 'Password updated.' : 'Reset your password.'} copy="We send a short-lived code to your registered email. Codes are rate limited and never shown in production.">
       {step === 'request' && <form onSubmit={request} className="space-y-4"><Field label="Registered email"><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="input" required /></Field>{error && <p className="text-[11px] text-danger">{error}</p>}<button className="btn-dark min-h-12 w-full" disabled={busy}>{busy ? <Spinner /> : 'Send reset code'}</button></form>}
       {step === 'reset' && <form onSubmit={reset} className="space-y-4"><Field label="Reset code"><input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} className="input text-center text-[20px] tracking-[0.4em]" inputMode="numeric" required /></Field><Field label="New password"><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="input" minLength={10} required /></Field>{debug && <Callout tone="info" title="Local development code">{debug}</Callout>}{error && <p className="text-[11px] text-danger">{error}</p>}<button className="btn-dark min-h-12 w-full" disabled={busy}>{busy ? <Spinner /> : 'Update password'}</button></form>}
       {step === 'done' && <div className="text-center"><BadgeCheck className="mx-auto h-10 w-10 text-emerald" /><p className="mt-4 text-[12px] text-muted">You can now sign in with your new password.</p><Link to="/login" className="btn-dark mt-5 w-full">Return to sign in</Link></div>}

@@ -3,12 +3,13 @@ import { cn } from '../lib/format'
 import { Capacitor } from '@capacitor/core'
 
 const REPLAY_EVENT = 'budget-s:replay-intro'
+const WORD = 'BUDGET S BANK'
 
 /**
- * Brand reveal. It runs on every full application load (not on SPA route
- * changes) and can be replayed instantly from the footer or any component
- * dispatching the replay event. Reduced-motion users see the static lockup
- * for the same duration, with no movement.
+ * Animated app launch screen. It runs on every full application load (not on
+ * SPA route changes) and can be replayed from anywhere by dispatching the
+ * replay event. The mark, wordmark, tagline, coins and loading rail all
+ * animate in sequence; reduced-motion users see the finished lockup.
  */
 export function BrandIntro() {
   const [visible, setVisible] = useState(false)
@@ -27,11 +28,11 @@ export function BrandIntro() {
     document.documentElement.classList.add('intro-active')
 
     const native = Capacitor.isNativePlatform()
-    timers.current.push(window.setTimeout(() => setLeaving(true), native ? 1550 : 2750))
+    timers.current.push(window.setTimeout(() => setLeaving(true), native ? 1700 : 2650))
     timers.current.push(window.setTimeout(() => {
       setVisible(false)
       document.documentElement.classList.remove('intro-active')
-    }, native ? 1900 : 3200))
+    }, native ? 2150 : 3220))
   }, [clearTimers])
 
   useEffect(() => {
@@ -64,31 +65,47 @@ export function BrandIntro() {
   }
 
   return (
-    <div className={cn('brand-intro', leaving && 'is-leaving')} role="status" aria-label="Budget S Bank is loading">
-      <div className="brand-intro-grid" aria-hidden="true" />
-      <div className="brand-intro-glow" aria-hidden="true" />
-      <div className="brand-intro-content">
-        <div className="brand-intro-stage">
-          <span className="brand-intro-ring" aria-hidden="true" />
-          <div className="brand-intro-logo-wrap">
-            <img src="/brand/budget-save-logo.png" alt="Budget S Bankave" className="brand-intro-logo" draggable={false} />
-            <span className="brand-intro-shimmer" aria-hidden="true" />
-          </div>
-          <span className="brand-intro-arrow" aria-hidden="true">
-            <svg viewBox="0 0 32 32" fill="none">
-              <path d="M7 24 23 8" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-              <path d="M12 7h13v13" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </span>
-          <span className="brand-intro-spark s1" aria-hidden="true" />
-          <span className="brand-intro-spark s2" aria-hidden="true" />
-          <span className="brand-intro-spark s3" aria-hidden="true" />
+    <div className={cn('app-splash', leaving && 'is-leaving')} role="status" aria-label="Budget S Bank is opening">
+      <div className="app-splash-grid" aria-hidden="true" />
+      <div className="app-splash-glow" aria-hidden="true" />
+      <span className="app-splash-orbit" aria-hidden="true" />
+      <span className="app-splash-orbit o2" aria-hidden="true" />
+
+      <span className="app-splash-coin c1" aria-hidden="true">₦</span>
+      <span className="app-splash-coin c2" aria-hidden="true">₦</span>
+      <span className="app-splash-coin c3" aria-hidden="true">₦</span>
+
+      <div className="app-splash-content">
+        <div className="app-splash-mark">
+          <img src="/brand/budget-save-mark.png" alt="" draggable={false} />
+          <span className="app-splash-shine" aria-hidden="true" />
         </div>
-        <p className="brand-intro-tagline">Plan Better. Save Smarter. Grow Financially.</p>
-        <div className="brand-intro-rule" aria-hidden="true"><span /></div>
-        <p className="brand-intro-note">A clearer financial operating system</p>
+
+        <div className="app-splash-word" aria-hidden="true">
+          {WORD.split('').map((letter, index) => {
+            if (letter === ' ') return <span key={`gap-${index}`} className="gap" style={{ animationDelay: `${0.46 + index * 0.045}s` }} />
+            return (
+              <span
+                key={`${letter}-${index}`}
+                className={cn(letter === 'S' && 'gold')}
+                style={{ animationDelay: `${0.46 + index * 0.045}s` }}
+              >
+                {letter}
+              </span>
+            )
+          })}
+        </div>
+        <span className="sr-only">Budget S Bank</span>
+
+        <p className="app-splash-tag">Banking that moves with you.</p>
+        <div className="app-splash-rule" aria-hidden="true" />
+
+        <div className="app-splash-loader" aria-hidden="true"><span /></div>
+        <p className="app-splash-note">Secured · Simulation environment</p>
       </div>
-      <button onClick={finish} className="brand-intro-skip" aria-label="Skip brand introduction">Skip intro</button>
+
+      <p className="app-splash-caption">Plan better · Save smarter · Grow steadily</p>
+      <button onClick={finish} className="app-splash-skip" aria-label="Skip animation">Skip</button>
     </div>
   )
 }

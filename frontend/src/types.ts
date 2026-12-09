@@ -499,3 +499,106 @@ export interface SandboxDashboard {
   loans: Array<{ id: number; reference: string; outstanding_balance: string; monthly_instalment: string; status: string }>
   beneficiaries: Array<{ id: number; name: string; account_number: string; bank_name: string }>
 }
+
+export interface BillPlan {
+  code: string
+  name: string
+  amount: number | string
+  validity?: string
+  description?: string
+}
+
+export interface BillProvider {
+  code: string
+  name: string
+  short: string
+  color: string
+  identifier: 'phone' | 'meter' | 'smartcard' | 'account'
+  identifier_label: string
+  amount_type: 'open' | 'plan'
+  min?: number
+  max?: number
+  meter_types?: Array<'prepaid' | 'postpaid'>
+  plans?: BillPlan[]
+  token?: boolean
+  category: string
+  category_name: string
+}
+
+export interface BillCategory {
+  key: string
+  name: string
+  icon: string
+  description: string
+  providers: BillProvider[]
+}
+
+export interface BillValidation {
+  provider_code: string
+  provider_name: string
+  category: string
+  category_name: string
+  identifier: string
+  identifier_label: string
+  meter_type?: 'prepaid' | 'postpaid' | null
+  account_name: string
+  address?: string | null
+  verified: boolean
+  sandbox: boolean
+}
+
+export interface BillPayment {
+  id: number
+  reference: string
+  provider_code: string
+  provider_name: string
+  provider_short?: string | null
+  provider_color?: string | null
+  category: string
+  identifier: string
+  identifier_label: string
+  meter_type?: string | null
+  plan_code?: string | null
+  plan_name?: string | null
+  amount: string
+  fee: string
+  status: string
+  token?: string | null
+  units?: string | null
+  customer_name?: string | null
+  narration?: string | null
+  transaction_reference?: string | null
+  paid_at?: string | null
+  created_at?: string | null
+}
+
+export interface VirtualCard {
+  id: number
+  reference: string
+  name_on_card: string
+  brand: 'visa' | 'mastercard'
+  brand_label: string
+  design: 'emerald' | 'gold' | 'ink'
+  last4: string
+  masked_number: string
+  expiry: string
+  status: 'active' | 'frozen' | 'terminated'
+  spend_limit: string
+  currency: string
+  created_at?: string | null
+}
+
+export interface VirtualCardDetails {
+  id: number
+  reference: string
+  name_on_card: string
+  number: string
+  cvv: string
+  expiry: string
+  brand: 'visa' | 'mastercard'
+  brand_label: string
+  status: string
+  spend_limit: string
+  currency: string
+  sandbox: boolean
+}

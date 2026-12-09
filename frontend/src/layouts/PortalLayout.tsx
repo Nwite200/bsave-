@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
-  Bell, ChevronDown, FileText, Landmark, LayoutDashboard, LifeBuoy, LogOut, Receipt,
-  ShieldCheck, Sparkles, Target, UserRound, Wallet,
+  Bell, ChevronLeft, CreditCard, FileText, HandCoins, House, Landmark, LifeBuoy, LogOut, PiggyBank,
+  ShieldCheck, UserRound, Wallet, X,
 } from 'lucide-react'
 import { BrandLogo } from '../components/BrandLogo'
 import { Badge } from '../components/UI'
@@ -11,26 +11,41 @@ import { useAuth } from '../context/AuthContext'
 import { api } from '../lib/api'
 import { cn, initials } from '../lib/format'
 import { AiAssistant } from '../components/AiAssistant'
-import { ScrollMotion } from '../components/ScrollMotion'
 
-const items = [
-  { to: '/portal', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/portal/money', label: 'Money', icon: Landmark },
-  { to: '/portal/applications', label: 'Applications', icon: FileText },
-  { to: '/portal/loans', label: 'My loans', icon: Wallet },
-  { to: '/portal/repayments', label: 'Repayments', icon: Receipt },
-  { to: '/portal/savings', label: 'Savings & Goals', icon: Target },
-  { to: '/portal/kyc', label: 'Identity & KYC', icon: ShieldCheck },
-  { to: '/portal/support', label: 'Support', icon: LifeBuoy },
-  { to: '/portal/notifications', label: 'Notifications', icon: Bell },
-  { to: '/portal/profile', label: 'Profile', icon: UserRound },
+const tabs = [
+  { to: '/portal', label: 'Home', icon: House, end: true },
+  { to: '/portal/money', label: 'Money', icon: Wallet },
+  { to: '/portal/loans', label: 'Loans', icon: HandCoins },
+  { to: '/portal/savings', label: 'Savings', icon: PiggyBank },
+  { to: '/portal/profile', label: 'Me', icon: UserRound },
 ]
+
+const titles: Array<[RegExp, string, string]> = [
+  [/^\/portal\/money/, 'Money', '/portal'],
+  [/^\/portal\/bills/, 'Bills & top-ups', '/portal'],
+  [/^\/portal\/cards/, 'Virtual cards', '/portal'],
+  [/^\/portal\/applications\/new/, 'New application', '/portal/applications'],
+  [/^\/portal\/applications\/[^/]+/, 'Application', '/portal/applications'],
+  [/^\/portal\/applications/, 'Applications', '/portal'],
+  [/^\/portal\/loans\/[^/]+/, 'Loan details', '/portal/loans'],
+  [/^\/portal\/loans/, 'My loans', '/portal'],
+  [/^\/portal\/repayments/, 'Repayments', '/portal'],
+  [/^\/portal\/savings\/[^/]+/, 'Savings goal', '/portal/savings'],
+  [/^\/portal\/savings/, 'Savings & goals', '/portal'],
+  [/^\/portal\/kyc/, 'Identity & KYC', '/portal'],
+  [/^\/portal\/support/, 'Support', '/portal'],
+  [/^\/portal\/notifications/, 'Notifications', '/portal'],
+  [/^\/portal\/profile/, 'Account', '/portal'],
+]
+
+const isTabRoot = (pathname: string) =>
+  ['/portal', '/portal/money', '/portal/loans', '/portal/savings', '/portal/profile'].includes(pathname)
 
 export function PortalLayout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const [profileOpen, setProfileOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
 
   const { data: notifications } = useQuery({
     queryKey: ['notifications', 'unread'],
@@ -38,85 +53,97 @@ export function PortalLayout() {
     refetchInterval: 60_000,
   })
 
+  const unread = notifications?.unread ?? 0
+  const root = isTabRoot(location.pathname)
+  const titleMatch = titles.find(([pattern]) => pattern.test(location.pathname))
+  const pageTitle = titleMatch?.[1] ?? 'Budget S'
+  const backTo = titleMatch?.[2] ?? '/portal'
+
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
+    setMenuOpen(false)
   }, [location.pathname])
 
   const signOut = async () => {
     await logout()
-    navigate('/')
+    navigate('/login', { replace: true })
   }
 
   return (
-    <div className="min-h-screen bg-cream">
-      <ScrollMotion />
-      <div className="fixed inset-y-0 left-0 z-40 hidden w-[248px] border-r bg-paper lg:flex lg:flex-col">
-        <div className="flex h-[78px] items-center border-b px-6"><BrandLogo to="/portal" size="sm" /></div>
-        <div className="flex-1 overflow-y-auto px-4 py-6">
-          <p className="mb-3 px-3 text-[9px] font-bold uppercase tracking-[0.18em] text-muted/70">Customer workspace</p>
-          <nav className="space-y-1">
-            {items.map((item) => (
-              <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => cn('flex items-center gap-3 rounded-xl px-3 py-2.5 text-[12px] font-semibold text-muted transition hover:bg-cream hover:text-ink', isActive && 'bg-emerald-soft/80 text-emerald-deep')}>
-                <item.icon className="h-4 w-4" />
-                <span className="flex-1">{item.label}</span>
-                {item.to === '/portal/notifications' && (notifications?.unread ?? 0) > 0 && <span className="rounded-full bg-gold px-1.5 py-0.5 text-[9px] font-bold text-ink">{notifications?.unread}</span>}
-              </NavLink>
-            ))}
-          </nav>
-          <div className="mt-8 rounded-xl border border-emerald/15 bg-emerald-soft/50 p-4">
-            <div className="flex items-center gap-2 text-emerald"><Sparkles className="h-4 w-4" /><p className="text-[11px] font-bold">Ask the assistant</p></div>
-            <p className="mt-1.5 text-[10.5px] leading-4 text-muted">Voice or text. Private, role-scoped and no paid AI API.</p>
-          </div>
-        </div>
-        <div className="border-t p-4">
-          <div className="mb-3 flex items-center gap-2 text-[9.5px] font-semibold text-muted"><span className="h-1.5 w-1.5 rounded-full bg-gold" /> Simulation mode</div>
-          <button onClick={() => void signOut()} className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-[11px] font-semibold text-muted transition hover:bg-cream hover:text-danger"><LogOut className="h-3.5 w-3.5" /> Sign out</button>
-        </div>
-      </div>
+    <div className="app-stage">
+      <div className="app-shell">
+        <header className="app-topbar">
+          {root ? (
+            <>
+              <BrandLogo to="/portal" size="sm" wordmark={false} />
+              <div className="min-w-0 flex-1">
+                <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-emerald">Budget S Bank</p>
+                <p className="truncate text-[12px] font-semibold text-ink/70">Good to see you, {user?.name.split(' ')[0]}</p>
+              </div>
+            </>
+          ) : (
+            <>
+              <button onClick={() => navigate(backTo)} className="app-icon-btn" aria-label="Go back"><ChevronLeft className="h-5 w-5" /></button>
+              <p className="min-w-0 flex-1 truncate text-[15px] font-bold tracking-[-0.01em]">{pageTitle}</p>
+            </>
+          )}
 
-      <div className="lg:pl-[248px]">
-        <header className="sticky top-0 z-30 flex h-[68px] items-center justify-between border-b bg-cream/92 px-4 backdrop-blur-xl sm:px-7 lg:h-[78px]">
-          <div className="lg:hidden"><BrandLogo to="/portal" size="sm" /></div>
-          <div className="hidden items-center gap-3 lg:flex">
-            <Badge tone="gold" dot>Simulation workspace</Badge>
-            <span className="text-[11px] text-muted">Live disbursement disabled</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link to="/portal/notifications" className="relative grid h-9 w-9 place-items-center rounded-full border bg-paper text-muted transition hover:text-ink" aria-label="Notifications">
-              <Bell className="h-4 w-4" />
-              {(notifications?.unread ?? 0) > 0 && <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-gold ring-2 ring-paper" />}
-            </Link>
-            <div className="relative">
-              <button onClick={() => setProfileOpen((v) => !v)} className="flex items-center gap-2 rounded-full border bg-paper py-1.5 pl-1.5 pr-3 text-left">
-                <span className="grid h-7 w-7 place-items-center rounded-full bg-emerald text-[10px] font-bold text-white">{initials(user?.name)}</span>
-                <span className="hidden text-[11px] font-semibold sm:block">{user?.name}</span>
-                <ChevronDown className="h-3 w-3 text-muted" />
-              </button>
-              {profileOpen && (
-                <div className="absolute right-0 top-12 w-52 rounded-xl border bg-paper p-2 shadow-xl">
-                  <p className="px-3 py-2 text-[10px] text-muted">{user?.customer?.reference}</p>
-                  <Link to="/portal/profile" onClick={() => setProfileOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-[11.5px] font-semibold hover:bg-cream"><UserRound className="h-3.5 w-3.5" /> Profile</Link>
-                  <Link to="/portal/kyc" onClick={() => setProfileOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-[11.5px] font-semibold hover:bg-cream"><ShieldCheck className="h-3.5 w-3.5" /> KYC status</Link>
-                  <button onClick={() => void signOut()} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-[11.5px] font-semibold text-danger hover:bg-danger/5"><LogOut className="h-3.5 w-3.5" /> Sign out</button>
-                </div>
-              )}
-            </div>
-          </div>
+          <Link to="/portal/notifications" className="app-icon-btn relative" aria-label="Notifications">
+            <Bell className="h-[18px] w-[18px]" />
+            {unread > 0 && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-gold ring-2 ring-paper" />}
+          </Link>
+          <button onClick={() => setMenuOpen(true)} className="app-avatar" aria-label="Open account menu">{initials(user?.name)}</button>
         </header>
 
-        <main className="mx-auto max-w-[1180px] px-4 pb-28 pt-6 sm:px-7 lg:pb-12 lg:pt-8">
+        <main className="app-main">
           <Outlet />
         </main>
+
+        <nav className="app-tabbar" aria-label="Main navigation">
+          {tabs.map((tab) => (
+            <NavLink key={tab.to} to={tab.to} end={tab.end} className={({ isActive }) => cn('app-tab', isActive && 'is-active')}>
+              <tab.icon className="app-tab-icon" />
+              <span>{tab.label}</span>
+            </NavLink>
+          ))}
+        </nav>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-paper/95 px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 backdrop-blur lg:hidden">
-        {items.slice(0, 5).map((item) => (
-          <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => cn('flex flex-col items-center gap-1 rounded-lg py-1.5 text-[9px] font-semibold text-muted', isActive && 'text-emerald')}>
-            <item.icon className="h-4 w-4" /> {item.label.replace('Savings & Goals', 'Goals')}
-          </NavLink>
-        ))}
-      </nav>
       <AiAssistant />
+
+      {menuOpen && (
+        <div className="fixed inset-0 z-[120] flex justify-center bg-ink/40 backdrop-blur-[2px]" onMouseDown={(e) => { if (e.target === e.currentTarget) setMenuOpen(false) }}>
+          <div className="absolute inset-x-0 bottom-0 mx-auto w-full max-w-[520px] rounded-t-[28px] bg-paper p-5 pb-[max(24px,env(safe-area-inset-bottom))] shadow-2xl animate-rise sm:bottom-auto sm:top-24 sm:rounded-[24px] sm:p-5">
+            <div className="mb-4 flex items-center gap-3">
+              <span className="app-avatar !h-11 !w-11 !text-[13px]">{initials(user?.name)}</span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[14px] font-bold">{user?.name}</p>
+                <p className="truncate text-[10px] text-muted">{user?.customer?.reference ?? user?.email}</p>
+              </div>
+              <button onClick={() => setMenuOpen(false)} className="app-icon-btn" aria-label="Close menu"><X className="h-4 w-4" /></button>
+            </div>
+            <div className="mb-3 flex items-center gap-2 rounded-xl bg-gold-soft/70 px-3 py-2 text-[10px] font-semibold text-[#715200]"><ShieldCheck className="h-3.5 w-3.5" /> Simulation environment · no real money moves</div>
+            <div className="grid gap-1">
+              {[
+                { to: '/portal/profile', label: 'Account & profile', icon: UserRound },
+                { to: '/portal/cards', label: 'Virtual cards', icon: CreditCard },
+                { to: '/portal/kyc', label: 'Identity & KYC', icon: ShieldCheck },
+                { to: '/portal/applications', label: 'Applications', icon: FileText },
+                { to: '/portal/repayments', label: 'Repayments & receipts', icon: Landmark },
+                { to: '/portal/support', label: 'Help & support', icon: LifeBuoy },
+              ].map((item) => (
+                <Link key={item.to} to={item.to} onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-[12.5px] font-semibold transition hover:bg-cream">
+                  <item.icon className="h-4 w-4 text-emerald" /> {item.label}
+                </Link>
+              ))}
+            </div>
+            <div className="mt-3 border-t pt-3">
+              <div className="mb-2 flex items-center justify-between px-3 text-[9px] text-muted"><Badge tone="neutral">Sandbox</Badge><Link to="/privacy" onClick={() => setMenuOpen(false)} className="hover:text-emerald">Privacy</Link></div>
+              <button onClick={() => void signOut()} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-[12.5px] font-semibold text-danger transition hover:bg-danger/5"><LogOut className="h-4 w-4" /> Sign out</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

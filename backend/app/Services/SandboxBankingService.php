@@ -252,6 +252,62 @@ class SandboxBankingService
         });
     }
 
+    public function payBill(Customer $customer, string $amount, string $idempotencyKey, string $provider, string $identifier, ?string $narration = null, array $metadata = []): array
+    {
+        $this->assertEnabled();
+        $amount = $this->positive($amount, 'amount');
+        $this->assertMax($amount, (string) config('banking.sandbox.max_bill', '1000000.00'), 'amount');
+
+        return DB::transaction(function () use ($customer, $amount, $idempotencyKey, $provider, $identifier, $narration, $metadata) {
+            $existing = SandboxTransaction::where('idempotency_key', $idempotencyKey)->first();
+            if ($existing) {
+                return ['transaction' => $existing, 'was_existing' => true];
+            }
+
+            $account = $this->accountFor($customer);
+            $account = SandboxAccount::whereKey($account->id)->lockForUpdate()->firstOrFail();
+
+            $raced = SandboxTransaction::where('idempotency_key', $idempotencyKey)->first();
+            if ($raced) {
+                return ['transaction' => $raced, 'was_existing' => true];
+            }
+
+            $this->assertFunds($account, $amount);
+            $this->assertWithinLimits($account, $amount);
+
+            $next = bcsub((string) $account->ledger_balance, $amount, 2);
+            $account->update(['ledger_balance' => $next, 'available_balance' => $next]);
+
+            $journal = $this->bankLedger->post(
+                'sandbox_bill_payment',
+                $narration ?? "Sandbox bill payment to {$provider}",
+                $idempotencyKey.':journal',
+                [
+                    ['code' => '2000', 'debit' => $amount, 'memo' => 'Customer wallet'],
+                    ['code' => '9000', 'credit' => $amount, 'memo' => 'Bill payment settlement due'],
+                ],
+                ['wallet_account_id' => $account->id, 'bill_provider' => $provider, 'bill_identifier' => $identifier] + $metadata,
+            );
+
+            $transaction = $this->record($account, [
+                'type' => 'bill_payment',
+                'direction' => 'debit',
+                'amount' => $amount,
+                'direction_key' => 'bill',
+                'counterparty_name' => $provider,
+                'counterparty_account_number' => $identifier,
+                'narration' => $narration ?? "Sandbox bill payment to {$provider}",
+                'balance_after' => $next,
+                'metadata' => ['bill_provider' => $provider, 'bill_identifier' => $identifier] + $metadata,
+                'bank_journal_entry_id' => $journal->id,
+            ], $idempotencyKey);
+
+            $this->audit->record('sandbox.bill_payment', "Sandbox bill payment {$transaction->reference} of {$amount} to {$provider}", $transaction);
+
+            return ['transaction' => $transaction, 'was_existing' => false];
+        });
+    }
+
     public function fundGoal(Customer $customer, SavingsGoal $goal, string $amount, string $idempotencyKey, ?string $narration = null): array
     {
         $this->assertEnabled();
@@ -630,7 +686,7 @@ class SandboxBankingService
             ]);
         }
 
-        $outboundTypes = ['withdrawal', 'transfer_out', 'savings_in', 'loan_repayment'];
+        $outboundTypes = ['withdrawal', 'transfer_out', 'savings_in', 'loan_repayment', 'bill_payment'];
         $today = (string) $account->transactions()
             ->whereIn('type', $outboundTypes)
             ->where('created_at', '>=', now()->startOfDay())

@@ -16,14 +16,14 @@ No banking code, fake account numbers, simulated balances or real money movement
 
 | Interface | URL |
 | --- | --- |
-| Public website | http://localhost:5180 |
-| Customer portal | http://localhost:5180/login → `/portal` |
+| Customer app (app-only, no marketing site) | http://localhost:5180 → `/login` |
+| Customer app after sign-in | http://localhost:5180/portal |
 | Staff access gateway | http://localhost:5180/staff/login |
 | Admin command centre | http://localhost:5180/admin |
 | Laravel API | http://localhost:8000/api |
 | Health check | http://localhost:8000/up |
 
-`5173` is intentionally not used for this project in this workspace because another local project occupies it. Budget S runs on **5180**.
+Start both the API and the app with `npm run dev` from the repository root. `5173` is intentionally not used for this project in this workspace because another local project occupies it. Budget S runs on **5180**.
 
 ## Demo accounts (simulation data only)
 
@@ -35,7 +35,7 @@ No banking code, fake account numbers, simulated balances or real money movement
 | Compliance Officer | `compliance@budgets.ng` | `BudgetS!Comply2026` |
 | Customer | `customer@budgets.ng` | `BudgetS!Demo2026` |
 
-Additional customers use `BudgetS!Demo2026`. All seeded loans are marked `is_test = true` and are labelled **Simulation** in the UI. Seed KYC statuses are explicitly documented as demonstration data, not real verification.
+Additional customers use `BudgetS!Demo2026`. All seeded loans are marked `is_test = true` and are labelled **Simulation** in the UI. Seed KYC statuses are explicitly documented as demonstration data, not real verification. Every demo customer ships with transaction PIN **1234**.
 
 ## Stack
 

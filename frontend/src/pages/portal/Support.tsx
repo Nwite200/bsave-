@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { CheckCircle2, LifeBuoy, Mail, MessageSquare, Phone, Send } from 'lucide-react'
 import { api, apiErrorMessage } from '../../lib/api'
@@ -61,7 +60,7 @@ export function PortalSupportPage() {
           {[{ icon: Mail, label: 'Email', value: config?.brand.support_email }, { icon: Phone, label: 'Phone', value: config?.brand.support_phone }].map((item) => <div key={item.label} className="surface flex gap-3 p-4"><item.icon className="mt-0.5 h-4 w-4 text-emerald" /><div><p className="text-[9px] uppercase tracking-[0.1em] text-muted">{item.label}</p><p className="mt-1 text-[11.5px] font-semibold">{item.value}</p></div></div>)}
           <div className="rounded-[1.1rem] border border-emerald/15 bg-emerald-soft/40 p-5"><div className="flex items-center gap-2"><LifeBuoy className="h-4 w-4 text-emerald" /><p className="text-[11px] font-bold">What happens next</p></div><ol className="mt-3 space-y-2 text-[9.5px] leading-4 text-muted"><li>1. We acknowledge your complaint within 48 hours.</li><li>2. A support officer reviews the facts and may ask for more detail.</li><li>3. You receive a written outcome.</li><li>4. If unresolved, ask for the compliance officer.</li></ol></div>
           <Callout tone="warning" title="Urgent security concern">If you suspect account compromise, contact support immediately and do not share passwords or one-time codes with anyone.</Callout>
-          <Link to="/complaints" className="btn-outline w-full">Public complaints procedure</Link>
+          <div className="rounded-[1.1rem] border border-line bg-paper p-4 text-[9.5px] leading-4 text-muted">Unresolved after our final response? Ask for the compliance officer using the same complaint reference.</div>
         </div>
       </div>
     </div>

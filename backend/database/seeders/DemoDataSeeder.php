@@ -24,6 +24,7 @@ use App\Services\LedgerService;
 use App\Services\LoanCalculator;
 use App\Services\NotificationService;
 use App\Services\RepaymentService;
+use App\Services\SandboxBankingService;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -51,6 +52,7 @@ class DemoDataSeeder extends Seeder
         $this->seedDemoApplications($credit);
         $this->seedLoans($credit);
         $this->seedSavings();
+        $this->seedSandboxWallet();
         $this->seedSupportContent();
 
     }
@@ -86,6 +88,9 @@ class DemoDataSeeder extends Seeder
                 'status' => 'active',
                 'email_verified_at' => now(),
             ]);
+            // Demo accounts ship with a known transaction PIN so the sandbox
+            // wallet can be fully exercised without a setup step.
+            $user->forceFill(['transaction_pin_hash' => bcrypt('1234')])->save();
 
             $customer = Customer::updateOrCreate(['reference' => $reference], [
                 'user_id' => $user->id,
@@ -427,6 +432,19 @@ class DemoDataSeeder extends Seeder
                     ]);
                 }
             }
+        }
+    }
+
+    private function seedSandboxWallet(): void
+    {
+        $customer = Customer::where('reference', 'BSC-000001')->firstOrFail();
+        $banking = app(SandboxBankingService::class);
+
+        $banking->deposit($customer, '850000.00', 'demo-wallet-opening', 'Opening demo wallet balance');
+
+        $goal = $customer->savingsGoals()->where('name', 'Emergency fund')->first();
+        if ($goal) {
+            $banking->fundGoal($customer, $goal, '120000.00', 'demo-goal-funding', 'Demo savings contribution');
         }
     }
 

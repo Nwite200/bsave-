@@ -123,6 +123,16 @@ class Customer extends Model
         return $this->hasMany(SandboxBeneficiary::class)->latest();
     }
 
+    public function billPayments()
+    {
+        return $this->hasMany(BillPayment::class)->latest();
+    }
+
+    public function virtualCards()
+    {
+        return $this->hasMany(VirtualCard::class)->latest();
+    }
+
     public function complaints()
     {
         return $this->hasMany(Complaint::class);

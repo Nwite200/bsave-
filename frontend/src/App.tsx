@@ -6,17 +6,11 @@ import { LogoBurst } from './components/LogoBurst'
 import { NativeExperience } from './components/native/NativeExperience'
 import { BudgetSLoadingProvider } from './components/loading/LoadingProvider'
 import { NavigationLoading } from './components/loading/NavigationLoading'
-import { AuthProvider } from './context/AuthContext'
-import { PublicLayout } from './layouts/PublicLayout'
+import { AuthProvider, useAuth } from './context/AuthContext'
 import { PortalLayout } from './layouts/PortalLayout'
 import { AdminLayout } from './layouts/AdminLayout'
 import { RequireAuth } from './components/Guards'
-import { HomePage } from './pages/public/HomePage'
-import { BankingServicesPage } from './pages/public/Banking'
-import {
-  AboutPage, CalculatorPage, ComplaintsPage, ContactPage, EligibilityPage, FaqPage,
-  HowItWorksPage, LegalPage, LoanProductPage, SavingsPage, SupportPage,
-} from './pages/public/PublicPages'
+import { PageLoader } from './components/UI'
 import { ForgotPasswordPage, LoginPage, RegisterPage, StaffLoginPage } from './pages/auth/AuthPages'
 import { PortalDashboard } from './pages/portal/Dashboard'
 import { MoneyPage } from './pages/portal/Money'
@@ -28,6 +22,9 @@ import { ProfilePage } from './pages/portal/Profile'
 import { SavingsDetailPage, SavingsPage as PortalSavingsPage } from './pages/portal/Savings'
 import { NotificationsPage } from './pages/portal/Notifications'
 import { PortalSupportPage } from './pages/portal/Support'
+import { BillsPage } from './pages/portal/Bills'
+import { CardsPage } from './pages/portal/Cards'
+import { LegalPage } from './pages/public/PublicPages'
 import { AdminDashboardPage } from './pages/admin/AdminDashboard'
 import { AdminBankingPage } from './pages/admin/Banking'
 import { AdminApplicationDetailPage, AdminApplicationsPage } from './pages/admin/Applications'
@@ -53,6 +50,27 @@ function AdminOnly() {
   return <RequireAuth admin loginPath="/staff/login"><AdminLayout /></RequireAuth>
 }
 
+/** The app has no public marketing site. `/` opens the customer app. */
+function AppEntry() {
+  const { user, loading } = useAuth()
+  if (loading) return <div className="app-stage"><div className="app-shell"><PageLoader label="Opening Budget S" /></div></div>
+  if (!user) return <Navigate to="/login" replace />
+  return <Navigate to={user.is_admin ? '/admin' : '/portal'} replace />
+}
+
+function LegalScreen({ type }: { type: 'privacy' | 'terms' }) {
+  return (
+    <div className="app-stage">
+      <div className="app-shell">
+        <div className="px-4 pb-16 pt-6">
+          <a href="/login" className="mb-4 inline-flex items-center gap-1.5 text-[12px] font-semibold text-emerald">← Back to the app</a>
+          <LegalPage type={type} />
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -65,32 +83,19 @@ export default function App() {
             <NavigationLoading />
             <NativeExperience />
             <Routes>
-              <Route element={<PublicLayout />}>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/banking" element={<BankingServicesPage />} />
-                <Route path="/about" element={<AboutPage />} />
-                <Route path="/loans/personal" element={<LoanProductPage category="personal" />} />
-                <Route path="/loans/business" element={<LoanProductPage category="business" />} />
-                <Route path="/calculator" element={<CalculatorPage />} />
-                <Route path="/savings-goals" element={<SavingsPage />} />
-                <Route path="/how-it-works" element={<HowItWorksPage />} />
-                <Route path="/eligibility" element={<EligibilityPage />} />
-                <Route path="/faq" element={<FaqPage />} />
-                <Route path="/contact" element={<ContactPage />} />
-                <Route path="/support" element={<SupportPage />} />
-                <Route path="/complaints" element={<ComplaintsPage />} />
-                <Route path="/privacy" element={<LegalPage type="privacy" />} />
-                <Route path="/terms" element={<LegalPage type="terms" />} />
-              </Route>
-
+              <Route path="/" element={<AppEntry />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/staff/login" element={<StaffLoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+              <Route path="/privacy" element={<LegalScreen type="privacy" />} />
+              <Route path="/terms" element={<LegalScreen type="terms" />} />
 
               <Route path="/portal" element={<RequireAuth customer><PortalLayout /></RequireAuth>}>
                 <Route index element={<PortalDashboard />} />
                 <Route path="money" element={<MoneyPage />} />
+                <Route path="bills" element={<BillsPage />} />
+                <Route path="cards" element={<CardsPage />} />
                 <Route path="applications" element={<ApplicationsPage />} />
                 <Route path="applications/new" element={<NewApplicationPage />} />
                 <Route path="applications/:id" element={<ApplicationDetailPage />} />

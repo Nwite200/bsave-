@@ -19,6 +19,7 @@ return [
         'max_deposit' => '1000000.00',
         'max_withdrawal' => '1000000.00',
         'max_transfer' => '1000000.00',
+        'max_bill' => '1000000.00',
         'max_balance' => '5000000.00',
         'account_prefix' => 'SBX',
     ],
