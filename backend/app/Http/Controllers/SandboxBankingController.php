@@ -35,6 +35,48 @@ class SandboxBankingController extends Controller
         return response()->json(['message' => 'Transaction PIN set.']);
     }
 
+    public function banks(): JsonResponse
+    {
+        return response()->json(['data' => $this->banking->banks()]);
+    }
+
+    public function resolveBank(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'bank_code' => ['required', 'string', 'max:20'],
+            'account_number' => ['required', 'digits:10'],
+        ]);
+
+        return response()->json(['data' => $this->banking->resolveBankAccount($data['bank_code'], $data['account_number'])]);
+    }
+
+    public function bankTransfer(Request $request): JsonResponse
+    {
+        $customer = $request->user()->customer;
+        abort_unless($customer, 403);
+
+        $data = $request->validate([
+            'bank_code' => ['required', 'string', 'max:20'],
+            'account_number' => ['required', 'digits:10'],
+            'amount' => ['required', 'numeric', 'gt:0', 'max:1000000'],
+            'idempotency_key' => ['required', 'string', 'min:8', 'max:120'],
+            'narration' => ['nullable', 'string', 'max:200'],
+            'transaction_pin' => ['nullable', 'digits:4'],
+        ]);
+
+        $this->pins->verify($request->user(), $data['transaction_pin'] ?? null);
+
+        $result = $this->banking->externalTransfer($customer, $data['bank_code'], $data['account_number'], (string) $data['amount'], $data['idempotency_key'], $data['narration'] ?? null);
+
+        return response()->json([
+            'message' => $result['was_existing'] ? 'This bank transfer was already recorded.' : 'Bank transfer completed.',
+            'data' => [
+                'transaction' => $this->banking->presentTransaction($result['transaction']),
+                'bank' => $result['bank'],
+            ],
+        ], $result['was_existing'] ? 200 : 201);
+    }
+
     public function dashboard(Request $request): JsonResponse
     {
         $customer = $request->user()->customer;

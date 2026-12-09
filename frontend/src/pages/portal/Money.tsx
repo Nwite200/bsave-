@@ -117,7 +117,7 @@ export function MoneyPage() {
 
         <section className="app-keep-cols grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-2">
           <Action icon={<Plus className="h-4 w-4" />} label="Add money" copy="Test funds" onClick={() => setDialog('deposit')} />
-          <Action icon={<Send className="h-4 w-4" />} label="Send" copy="To a sandbox account" onClick={() => setDialog('send')} />
+          <Action icon={<Send className="h-4 w-4" />} label="Send" copy="To any Nigerian bank" onClick={() => setDialog('send')} />
           <Action icon={<Banknote className="h-4 w-4" />} label="Withdraw" copy="To an external destination" onClick={() => setDialog('withdraw')} />
           <Action icon={<PiggyBank className="h-4 w-4" />} label="Save" copy="Fund a goal" onClick={() => setDialog('save')} />
           <Action icon={<ReceiptText className="h-4 w-4" />} label="Repay loan" copy="From this wallet" onClick={() => setDialog('repay')} />
@@ -269,16 +269,49 @@ function DepositModal({ open, onClose, onDone }: { open: boolean; onClose: () =>
 }
 
 function SendModal({ open, onClose, onDone, beneficiaries }: { open: boolean; onClose: () => void; onDone: () => Promise<void>; beneficiaries: SandboxDashboard['beneficiaries'] }) {
+  const [mode, setMode] = useState<'bank' | 'wallet'>('bank')
+  const [bankCode, setBankCode] = useState('')
   const [accountNumber, setAccountNumber] = useState('')
   const [name, setName] = useState('')
+  const [resolved, setResolved] = useState<{ bank_code: string; bank_name: string; account_number: string; account_name: string } | null>(null)
   const [amount, setAmount] = useState('')
   const [note, setNote] = useState('')
-  const [save, setSave] = useState(true)
+  const [save, setSave] = useState(false)
   const [pin, setPin] = useState('')
   const [looking, setLooking] = useState(false)
-  const { busy, error, run } = useAction(onDone, onClose, 'Sandbox transfer completed.')
+  const { busy, error, run } = useAction(onDone, onClose, 'Transfer completed.')
+  const banks = useQuery({
+    queryKey: ['banks'],
+    queryFn: async () => (await api.get('/customer/banking/banks')).data.data as Array<{ code: string; name: string; short: string; color: string }>,
+    staleTime: 60 * 60 * 1000,
+  })
 
-  const lookup = async (value: string) => {
+  useEffect(() => {
+    if (mode !== 'bank') return
+    if (!bankCode && banks.data?.length) setBankCode(banks.data[0].code)
+  }, [banks.data, bankCode, mode])
+
+  useEffect(() => {
+    if (mode !== 'bank') return
+    setResolved(null); setName('')
+    const digits = accountNumber.replace(/\D/g, '')
+    if (digits.length !== 10 || !bankCode) return
+    let active = true
+    setLooking(true)
+    const timer = window.setTimeout(async () => {
+      try {
+        const response = await api.post('/customer/banking/resolve-bank', { bank_code: bankCode, account_number: digits })
+        if (active) setResolved(response.data.data)
+      } catch {
+        if (active) setResolved(null)
+      } finally {
+        if (active) setLooking(false)
+      }
+    }, 350)
+    return () => { active = false; window.clearTimeout(timer) }
+  }, [accountNumber, bankCode, mode])
+
+  const lookupWallet = async (value: string) => {
     setAccountNumber(value); setName('')
     if (value.trim().length < 6) return
     setLooking(true)
@@ -290,36 +323,86 @@ function SendModal({ open, onClose, onDone, beneficiaries }: { open: boolean; on
     } finally { setLooking(false) }
   }
 
-  const submit = (event: FormEvent) => {
-    event.preventDefault()
-    void run(() => api.post('/customer/banking/transfer', {
-      account_number: accountNumber.trim(), amount, narration: note || null, save_beneficiary: save, idempotency_key: newKey(), transaction_pin: pin,
-    }))
+  const changeMode = (next: 'bank' | 'wallet') => {
+    setMode(next); setAccountNumber(''); setResolved(null); setName(''); setAmount(''); setPin('')
   }
 
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    if (mode === 'bank') {
+      void run(() => api.post('/customer/banking/bank-transfer', {
+        bank_code: bankCode,
+        account_number: accountNumber.replace(/\D/g, ''),
+        amount,
+        narration: note || null,
+        idempotency_key: newKey(),
+        transaction_pin: pin,
+      }))
+    } else {
+      void run(() => api.post('/customer/banking/transfer', {
+        account_number: accountNumber.trim(), amount, narration: note || null, save_beneficiary: save, idempotency_key: newKey(), transaction_pin: pin,
+      }))
+    }
+  }
+
+  const verified = mode === 'bank' ? Boolean(resolved) : Boolean(name)
+  const bank = banks.data?.find((item) => item.code === bankCode)
+
   return (
-    <Modal open={open} onClose={onClose} title="Send sandbox money" width="max-w-md" footer={<><button onClick={onClose} className="btn-outline">Cancel</button><button form="send-form" className="btn-dark" disabled={busy || !name}>{busy ? <Spinner /> : 'Send'}</button></>}>
+    <Modal open={open} onClose={onClose} title="Send money" width="max-w-md" footer={<><button onClick={onClose} className="btn-outline">Cancel</button><button form="send-form" className="btn-dark" disabled={busy || !verified || !amount}>{busy ? <Spinner /> : 'Send'}</button></>}>
       <form id="send-form" onSubmit={submit} className="space-y-3.5">
-        {beneficiaries.length > 0 && (
-          <div>
-            <p className="mb-1.5 text-[9px] font-bold uppercase tracking-[0.1em] text-muted">Saved beneficiaries</p>
-            <div className="flex flex-wrap gap-1.5">
-              {beneficiaries.slice(0, 5).map((b) => (
-                <button type="button" key={b.id} onClick={() => { setAccountNumber(b.account_number); setName(b.name) }} className="rounded-full border bg-cream px-2.5 py-1 text-[9px] font-semibold hover:border-emerald/40">{b.name}</button>
-              ))}
-            </div>
-          </div>
-        )}
-        <Field label="Recipient sandbox account" hint="Account numbers start with SBX">
-          <input value={accountNumber} onChange={(e) => void lookup(e.target.value)} required className="input font-mono" placeholder="SBX00000002" />
-        </Field>
-        <div className="min-h-5 text-[10px]">
-          {looking ? <span className="text-muted">Checking account…</span> : name ? <span className="flex items-center gap-1.5 font-semibold text-emerald"><Check className="h-3 w-3" /> {name}</span> : accountNumber.length >= 6 ? <span className="flex items-center gap-1.5 text-danger"><X className="h-3 w-3" /> No sandbox account found</span> : null}
+        <div className="grid grid-cols-2 gap-2 rounded-xl bg-cream p-1.5">
+          <button type="button" onClick={() => changeMode('bank')} className={`rounded-lg py-2 text-[10.5px] font-bold transition ${mode === 'bank' ? 'bg-emerald text-white' : 'text-muted'}`}>To a bank</button>
+          <button type="button" onClick={() => changeMode('wallet')} className={`rounded-lg py-2 text-[10.5px] font-bold transition ${mode === 'wallet' ? 'bg-emerald text-white' : 'text-muted'}`}>Budget S wallet</button>
         </div>
+
+        {mode === 'bank' ? (
+          <>
+            <Field label="Recipient bank">
+              <select value={bankCode} onChange={(event) => setBankCode(event.target.value)} className="input" required>
+                {banks.isLoading && <option>Loading banks…</option>}
+                {banks.data?.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
+              </select>
+            </Field>
+            <Field label="Account number" hint="10-digit NUBAN">
+              <input value={accountNumber} onChange={(event) => setAccountNumber(event.target.value.replace(/\D/g, '').slice(0, 10))} inputMode="numeric" className="input font-mono tracking-[0.12em]" placeholder="0123456789" required />
+            </Field>
+            <div className="min-h-[46px]">
+              {looking ? <p className="text-[10px] text-muted">Looking up account…</p> : resolved ? (
+                <div className="rounded-xl border border-emerald/25 bg-emerald-soft/60 px-3 py-2.5">
+                  <p className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.1em] text-emerald-deep"><Check className="h-3 w-3" /> Verified</p>
+                  <p className="mt-0.5 text-[11.5px] font-bold">{resolved.account_name}</p>
+                  <p className="text-[9.5px] text-muted">{resolved.bank_name} · {resolved.account_number}</p>
+                </div>
+              ) : accountNumber.length === 10 ? <p className="flex items-center gap-1.5 text-[10px] text-danger"><X className="h-3 w-3" /> Account could not be resolved</p> : <p className="text-[9.5px] text-muted">Bank name and account name appear after you enter 10 digits.</p>}
+            </div>
+            {bank && <p className="flex items-center gap-1.5 text-[9px] text-muted"><span className="h-2 w-2 rounded-full" style={{ backgroundColor: bank.color }} /> Transfer to {bank.name}. Sandbox transfer — no real bank payout occurs.</p>}
+          </>
+        ) : (
+          <>
+            {beneficiaries.length > 0 && (
+              <div>
+                <p className="mb-1.5 text-[9px] font-bold uppercase tracking-[0.1em] text-muted">Saved sandbox beneficiaries</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {beneficiaries.slice(0, 5).map((b) => (
+                    <button type="button" key={b.id} onClick={() => { setAccountNumber(b.account_number); setName(b.name) }} className="rounded-full border bg-cream px-2.5 py-1 text-[9px] font-semibold hover:border-emerald/40">{b.name}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <Field label="Recipient sandbox account" hint="Account numbers start with SBX">
+              <input value={accountNumber} onChange={(e) => void lookupWallet(e.target.value)} required className="input font-mono" placeholder="SBX00000002" />
+            </Field>
+            <div className="min-h-5 text-[10px]">
+              {looking ? <span className="text-muted">Checking account…</span> : name ? <span className="flex items-center gap-1.5 font-semibold text-emerald"><Check className="h-3 w-3" /> {name}</span> : accountNumber.length >= 6 ? <span className="flex items-center gap-1.5 text-danger"><X className="h-3 w-3" /> No sandbox account found</span> : null}
+            </div>
+          </>
+        )}
+
         <AmountField value={amount} onChange={setAmount} />
         <Field label="Transaction PIN" hint="4 digits · required for every debit"><input type="password" inputMode="numeric" maxLength={4} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))} required className="input tracking-[0.4em]" placeholder="••••" /></Field>
         <Field label="Note (optional)"><input value={note} onChange={(e) => setNote(e.target.value)} className="input" placeholder="What is this for?" /></Field>
-        <label className="flex items-center gap-2 text-[10px] text-muted"><input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} /> Save as beneficiary</label>
+        {mode === 'wallet' && <label className="flex items-center gap-2 text-[10px] text-muted"><input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} /> Save as beneficiary</label>}
         {error && <p className="rounded-lg bg-danger/5 px-3 py-2 text-[10px] text-danger">{error}</p>}
       </form>
     </Modal>

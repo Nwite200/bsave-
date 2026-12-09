@@ -144,6 +144,9 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/withdraw', [SandboxBankingController::class, 'withdraw']);
             Route::post('/transfer', [SandboxBankingController::class, 'transfer']);
             Route::get('/lookup', [SandboxBankingController::class, 'lookup']);
+            Route::get('/banks', [SandboxBankingController::class, 'banks']);
+            Route::post('/resolve-bank', [SandboxBankingController::class, 'resolveBank'])->middleware('throttle:30,1');
+            Route::post('/bank-transfer', [SandboxBankingController::class, 'bankTransfer'])->middleware('throttle:20,1');
             Route::get('/beneficiaries', [SandboxBankingController::class, 'beneficiaries']);
             Route::post('/beneficiaries', [SandboxBankingController::class, 'storeBeneficiary']);
             Route::delete('/beneficiaries/{beneficiary}', [SandboxBankingController::class, 'destroyBeneficiary']);

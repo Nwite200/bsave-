@@ -308,6 +308,88 @@ class SandboxBankingService
         });
     }
 
+    /** @return array<int, array<string, string>> */
+    public function banks(): array
+    {
+        return config('banks', []);
+    }
+
+    public function resolveBankAccount(string $bankCode, string $accountNumber): array
+    {
+        $bank = collect($this->banks())->firstWhere('code', $bankCode);
+        if (! $bank) {
+            throw ValidationException::withMessages(['bank_code' => 'Select a supported Nigerian bank.']);
+        }
+        $accountNumber = preg_replace('/\D+/', '', $accountNumber) ?? '';
+        if (strlen($accountNumber) !== 10) {
+            throw ValidationException::withMessages(['account_number' => 'Enter a valid 10-digit NUBAN account number.']);
+        }
+
+        $names = ['VIVIAN CHIAMAKA IBE', 'CHIKA HELEN NWABUEZE', 'ADEBAYO OLUWASEUN', 'NGOZI ADAEZE EZE', 'MUSA IBRAHIM ALIYU', 'BLESSING OSAS IGBINEDION', 'TUNDE ADEYEMI', 'FATIMA SADIYA YUSUF'];
+        $name = $names[abs(crc32($bankCode.'|'.$accountNumber)) % count($names)];
+
+        return [
+            'bank_code' => $bankCode,
+            'bank_name' => $bank['name'],
+            'account_number' => $accountNumber,
+            'account_name' => $name,
+            'verified' => true,
+            'sandbox' => true,
+        ];
+    }
+
+    public function externalTransfer(Customer $customer, string $bankCode, string $accountNumber, string $amount, string $idempotencyKey, ?string $narration = null): array
+    {
+        $this->assertEnabled();
+        $resolved = $this->resolveBankAccount($bankCode, $accountNumber);
+        $amount = $this->positive($amount, 'amount');
+        $this->assertMax($amount, (string) config('banking.sandbox.max_transfer', '1000000.00'), 'amount');
+        $idempotencyKey = $idempotencyKey.':bank';
+
+        return DB::transaction(function () use ($customer, $resolved, $amount, $idempotencyKey, $narration) {
+            $existing = SandboxTransaction::where('idempotency_key', $idempotencyKey)->first();
+            if ($existing) {
+                return ['transaction' => $existing, 'was_existing' => true];
+            }
+
+            $account = $this->accountFor($customer);
+            $account = SandboxAccount::whereKey($account->id)->lockForUpdate()->firstOrFail();
+            $this->assertFunds($account, $amount);
+            $this->assertWithinLimits($account, $amount);
+
+            $next = bcsub((string) $account->ledger_balance, $amount, 2);
+            $account->update(['ledger_balance' => $next, 'available_balance' => $next]);
+
+            $journal = $this->bankLedger->post(
+                'sandbox_bank_transfer',
+                $narration ?? "Transfer to {$resolved['bank_name']}",
+                $idempotencyKey.':journal',
+                [
+                    ['code' => '2000', 'debit' => $amount, 'memo' => 'Customer wallet'],
+                    ['code' => '9000', 'credit' => $amount, 'memo' => 'Partner settlement due'],
+                ],
+                ['wallet_account_id' => $account->id, 'bank_code' => $resolved['bank_code']],
+            );
+
+            $transaction = $this->record($account, [
+                'type' => 'transfer_out',
+                'direction' => 'debit',
+                'amount' => $amount,
+                'direction_key' => 'bankout',
+                'counterparty_name' => $resolved['account_name'],
+                'counterparty_account_number' => $resolved['account_number'],
+                'narration' => $narration ?? "Transfer to {$resolved['bank_name']} · {$resolved['account_number']}",
+                'balance_after' => $next,
+                'metadata' => ['external' => true, 'bank_code' => $resolved['bank_code'], 'bank_name' => $resolved['bank_name'], 'account_name' => $resolved['account_name']],
+                'bank_journal_entry_id' => $journal->id,
+            ], $idempotencyKey);
+
+            $this->audit->record('sandbox.bank_transfer', "Sandbox bank transfer {$transaction->reference} of {$amount} to {$resolved['bank_name']}", $transaction);
+
+            return ['transaction' => $transaction, 'was_existing' => false, 'bank' => $resolved];
+        });
+    }
+
     public function fundGoal(Customer $customer, SavingsGoal $goal, string $amount, string $idempotencyKey, ?string $narration = null): array
     {
         $this->assertEnabled();
