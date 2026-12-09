@@ -13,7 +13,7 @@ export function DailySavingsPage() {
   const query = useQuery({ queryKey: ['daily-savings'], queryFn: async () => (await api.get('/customer/daily-savings')).data.data as DailySavingsSummary })
 
   if (query.isLoading || !query.data) return <PageLoader label="Loading daily savings" />
-  const { account, today_total, history } = query.data
+  const { account, today_total, history, collected_total, successful_days = 0, missed_days = 0, outstanding = '0.00', expected_payout = '0.00' } = query.data
   const target = Number(account.daily_target) || 1
   const progress = Math.min(100, (Number(today_total) / target) * 100)
 
@@ -56,8 +56,10 @@ export function DailySavingsPage() {
       </section>
 
       <div className="grid grid-cols-2 gap-2.5">
-        <div className="app-card p-3.5"><Target className="h-4 w-4 text-emerald" /><p className="mt-2 text-[8px] uppercase tracking-[0.1em] text-muted">Today's progress</p><p className="mt-0.5 text-[16px] font-extrabold">{progress.toFixed(0)}%</p></div>
-        <div className="app-card p-3.5"><CalendarDays className="h-4 w-4 text-[#9a6f00]" /><p className="mt-2 text-[8px] uppercase tracking-[0.1em] text-muted">Credits</p><p className="mt-0.5 text-[16px] font-extrabold">{history.length}</p></div>
+        <div className="app-card p-3.5"><Target className="h-4 w-4 text-emerald" /><p className="mt-2 text-[8px] uppercase tracking-[0.1em] text-muted">Today</p><p className="mt-0.5 text-[15px] font-extrabold">{progress.toFixed(0)}%</p><p className="text-[8px] text-muted">of {money(account.daily_target)}</p></div>
+        <div className="app-card p-3.5"><CalendarDays className="h-4 w-4 text-[#9a6f00]" /><p className="mt-2 text-[8px] uppercase tracking-[0.1em] text-muted">Successful days</p><p className="mt-0.5 text-[15px] font-extrabold">{successful_days}</p><p className="text-[8px] text-muted">{missed_days} missed</p></div>
+        <div className="app-card p-3.5"><Landmark className="h-4 w-4 text-emerald" /><p className="mt-2 text-[8px] uppercase tracking-[0.1em] text-muted">Total collected</p><p className="mt-0.5 text-[15px] font-extrabold">{money(collected_total ?? account.balance)}</p><p className="text-[8px] text-muted">outstanding {money(outstanding)}</p></div>
+        <div className="app-card p-3.5"><Check className="h-4 w-4 text-[#9a6f00]" /><p className="mt-2 text-[8px] uppercase tracking-[0.1em] text-muted">Expected payout</p><p className="mt-0.5 text-[15px] font-extrabold">{money(expected_payout)}</p><p className="text-[8px] text-muted">deduction {money(account.monthly_deduction ?? 0)}</p></div>
       </div>
 
       <section className="app-card overflow-hidden">
@@ -72,6 +74,10 @@ export function DailySavingsPage() {
       </section>
 
       <div className="app-card p-4">
+        <div className="mb-2 grid grid-cols-2 gap-2 text-[9.5px]">
+          <div><p className="text-[8px] uppercase tracking-[0.08em] text-muted">Cycle</p><p className="font-bold">{account.cycle_days ?? 30} days · {account.start_date ? dateTime(account.start_date).split(',')[0] : '—'}</p></div>
+          <div><p className="text-[8px] uppercase tracking-[0.08em] text-muted">Next settlement</p><p className="font-bold">{account.next_settlement_date ? dateTime(account.next_settlement_date).split(',')[0] : '—'}</p></div>
+        </div>
         <p className="flex items-center gap-1.5 text-[11px] font-bold"><UserRound className="h-3.5 w-3.5 text-emerald" /> How field collection works</p>
         <p className="mt-1.5 text-[9.5px] leading-4 text-muted">Your field staff collects your daily amount and credits this special account. Every credit generates a receipt, updates this balance and notifies your manager automatically.</p>
       </div>

@@ -643,6 +643,10 @@ export interface DailySavingsAccount {
   account_name?: string | null
   balance: string
   daily_target: string
+  monthly_deduction?: string
+  cycle_days?: number
+  start_date?: string | null
+  next_settlement_date?: string | null
   status: string
 }
 
@@ -653,6 +657,9 @@ export interface DailySavingsTransaction {
   balance_after: string
   narration?: string | null
   agent?: string | null
+  receipt_number?: string | null
+  collection_date?: string | null
+  remittance_id?: number | null
   created_at?: string | null
   customer?: string
   customer_reference?: string
@@ -661,5 +668,11 @@ export interface DailySavingsTransaction {
 export interface DailySavingsSummary {
   account: DailySavingsAccount
   today_total: string
+  collected_total?: string
+  successful_days?: number
+  missed_days?: number
+  expected_to_date?: string
+  outstanding?: string
+  expected_payout?: string
   history: DailySavingsTransaction[]
 }

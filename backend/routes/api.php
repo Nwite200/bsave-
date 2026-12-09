@@ -186,6 +186,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('admin')->middleware('admin')->group(function () {
         Route::get('/daily-savings', [AdminDailySavingsController::class, 'index']);
         Route::post('/daily-savings/credit', [AdminDailySavingsController::class, 'credit'])->middleware('throttle:60,1');
+        Route::post('/daily-savings/assign', [AdminDailySavingsController::class, 'assign']);
+        Route::get('/daily-savings/officers', [AdminDailySavingsController::class, 'officers']);
+        Route::get('/daily-savings/officer/customers', [AdminDailySavingsController::class, 'officerCustomers']);
+        Route::get('/daily-savings/officer/summary', [AdminDailySavingsController::class, 'officerSummary']);
+        Route::get('/daily-savings/remittances', [AdminDailySavingsController::class, 'remittances']);
+        Route::post('/daily-savings/remittances', [AdminDailySavingsController::class, 'submitRemittance'])->middleware('throttle:20,1');
+        Route::post('/daily-savings/remittances/{remittance}/verify', [AdminDailySavingsController::class, 'verifyRemittance'])->middleware('throttle:20,1');
 
         Route::get('/ajo-groups', [AdminAjoController::class, 'index'])->middleware('permission:dashboard.view');
         Route::post('/ajo-groups/{group}/approve', [AdminAjoController::class, 'approve'])->middleware('permission:dashboard.view');
