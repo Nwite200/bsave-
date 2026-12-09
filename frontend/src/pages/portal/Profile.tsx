@@ -47,7 +47,7 @@ export function ProfilePage() {
       <div className="grid gap-4 lg:grid-cols-[.68fr_1fr]">
         <div className="space-y-4">
           <div className="surface p-5">
-            <div className="flex items-center gap-3"><span className="grid h-12 w-12 place-items-center rounded-full bg-emerald text-[14px] font-bold text-white">{customer.first_name[0]}{customer.last_name[0]}</span><div><p className="text-[14px] font-bold">{customer.full_name ?? `${customer.first_name} ${customer.last_name}`}</p><p className="text-[9.5px] text-muted">{customer.email}</p></div></div>
+            <div className="flex items-center gap-3"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-emerald text-[14px] font-bold text-white">{customer.first_name[0]}{customer.last_name[0]}</span><div className="min-w-0"><p className="truncate text-[14px] font-bold">{customer.full_name ?? `${customer.first_name} ${customer.last_name}`}</p><p className="truncate text-[9.5px] text-muted">{customer.email}</p></div></div>
             <div className="mt-5 space-y-2.5 border-t pt-4 text-[10.5px]">{[['Phone', customer.phone], ['Date of birth', date(customer.date_of_birth)], ['Employment', titleCase(customer.employment_type)], ['Monthly income', money(customer.monthly_income)], ['Branch', customer.branch?.name ?? 'Lagos Mainland']].map(([label, value]) => <div key={label} className="flex justify-between gap-3"><span className="text-muted">{label}</span><span className="text-right font-semibold">{value}</span></div>)}</div>
           </div>
           <BiometricSettings />

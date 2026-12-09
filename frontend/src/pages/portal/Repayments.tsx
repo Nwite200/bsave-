@@ -31,21 +31,23 @@ export function RepaymentsPage() {
     <div>
       <PageHeader title="Repayments" copy="Confirmed payments only. Every entry has a receipt and traces to an immutable ledger posting." badge={<Badge tone="neutral">{data?.total ?? 0} payments</Badge>} />
       {isLoading ? <TableSkeleton /> : !data?.data.length ? <EmptyState icon={<Receipt className="h-5 w-5" />} title="No payments recorded" copy="Once a repayment is confirmed by an authorised channel, it appears here with a receipt." /> : (
-        <div className="table-wrap">
-          <table className="data-table">
-            <thead><tr><th>Receipt</th><th>Loan</th><th>Amount</th><th>Method</th><th>Status</th><th>Paid</th><th /></tr></thead>
-            <tbody>{data.data.map((payment) => (
-              <tr key={payment.id}>
-                <td><p className="font-semibold">{payment.receipt_number ?? payment.reference}</p><p className="text-[9px] text-muted">{payment.reference}</p></td>
-                <td>{payment.loan?.reference ?? '—'}</td>
-                <td className="font-bold">{money(payment.amount)}</td>
-                <td className="capitalize text-muted">{titleCase(payment.method)}</td>
-                <td><StatusBadge status={payment.status} /></td>
-                <td className="text-muted">{date(payment.paid_at)}</td>
-                <td><button onClick={() => setReceiptId(payment.id)} className="text-[10px] font-bold text-emerald">Receipt</button></td>
-              </tr>
-            ))}</tbody>
-          </table>
+        <div className="space-y-2.5">
+          {data.data.map((payment) => (
+            <button key={payment.id} onClick={() => setReceiptId(payment.id)} className="app-card block w-full p-4 text-left transition active:scale-[0.995]">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate font-mono text-[10.5px] font-bold">{payment.receipt_number ?? payment.reference}</p>
+                  <p className="mt-0.5 text-[9px] text-muted">{payment.loan?.reference ?? 'Loan repayment'}</p>
+                </div>
+                <StatusBadge status={payment.status} />
+              </div>
+              <p className="mt-2 text-[20px] font-extrabold tracking-[-0.03em]">{money(payment.amount)}</p>
+              <div className="mt-2 flex items-center justify-between border-t border-line/70 pt-2.5 text-[9.5px]">
+                <span className="capitalize text-muted">{titleCase(payment.method)} · {date(payment.paid_at, { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+                <span className="font-bold text-emerald">Open receipt →</span>
+              </div>
+            </button>
+          ))}
         </div>
       )}
       <p className="mt-3 text-[9px] leading-4 text-muted">A customer-uploaded screenshot is not treated as proof of payment. Confirmation requires provider verification or authorised reconciliation.</p>

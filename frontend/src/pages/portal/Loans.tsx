@@ -71,18 +71,29 @@ export function LoanDetailPage() {
       <div className="mt-5 grid gap-4 lg:grid-cols-[1fr_.68fr]">
         <div className="space-y-4">
           <div className="surface p-5 sm:p-6">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"><div><p className="text-[9px] uppercase tracking-[0.13em] text-muted">Outstanding balance</p><p className="display mt-1 text-[2.8rem] leading-none">{money(data.outstanding_balance)}</p><p className="mt-1 text-[10px] text-muted">of {money(data.total_repayment)} contractual repayment</p></div><div className="sm:text-right"><p className="text-[9px] uppercase tracking-[0.13em] text-muted">Monthly instalment</p><p className="mt-1 text-[20px] font-bold">{money(data.monthly_instalment)}</p></div></div>
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"><div><p className="text-[9px] uppercase tracking-[0.13em] text-muted">Outstanding balance</p><p className="display mt-1 text-[clamp(1.9rem,9vw,2.8rem)] leading-none">{money(data.outstanding_balance)}</p><p className="mt-1 text-[10px] text-muted">of {money(data.total_repayment)} contractual repayment</p></div><div className="sm:text-right"><p className="text-[9px] uppercase tracking-[0.13em] text-muted">Monthly instalment</p><p className="mt-1 text-[20px] font-bold">{money(data.monthly_instalment)}</p></div></div>
             <div className="mt-6"><Progress value={paidPercent} label /></div>
             <div className="mt-6 grid gap-3 grid-cols-2 sm:grid-cols-4">{[['Principal', money(data.principal)], ['Total paid', money(data.total_paid)], ['First due', date(data.first_due_date)], ['Maturity', date(data.maturity_date)]].map(([label, value]) => <div key={label} className="rounded-lg bg-cream p-3"><p className="text-[8px] uppercase tracking-[0.1em] text-muted">{label}</p><p className="mt-1 text-[11px] font-bold">{value}</p></div>)}</div>
           </div>
 
           <div className="surface overflow-hidden">
             <div className="flex flex-col gap-2 border-b px-5 py-4 sm:flex-row sm:items-center sm:justify-between"><p className="text-[11px] font-bold uppercase tracking-[0.13em]">Repayment schedule</p><div className="flex items-center gap-2"><button onClick={() => window.print()} className="btn-outline !px-3 !py-1.5 !text-[10px]"><Printer className="h-3 w-3" /> Print</button></div></div>
-            <div className="overflow-x-auto">
-              <table className="data-table">
-                <thead><tr><th>#</th><th>Due date</th><th>Principal</th><th>Interest</th><th>Charges</th><th>Total</th><th>Paid</th><th>Status</th></tr></thead>
-                <tbody>{data.schedules?.map((row) => <tr key={row.id ?? row.installment_no}><td className="text-muted">{row.installment_no}</td><td>{date(row.due_date)}</td><td>{money(row.principal_due)}</td><td>{money(row.interest_due)}</td><td>{money(Number(row.insurance_due) + Number(row.annual_charge_due))}</td><td className="font-semibold">{money(row.total_due)}</td><td className="text-emerald">{money(row.amount_paid)}</td><td><StatusBadge status={row.status} /></td></tr>)}</tbody>
-              </table>
+            <div className="divide-y divide-line/70">
+              {data.schedules?.map((row) => (
+                <div key={row.id ?? row.installment_no} className="px-4 py-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[11px] font-bold">#{row.installment_no} · {date(row.due_date)}</p>
+                    <StatusBadge status={row.status} />
+                  </div>
+                  <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[9.5px]">
+                    <div className="flex justify-between"><span className="text-muted">Principal</span><span className="font-semibold">{money(row.principal_due)}</span></div>
+                    <div className="flex justify-between"><span className="text-muted">Interest</span><span className="font-semibold">{money(row.interest_due)}</span></div>
+                    <div className="flex justify-between"><span className="text-muted">Charges</span><span className="font-semibold">{money(Number(row.insurance_due) + Number(row.annual_charge_due))}</span></div>
+                    <div className="flex justify-between"><span className="text-muted">Paid</span><span className="font-semibold text-emerald">{money(row.amount_paid)}</span></div>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between border-t border-line/60 pt-2"><span className="text-[9px] uppercase tracking-[0.08em] text-muted">Total due</span><span className="text-[12px] font-extrabold">{money(row.total_due)}</span></div>
+                </div>
+              ))}
             </div>
           </div>
         </div>

@@ -50,6 +50,12 @@ export function AiAssistant() {
   const [agent, setAgent] = useState({ name: 'Sandra', avatar: '/brand/sandra-agent.jpg' })
   const [greeted, setGreeted] = useState(false)
   const [teaser, setTeaser] = useState(false)
+
+  useEffect(() => {
+    const openAssistant = () => setOpen(true)
+    window.addEventListener('budget-s:open-assistant', openAssistant)
+    return () => window.removeEventListener('budget-s:open-assistant', openAssistant)
+  }, [])
   const scrollRef = useRef<HTMLDivElement>(null)
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null)
 
@@ -187,7 +193,7 @@ export function AiAssistant() {
         </div>
       )}
 
-      <button
+      {!inApp && <button
         onClick={() => setOpen(true)}
         style={{ right: inApp ? 'max(12px, calc(50vw - 260px + 12px))' : undefined }}
         className={cn('no-print fixed right-5 z-[70] flex items-center justify-center gap-2 rounded-full bg-ink text-white shadow-[0_18px_45px_rgba(7,40,25,0.28)] transition hover:-translate-y-0.5 hover:bg-emerald-deep', inApp ? 'h-12 w-12 p-0' : 'py-3 pl-3 pr-3', !inApp && 'sm:pr-4', aboveMobileNav ? 'bottom-24 lg:bottom-5' : 'bottom-5', inApp && 'bottom-24 lg:bottom-24', open && 'hidden')}
@@ -205,7 +211,7 @@ export function AiAssistant() {
           </span>
         )}
         {!inApp && <span className="hidden text-[11px] font-bold uppercase tracking-[0.1em] sm:inline">Ask {agent.name}</span>}
-      </button>
+      </button>}
 
       {open && (
         <div className={cn('no-print fixed inset-0 z-[100] flex items-end justify-end bg-ink/25 backdrop-blur-[2px] sm:p-5', inApp && 'justify-center')} onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false) }}>

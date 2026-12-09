@@ -92,16 +92,16 @@ export function PortalDashboard() {
       <section className="wallet-card">
         <div className="relative z-10">
           <div className="flex items-start justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2">
-                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/55">Available balance</p>
-                <button onClick={() => setHidden((v) => !v)} className="text-white/55 transition hover:text-white" aria-label={hidden ? 'Show balance' : 'Hide balance'}>
+            <div className="min-w-0 flex-1">
+              <div className="flex min-w-0 items-center gap-2">
+                <p className="truncate text-[10px] font-bold uppercase tracking-[0.16em] text-white/55">Available balance</p>
+                <button onClick={() => setHidden((v) => !v)} className="shrink-0 text-white/55 transition hover:text-white" aria-label={hidden ? 'Show balance' : 'Hide balance'}>
                   {hidden ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                 </button>
               </div>
               <p className="wallet-amount mt-1.5">{hidden ? '₦ ••••••' : money(balance ?? 0)}</p>
             </div>
-            <span className="rounded-full border border-gold/30 bg-gold/10 px-2.5 py-1 text-[8px] font-bold uppercase tracking-[0.1em] text-gold">Sandbox</span>
+            <span className="shrink-0 whitespace-nowrap rounded-full border border-gold/30 bg-gold/10 px-2.5 py-1 text-[8px] font-bold uppercase tracking-[0.1em] text-gold">Sandbox</span>
           </div>
 
           <button onClick={() => void copyAccount()} className="mt-3 flex items-center gap-2 text-[10.5px] text-white/60 transition hover:text-white">

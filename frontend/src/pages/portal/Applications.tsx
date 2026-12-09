@@ -31,21 +31,24 @@ export function ApplicationsPage() {
         <EmptyState icon={<FileText className="h-5 w-5" />} title="No applications yet" copy="Start with the calculator, then submit an application when the numbers feel right." action={<LinkButton to="/portal/applications/new" size="sm">Start an application</LinkButton>} />
       ) : (
         <>
-          <div className="table-wrap">
-            <table className="data-table">
-              <thead><tr><th>Reference</th><th>Product</th><th>Principal</th><th>Monthly</th><th>Status</th><th>Submitted</th><th /></tr></thead>
-              <tbody>{data.data.map((application) => (
-                <tr key={application.id}>
-                  <td className="font-semibold">{application.reference}</td>
-                  <td><p className="font-semibold">{application.product_name}</p><p className="text-[9px] text-muted">{titleCase(application.category)}</p></td>
-                  <td>{money(application.principal)}</td>
-                  <td>{money(application.monthly_instalment)}</td>
-                  <td><StatusBadge status={application.status} /></td>
-                  <td className="text-muted">{date(application.created_at)}</td>
-                  <td><Link to={`/portal/applications/${application.id}`} className="text-[10px] font-bold text-emerald">Open</Link></td>
-                </tr>
-              ))}</tbody>
-            </table>
+          <div className="space-y-2.5">
+            {data.data.map((application) => (
+              <Link key={application.id} to={`/portal/applications/${application.id}`} className="app-card block p-4 transition active:scale-[0.995]">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="truncate font-mono text-[11px] font-bold">{application.reference}</p>
+                    <p className="mt-0.5 truncate text-[10.5px] text-muted">{application.product_name} · {titleCase(application.category)}</p>
+                  </div>
+                  <StatusBadge status={application.status} />
+                </div>
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  <div><p className="text-[8px] uppercase tracking-[0.1em] text-muted">Principal</p><p className="mt-0.5 text-[11px] font-bold">{money(application.principal)}</p></div>
+                  <div><p className="text-[8px] uppercase tracking-[0.1em] text-muted">Monthly</p><p className="mt-0.5 text-[11px] font-bold">{money(application.monthly_instalment)}</p></div>
+                  <div><p className="text-[8px] uppercase tracking-[0.1em] text-muted">Submitted</p><p className="mt-0.5 text-[11px] font-semibold">{date(application.created_at, { day: '2-digit', month: 'short' })}</p></div>
+                </div>
+                <div className="mt-3 flex items-center justify-between border-t border-line/70 pt-2.5"><span className="text-[9px] text-muted">Tap to view terms & schedule</span><span className="text-[10px] font-bold text-emerald">Open →</span></div>
+              </Link>
+            ))}
           </div>
           <Pagination page={data.current_page ?? page} lastPage={data.last_page ?? 1} total={data.total} onPage={setPage} />
         </>

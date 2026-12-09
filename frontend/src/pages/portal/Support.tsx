@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { CheckCircle2, LifeBuoy, Mail, MessageSquare, Phone, Send } from 'lucide-react'
+import { CheckCircle2, LifeBuoy, Mail, MessageSquare, Phone, Send, Sparkles } from 'lucide-react'
 import { api, apiErrorMessage } from '../../lib/api'
 import { date } from '../../lib/format'
 import { Badge, Callout, Field, PageHeader, Spinner, StatusBadge } from '../../components/UI'
@@ -57,6 +57,11 @@ export function PortalSupportPage() {
         </div>
 
         <div className="space-y-4">
+          <button onClick={() => window.dispatchEvent(new Event('budget-s:open-assistant'))} className="surface flex w-full items-center gap-3 p-4 text-left transition active:scale-[0.995]">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-emerald-soft text-emerald"><Sparkles className="h-4 w-4" /></span>
+            <span className="min-w-0 flex-1"><span className="block text-[11.5px] font-bold">Ask Sandra</span><span className="block text-[9.5px] text-muted">Instant help with loans, bills and savings.</span></span>
+            <span className="text-[9px] font-bold text-emerald">Chat →</span>
+          </button>
           {[{ icon: Mail, label: 'Email', value: config?.brand.support_email }, { icon: Phone, label: 'Phone', value: config?.brand.support_phone }].map((item) => <div key={item.label} className="surface flex gap-3 p-4"><item.icon className="mt-0.5 h-4 w-4 text-emerald" /><div><p className="text-[9px] uppercase tracking-[0.1em] text-muted">{item.label}</p><p className="mt-1 text-[11.5px] font-semibold">{item.value}</p></div></div>)}
           <div className="rounded-[1.1rem] border border-emerald/15 bg-emerald-soft/40 p-5"><div className="flex items-center gap-2"><LifeBuoy className="h-4 w-4 text-emerald" /><p className="text-[11px] font-bold">What happens next</p></div><ol className="mt-3 space-y-2 text-[9.5px] leading-4 text-muted"><li>1. We acknowledge your complaint within 48 hours.</li><li>2. A support officer reviews the facts and may ask for more detail.</li><li>3. You receive a written outcome.</li><li>4. If unresolved, ask for the compliance officer.</li></ol></div>
           <Callout tone="warning" title="Urgent security concern">If you suspect account compromise, contact support immediately and do not share passwords or one-time codes with anyone.</Callout>
