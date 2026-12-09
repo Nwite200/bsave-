@@ -37,7 +37,7 @@ function AuthShell({ children, title, eyebrow, copy }: { children: React.ReactNo
 }
 
 export function LoginPage() {
-  const { login, verifyTwoFactor, user } = useAuth()
+  const { login, verifyTwoFactor, user, logout } = useAuth()
   const { toast } = useToast()
   const navigate = useNavigate()
   const [params] = useSearchParams()
@@ -50,12 +50,15 @@ export function LoginPage() {
   const [challenge, setChallenge] = useState<{ token: string; destination?: string; debugCode?: string | null } | null>(null)
   const [code, setCode] = useState('')
 
-  const destination = (isAdmin: boolean) => params.get('next') ?? (isAdmin ? '/admin' : '/portal')
+  const destination = () => params.get('next') ?? '/portal'
   const showDemo = import.meta.env.DEV || Boolean(config?.regulatory.simulation_mode)
 
   useEffect(() => {
-    if (user && !challenge) navigate(destination(user.is_admin), { replace: true })
-  }, [user, challenge])
+    // The customer app never hosts staff screens. Clear a staff session that
+    // was opened on the same origin, then stay on customer sign-in.
+    if (user && !user.customer) { void logout(); return }
+    if (user && !challenge) navigate(destination(), { replace: true })
+  }, [user, challenge, logout, navigate, params])
 
   if (user && !challenge) return null
 
@@ -75,7 +78,12 @@ export function LoginPage() {
       } else {
         toast('Welcome back.', 'success')
         const stored = await import('../../lib/api').then(({ api }) => api.get('/auth/me'))
-        navigate(destination(Boolean(stored.data.user.is_admin)), { replace: true })
+        if (stored.data.user.is_admin) {
+          await logout()
+          setError('Staff accounts must sign in at the staff portal.')
+          return
+        }
+        navigate(destination(), { replace: true })
       }
     } catch (err) { setError(apiErrorMessage(err)) } finally { setBusy(false) }
   }
@@ -84,8 +92,13 @@ export function LoginPage() {
     event.preventDefault(); setBusy(true); setError('')
     try {
       const next = await verifyTwoFactor(challenge?.token ?? '', code)
+      if (next.is_admin) {
+        await logout()
+        setError('Staff accounts must sign in at the staff portal.')
+        return
+      }
       toast('Verification complete.', 'success')
-      navigate(destination(next.is_admin), { replace: true })
+      navigate(destination(), { replace: true })
     } catch (err) { setError(apiErrorMessage(err)) } finally { setBusy(false) }
   }
 
@@ -119,7 +132,7 @@ export function LoginPage() {
           </div>
           {error && <p className="rounded-lg bg-danger/5 px-3 py-2 text-[11px] text-danger">{error}</p>}
           <button className="btn-primary min-h-12 w-full" disabled={busy}>{busy ? <><Spinner /> Signing in…</> : <>Sign in <ArrowRight className="h-3.5 w-3.5" /></>}</button>
-          <BiometricLoginButton email={email} portal="customer" />
+          <BiometricLoginButton email={email} portal="customer" destination="/portal" />
 
           {showDemo && (
             <div className="rounded-2xl border border-dashed border-emerald/30 bg-emerald-soft/50 p-3.5">

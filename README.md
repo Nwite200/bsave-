@@ -37,6 +37,13 @@ The three frontends are independently built and deployed. See **[docs/FRONTEND_S
 
 Build the three frontends independently with `npm run build:website`, `npm run build:portal` and `npm run build:customer`.
 
+## Sandbox products
+
+- **VIP Investment** — 2.5% of principal paid monthly for 12 months, with the principal returned at maturity. Sandbox test funds only. See **[docs/VIP_INVESTMENT.md](docs/VIP_INVESTMENT.md)**.
+- **Transaction history** — full wallet history with totals, filters, search and receipts at `/portal/activity`.
+
+VIP Investment is a simulation and is disabled automatically in production. A public investment product requires approved terms, legal review and a licensed partner.
+
 ## Demo accounts (simulation data only)
 
 | Role | Email | Password |

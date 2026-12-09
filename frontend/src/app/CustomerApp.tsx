@@ -9,6 +9,7 @@ import { RequireAuth } from '../components/Guards'
 import { PageLoader } from '../components/UI'
 import { ForgotPasswordPage, LoginPage, RegisterPage } from '../pages/auth/AuthPages'
 import { PortalDashboard } from '../pages/portal/Dashboard'
+import { ActivityPage } from '../pages/portal/Activity'
 import { MoneyPage } from '../pages/portal/Money'
 import { ApplicationsPage, ApplicationDetailPage, NewApplicationPage } from '../pages/portal/Applications'
 import { LoanDetailPage, LoansPage } from '../pages/portal/Loans'
@@ -22,6 +23,7 @@ import { BillsPage } from '../pages/portal/Bills'
 import { CardsPage } from '../pages/portal/Cards'
 import { AjoPage } from '../pages/portal/Ajo'
 import { DailySavingsPage } from '../pages/portal/DailySavings'
+import { InvestmentDetailPage, InvestmentsPage } from '../pages/portal/Investments'
 
 function AppEntry() {
   const { user, loading } = useAuth()
@@ -45,6 +47,7 @@ export function CustomerApp() {
         <Route path="/portal" element={<RequireAuth customer><PortalLayout /></RequireAuth>}>
           <Route index element={<PortalDashboard />} />
           <Route path="money" element={<MoneyPage />} />
+          <Route path="activity" element={<ActivityPage />} />
           <Route path="bills" element={<BillsPage />} />
           <Route path="cards" element={<CardsPage />} />
           <Route path="ajo" element={<AjoPage />} />
@@ -55,6 +58,8 @@ export function CustomerApp() {
           <Route path="loans" element={<LoansPage />} />
           <Route path="loans/:id" element={<LoanDetailPage />} />
           <Route path="repayments" element={<RepaymentsPage />} />
+          <Route path="invest" element={<InvestmentsPage />} />
+          <Route path="invest/:id" element={<InvestmentDetailPage />} />
           <Route path="savings" element={<SavingsPage />} />
           <Route path="savings/:id" element={<SavingsDetailPage />} />
           <Route path="kyc" element={<KycPage />} />

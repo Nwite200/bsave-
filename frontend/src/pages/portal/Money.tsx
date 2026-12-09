@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Banknote, Check, Copy, FileText, Landmark,
+  ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Banknote, Check, Copy, FileText, Gem, Landmark,
   LockKeyhole, PiggyBank, Plus, Receipt, ReceiptText, Send, Wallet, X,
 } from 'lucide-react'
 import { api, apiErrorMessage, downloadFile } from '../../lib/api'
@@ -119,6 +119,7 @@ export function MoneyPage() {
           <Action icon={<Plus className="h-4 w-4" />} label="Add money" copy="Test funds" onClick={() => setDialog('deposit')} />
           <Action icon={<Send className="h-4 w-4" />} label="Send" copy="To any Nigerian bank" onClick={() => setDialog('send')} />
           <Action icon={<Banknote className="h-4 w-4" />} label="Withdraw" copy="To an external destination" onClick={() => setDialog('withdraw')} />
+          <Action icon={<Gem className="h-4 w-4" />} label="Invest" copy="2.5% monthly" onClick={() => navigate('/portal/invest')} />
           <Action icon={<PiggyBank className="h-4 w-4" />} label="Save" copy="Fund a goal" onClick={() => setDialog('save')} />
           <Action icon={<ReceiptText className="h-4 w-4" />} label="Repay loan" copy="From this wallet" onClick={() => setDialog('repay')} />
           <Action icon={<Receipt className="h-4 w-4" />} label="Pay bill" copy="Power, airtime, TV" onClick={() => navigate('/portal/bills')} />
@@ -131,7 +132,7 @@ export function MoneyPage() {
         <section className="surface p-5">
           <div className="flex items-center justify-between">
             <div><p className="text-[9px] font-bold uppercase tracking-[0.14em] text-muted">Activity</p><h2 className="display mt-1 text-[1.2rem]">Recent transactions</h2></div>
-            <Badge tone="neutral">{data.recent.length} shown</Badge>
+            <Link to="/portal/activity" className="text-[10px] font-bold text-emerald">View all →</Link>
           </div>
           {data.recent.length === 0 ? (
             <div className="mt-4"><EmptyState icon={<Wallet className="h-5 w-5" />} title="No transactions yet" copy="Add sandbox funds to start testing deposits, transfers, savings and loan repayments." /></div>

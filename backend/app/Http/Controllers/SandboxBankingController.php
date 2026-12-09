@@ -121,15 +121,53 @@ class SandboxBankingController extends Controller
         abort_unless($customer, 403);
         $account = $this->banking->accountFor($customer);
 
+        $data = $request->validate([
+            'page' => ['nullable', 'integer', 'min:1'],
+            'per_page' => ['nullable', 'integer', 'min:5', 'max:50'],
+            'type' => ['nullable', 'string', 'max:30'],
+            'direction' => ['nullable', 'in:credit,debit'],
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date'],
+            'search' => ['nullable', 'string', 'max:80'],
+        ]);
+
         $query = $account->transactions();
-        if ($type = $request->query('type')) {
-            $query->where('type', $type);
+        if (! empty($data['type'])) $query->where('type', $data['type']);
+        if (! empty($data['direction'])) $query->where('direction', $data['direction']);
+        if (! empty($data['from'])) $query->where('created_at', '>=', \Carbon\CarbonImmutable::parse($data['from'])->startOfDay());
+        if (! empty($data['to'])) $query->where('created_at', '<=', \Carbon\CarbonImmutable::parse($data['to'])->endOfDay());
+        if (! empty($data['search'])) {
+            $search = $data['search'];
+            $query->where(function ($q) use ($search) {
+                $q->whereLike('narration', "%{$search}%", caseSensitive: false)
+                    ->orWhereLike('counterparty_name', "%{$search}%", caseSensitive: false)
+                    ->orWhereLike('counterparty_account_number', "%{$search}%", caseSensitive: false)
+                    ->orWhereLike('reference', "%{$search}%", caseSensitive: false)
+                    ->orWhereLike('type', "%{$search}%", caseSensitive: false);
+            });
         }
 
-        $transactions = $query->limit(50)->get()
-            ->map(fn ($transaction) => $this->banking->presentTransaction($transaction));
+        $moneyIn = bcadd((string) (clone $query)->where('direction', 'credit')->sum('amount'), '0', 2);
+        $moneyOut = bcadd((string) (clone $query)->where('direction', 'debit')->sum('amount'), '0', 2);
+        $count = (clone $query)->count();
 
-        return response()->json(['data' => $transactions]);
+        $transactions = $query->latest()->paginate((int) ($data['per_page'] ?? 20));
+
+        return response()->json([
+            'data' => collect($transactions->items())->map(fn ($transaction) => $this->banking->presentTransaction($transaction))->all(),
+            'meta' => [
+                'current_page' => $transactions->currentPage(),
+                'last_page' => $transactions->lastPage(),
+                'per_page' => $transactions->perPage(),
+                'total' => $transactions->total(),
+                'count' => $count,
+            ],
+            'totals' => [
+                'money_in' => $moneyIn,
+                'money_out' => $moneyOut,
+                'net' => bcsub($moneyIn, $moneyOut, 2),
+            ],
+        ]);
     }
 
     public function deposit(Request $request): JsonResponse

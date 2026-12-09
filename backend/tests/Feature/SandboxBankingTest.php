@@ -330,6 +330,54 @@ class SandboxBankingTest extends TestCase
         $this->actingAs($user)->getJson('/api/customer/banking/pin')->assertOk()->assertJsonPath('data.set', true);
     }
 
+    public function test_transaction_history_supports_totals_filters_and_search(): void
+    {
+        $this->actingAs($this->customerUser)->postJson('/api/customer/banking/deposit', [
+            'amount' => 50000,
+            'idempotency_key' => 'history-deposit-'.Str::uuid(),
+            'narration' => 'Salary credit',
+            'transaction_pin' => '2580',
+        ])->assertCreated();
+
+        $recipientNumber = $this->actingAs($this->recipientUser)->getJson('/api/customer/banking')
+            ->json('data.account.account_number');
+
+        $this->actingAs($this->customerUser)->postJson('/api/customer/banking/transfer', [
+            'account_number' => $recipientNumber,
+            'amount' => 10000,
+            'idempotency_key' => 'history-transfer-'.Str::uuid(),
+            'narration' => 'Rent payment',
+            'transaction_pin' => '2580',
+        ])->assertCreated();
+
+        $history = $this->actingAs($this->customerUser)
+            ->getJson('/api/customer/banking/transactions?per_page=5&page=1');
+
+        $history->assertOk()
+            ->assertJsonPath('totals.money_in', '50000.00')
+            ->assertJsonPath('totals.money_out', '10000.00')
+            ->assertJsonPath('totals.net', '40000.00')
+            ->assertJsonPath('meta.total', 2)
+            ->assertJsonPath('meta.last_page', 1);
+
+        $this->assertCount(2, $history->json('data'));
+
+        $credits = $this->actingAs($this->customerUser)
+            ->getJson('/api/customer/banking/transactions?direction=credit');
+        $credits->assertOk()->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.type', 'deposit');
+
+        $search = $this->actingAs($this->customerUser)
+            ->getJson('/api/customer/banking/transactions?search=rent');
+        $search->assertOk()->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.type', 'transfer_out');
+
+        $this->actingAs($this->customerUser)
+            ->getJson('/api/customer/banking/transactions?direction=sideways')
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('direction');
+    }
+
     public function test_weak_transaction_pins_are_rejected(): void
     {
         $this->actingAs($this->customerUser)->postJson('/api/customer/banking/pin', [

@@ -7,7 +7,7 @@ import { useToast } from '../context/ToastContext'
 import { apiErrorMessage } from '../lib/api'
 import type { User } from '../types'
 
-export function BiometricLoginButton({ email, portal, disabled = false }: { email: string; portal: 'customer' | 'staff'; disabled?: boolean }) {
+export function BiometricLoginButton({ email, portal, destination, disabled = false }: { email: string; portal: 'customer' | 'staff'; destination: '/portal' | '/admin'; disabled?: boolean }) {
   const { setUser } = useAuth()
   const { push } = useToast()
   const [supported, setSupported] = useState(false)
@@ -27,7 +27,7 @@ export function BiometricLoginButton({ email, portal, disabled = false }: { emai
       const user = await biometricLogin(email.trim(), portal) as User
       setUser(user)
       push('Biometric verification complete.', 'success')
-      window.location.assign(user.is_admin ? '/admin' : '/portal')
+      window.location.assign(destination)
     } catch (error) {
       push(apiErrorMessage(error), 'error')
     } finally {

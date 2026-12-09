@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminAjoController;
+use App\Http\Controllers\Admin\AdminVipInvestmentController;
 use App\Http\Controllers\Admin\AdminDailySavingsController;
 use App\Http\Controllers\Admin\AdminApplicationController;
 use App\Http\Controllers\Admin\AdminBankingController;
@@ -33,6 +34,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\SandboxBankingController;
 use App\Http\Controllers\SavingsGoalController;
+use App\Http\Controllers\VipInvestmentController;
 use App\Http\Controllers\VirtualCardController;
 use App\Http\Controllers\VoiceController;
 use App\Http\Controllers\WebAuthnController;
@@ -159,6 +161,13 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::get('/daily-savings', [DailySavingsController::class, 'summary']);
 
+        // VIP Investment: fixed-term sandbox product with monthly returns.
+        Route::prefix('vip-investments')->group(function () {
+            Route::get('/', [VipInvestmentController::class, 'index']);
+            Route::post('/', [VipInvestmentController::class, 'store'])->middleware('throttle:10,1');
+            Route::get('/{investment}', [VipInvestmentController::class, 'show']);
+        });
+
         Route::prefix('ajo-groups')->group(function () {
             Route::get('/', [AjoController::class, 'index']);
             Route::post('/', [AjoController::class, 'store'])->middleware('throttle:10,1');
@@ -248,6 +257,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/banking/accounts', [AdminBankingController::class, 'accounts'])->middleware('permission:reports.view');
         Route::get('/banking/transactions', [AdminBankingController::class, 'transactions'])->middleware('permission:reports.view');
         Route::get('/banking/trial-balance', [AdminBankingController::class, 'trialBalance'])->middleware('permission:reports.view');
+
+        Route::get('/vip-investments', [AdminVipInvestmentController::class, 'index'])->middleware('permission:reports.view');
+        Route::post('/vip-investments/payouts/run', [AdminVipInvestmentController::class, 'runPayouts'])->middleware('permission:reports.view');
+        Route::post('/vip-investments/{investment}/advance', [AdminVipInvestmentController::class, 'advance'])->middleware('permission:reports.view');
 
         Route::get('/reports/portfolio', [AdminReportController::class, 'portfolio'])->middleware('permission:reports.view');
         Route::get('/reports/collections', [AdminReportController::class, 'collections'])->middleware('permission:reports.view');

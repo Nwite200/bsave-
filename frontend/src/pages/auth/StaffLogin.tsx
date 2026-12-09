@@ -99,7 +99,7 @@ export function StaffLoginPage() {
                   {error && <p className="rounded-lg bg-danger/5 px-3 py-2 text-[11px] text-danger">{error}</p>}
                   <button className="btn-dark min-h-12 w-full" disabled={busy}>{busy ? <><Spinner /> Authenticating…</> : <>Enter command centre <ArrowRight className="h-3.5 w-3.5" /></>}</button>
                   <div className="relative py-1 text-center"><span className="relative z-10 bg-cream px-3 text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">or secure device</span><span className="absolute left-0 top-1/2 h-px w-full bg-line" /></div>
-                  <BiometricLoginButton email={email} portal="staff" />
+                  <BiometricLoginButton email={email} portal="staff" destination="/admin" />
                   <div className="flex items-center justify-between pt-2 text-[9px] text-muted"><span className="flex items-center gap-1"><LockKeyhole className="h-3 w-3" /> Session protected</span><Link to="/login" className="font-semibold text-emerald">Customer sign-in</Link></div>
                   <p className="text-center text-[8.5px] leading-4 text-muted">Unauthorised access to staff systems is prohibited and monitored. Staff accounts cannot be created from this page.</p>
                 </form>

@@ -47,7 +47,7 @@ ANDROID_HOME=$HOME/Library/Android/sdk \
 - Package ID: `ng.budgets.app`
 - Capacitor `webDir`: `dist/customer`
 - Release keystore is configured locally in `android/keystore.properties` (gitignored). Keep the keystore and password backed up.
-- Current published release: v2.4 / code 38 / `Budget Save`.
+- Current published release: v2.7 / code 41 / `Budget Save`.
 
 ## Cloudflare
 

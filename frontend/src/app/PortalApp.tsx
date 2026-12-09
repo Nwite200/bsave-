@@ -6,6 +6,7 @@ import { PageLoader } from '../components/UI'
 import { StaffLoginPage } from '../pages/auth/StaffLogin'
 import { AdminDashboardPage } from '../pages/admin/AdminDashboard'
 import { AdminBankingPage } from '../pages/admin/Banking'
+import { AdminInvestmentsPage } from '../pages/admin/Investments'
 import { AdminApplicationDetailPage, AdminApplicationsPage } from '../pages/admin/Applications'
 import { AdminKycDetailPage, AdminKycPage } from '../pages/admin/Kyc'
 import { AdminCustomerDetailPage, AdminCustomersPage } from '../pages/admin/Customers'
@@ -52,6 +53,7 @@ export function PortalApp() {
         <Route path="deposits" element={<AdminDepositsPage />} />
         <Route path="insurance" element={<AdminInsurancePage />} />
         <Route path="banking" element={<AdminBankingPage />} />
+        <Route path="investments" element={<AdminInvestmentsPage />} />
         <Route path="reports" element={<AdminReportsPage />} />
         <Route path="communications" element={<AdminCommunicationsPage />} />
         <Route path="support" element={<AdminSupportPage />} />

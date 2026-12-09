@@ -10,7 +10,7 @@ export function RequireAuth({ children, admin = false, customer = false, loginPa
   if (loading) return <PageLoader label="Checking your session" />
   if (!user) return <Navigate to={`${loginPath}?next=${encodeURIComponent(location.pathname)}`} replace />
   if (admin && !user.is_admin) return <Navigate to="/portal" replace />
-  if (customer && !user.customer) return <Navigate to={user.is_admin ? '/admin' : '/'} replace />
+  if (customer && !user.customer) return <Navigate to={loginPath} replace />
 
   return <>{children}</>
 }

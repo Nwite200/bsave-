@@ -208,7 +208,7 @@ export function NativeExperience() {
       return
     }
     if (user) {
-      navigate(user.is_admin ? '/admin' : '/portal', { replace: true })
+      navigate('/portal', { replace: true })
       window.setTimeout(() => setBooting(false), 180)
     } else if (!onboarded) {
       setShowOnboarding(true)

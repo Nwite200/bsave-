@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
-  Bell, ChevronLeft, CreditCard, FileText, HandCoins, House, Landmark, LifeBuoy, LogOut, PiggyBank,
-  ShieldCheck, UserRound, Wallet, X,
+  Bell, ChevronLeft, CreditCard, FileText, Gem, HandCoins, House, Landmark, LifeBuoy, LogOut, PiggyBank,
+  ReceiptText, ShieldCheck, UserRound, Wallet, X,
 } from 'lucide-react'
 import { BrandLogo } from '../components/BrandLogo'
 import { Badge } from '../components/UI'
@@ -22,6 +22,8 @@ const tabs = [
 
 const titles: Array<[RegExp, string, string]> = [
   [/^\/portal\/money/, 'Money', '/portal'],
+  [/^\/portal\/invest/, 'VIP Investment', '/portal'],
+  [/^\/portal\/activity/, 'Transaction history', '/portal'],
   [/^\/portal\/bills/, 'Bills & top-ups', '/portal'],
   [/^\/portal\/cards/, 'Virtual cards', '/portal'],
   [/^\/portal\/ajo/, 'Ajo group savings', '/portal'],
@@ -127,7 +129,9 @@ export function PortalLayout() {
             <div className="mb-3 flex items-center gap-2 rounded-xl bg-gold-soft/70 px-3 py-2 text-[10px] font-semibold text-[#715200]"><ShieldCheck className="h-3.5 w-3.5" /> Simulation environment · no real money moves</div>
             <div className="grid gap-1">
               {[
+                { to: '/portal/invest', label: 'VIP Investment', icon: Gem },
                 { to: '/portal/profile', label: 'Account & profile', icon: UserRound },
+                { to: '/portal/activity', label: 'Transaction history', icon: ReceiptText },
                 { to: '/portal/cards', label: 'Virtual cards', icon: CreditCard },
                 { to: '/portal/ajo', label: 'Ajo group savings', icon: PiggyBank },
                 { to: '/portal/daily-savings', label: 'Daily savings', icon: Landmark },

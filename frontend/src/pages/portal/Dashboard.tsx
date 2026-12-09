@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import {
   ArrowDownLeft, ArrowRight, ArrowUpRight, Banknote, Bell, Check, ChevronRight, Copy, CreditCard, Droplets, Eye, EyeOff,
-  Globe, HandCoins, Landmark, PiggyBank, Plus, Receipt, ReceiptText, Send, ShieldCheck, Smartphone, Target, TrendingUp, Users,
+  Gem, Globe, HandCoins, Landmark, PiggyBank, Plus, Receipt, ReceiptText, Send, ShieldCheck, Smartphone, Target, TrendingUp, Users,
   Tv, Wallet, Wifi, Zap,
 } from 'lucide-react'
 import { api } from '../../lib/api'
@@ -21,6 +21,7 @@ const actions = [
   { label: 'Send', icon: Send, to: '/portal/money?action=send', tone: 'bg-[#e9f0ff] text-[#2f6fed]' },
   { label: 'Withdraw', icon: Banknote, to: '/portal/money?action=withdraw', tone: 'bg-[#fbf3dc] text-[#9a6f00]' },
   { label: 'Save', icon: PiggyBank, to: '/portal/savings', tone: 'bg-[#f1ecff] text-[#6c4bd8]' },
+  { label: 'Invest', icon: Gem, to: '/portal/invest', tone: 'bg-gold-soft text-[#9a6f00]' },
   { label: 'Repay', icon: ReceiptText, to: '/portal/money?action=repay', tone: 'bg-[#e6f6f3] text-[#067a63]' },
   { label: 'Loans', icon: HandCoins, to: '/portal/loans', tone: 'bg-[#fff0e6] text-[#c2560f]' },
   { label: 'Bills', icon: Receipt, to: '/portal/bills', tone: 'bg-[#fbf3dc] text-[#9a6f00]' },
@@ -223,6 +224,16 @@ export function PortalDashboard() {
         </section>
       )}
 
+      {/* VIP Investment */}
+      <Link to="/portal/invest" className="app-card flex items-center gap-3 p-3.5 transition hover:border-emerald/30">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[linear-gradient(140deg,#062e1d,#0b5d38)] text-gold"><Gem className="h-4 w-4" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="flex items-center gap-1.5 text-[11.5px] font-bold">VIP Investment <span className="rounded-full bg-gold-soft px-1.5 py-0.5 text-[7.5px] font-bold uppercase tracking-[0.08em] text-[#8a6500]">2.5% monthly</span></span>
+          <span className="mt-0.5 block text-[9.5px] leading-4 text-muted">Earn a monthly return for 12 months and get your principal back at maturity.</span>
+        </span>
+        <ArrowRight className="h-4 w-4 shrink-0 text-emerald" />
+      </Link>
+
       {/* Savings goals */}
       <section>
         <div className="mb-2 flex items-center justify-between px-1">
@@ -260,7 +271,7 @@ export function PortalDashboard() {
       <section className="app-card overflow-hidden">
         <div className="flex items-center justify-between border-b border-line/70 px-4 py-3">
           <p className="text-[12px] font-bold">Recent transactions</p>
-          <Link to="/portal/money" className="text-[10px] font-bold text-emerald">View all</Link>
+          <Link to="/portal/activity" className="text-[10px] font-bold text-emerald">View all</Link>
         </div>
         {recent.length ? (
           <ul className="divide-y divide-line/60">

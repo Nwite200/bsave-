@@ -29,4 +29,21 @@ return [
         'driver' => env('BANKING_PARTNER_DRIVER', 'null'),
         'environment' => env('BANKING_PARTNER_ENV', 'sandbox'),
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | VIP Investment (sandbox simulation)
+    |--------------------------------------------------------------------------
+    | Fixed-term simulated product: a simple monthly return on the principal
+    | for 12 months, with the principal returned at maturity. Sandbox only.
+    */
+    'vip_investment' => [
+        'enabled' => env('VIP_INVESTMENT_ENABLED', true),
+        'label' => 'VIP Investment',
+        'monthly_rate' => (float) env('VIP_INVESTMENT_MONTHLY_RATE', 0.025),
+        'tenor_months' => (int) env('VIP_INVESTMENT_TENOR_MONTHS', 12),
+        'min_amount' => env('VIP_INVESTMENT_MIN_AMOUNT', '50000.00'),
+        'max_amount' => env('VIP_INVESTMENT_MAX_AMOUNT', '5000000.00'),
+        'requires_verified_kyc' => env('VIP_INVESTMENT_REQUIRES_KYC', true),
+    ],
 ];

@@ -676,3 +676,75 @@ export interface DailySavingsSummary {
   expected_payout?: string
   history: DailySavingsTransaction[]
 }
+
+export interface VipInvestmentTerms {
+  label: string
+  currency: string
+  monthly_rate: number
+  monthly_rate_percent: number
+  tenor_months: number
+  min_amount: string
+  max_amount: string
+  requires_verified_kyc: boolean
+  enabled: boolean
+}
+
+export interface VipInvestmentPayout {
+  id: number
+  reference: string
+  kind: 'monthly' | 'principal'
+  sequence: number
+  amount: string
+  status: string
+  paid_at?: string | null
+}
+
+export interface VipInvestmentScheduleItem {
+  sequence: number
+  kind: 'monthly' | 'principal'
+  due_at: string
+  amount: string
+  status: 'paid' | 'due' | 'upcoming'
+  paid_at?: string | null
+}
+
+export interface VipInvestment {
+  id: number
+  reference: string
+  principal: string
+  monthly_rate_percent: number
+  monthly_payout: string
+  tenor_months: number
+  total_return: string
+  total_paid: string
+  payouts_made: number
+  status: string
+  started_at: string
+  maturity_at: string
+  next_payout_at?: string | null
+  principal_returned_at?: string | null
+  schedule: VipInvestmentScheduleItem[]
+  payouts: VipInvestmentPayout[]
+  customer?: {
+    id: number
+    reference: string
+    full_name: string
+    phone?: string | null
+    email?: string | null
+  } | null
+}
+
+export interface VipInvestmentSummary {
+  active_plans: number
+  active_principal: string
+  monthly_income: string
+  total_earned: string
+  completed_plans: number
+  next_payout_at?: string | null
+}
+
+export interface VipInvestmentIndex {
+  terms: VipInvestmentTerms
+  summary: VipInvestmentSummary
+  data: VipInvestment[]
+}

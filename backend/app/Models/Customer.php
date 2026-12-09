@@ -123,6 +123,21 @@ class Customer extends Model
         return $this->hasMany(SandboxBeneficiary::class)->latest();
     }
 
+    public function vipInvestments()
+    {
+        return $this->hasMany(VipInvestment::class)->latest();
+    }
+
+    public function vipInvestmentPayouts()
+    {
+        return $this->hasManyThrough(
+            VipInvestmentPayout::class,
+            VipInvestment::class,
+            'customer_id',
+            'vip_investment_id',
+        );
+    }
+
     public function billPayments()
     {
         return $this->hasMany(BillPayment::class)->latest();
