@@ -7,7 +7,7 @@ const serverUrl = process.env.CAP_SERVER_URL?.trim()
 
 const config: CapacitorConfig = {
   appId: 'ng.budgets.app',
-  appName: 'Budget S Bank',
+  appName: 'Budget Save',
   webDir: 'dist',
   ...(serverUrl ? {
     server: {

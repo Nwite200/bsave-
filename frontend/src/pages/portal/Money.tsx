@@ -84,7 +84,7 @@ export function MoneyPage() {
       />
 
       <Callout tone="warning" title="Sandbox banking — not real money">
-        This wallet is a test environment. Funds, transfers and savings are simulated inside Budget S Bank and are not held by a bank or partner. Live banking is enabled only after a licensed partner is connected.
+        This wallet is a test environment. Funds, transfers and savings are simulated inside Budget Save and are not held by a bank or partner. Live banking is enabled only after a licensed partner is connected.
       </Callout>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[1.35fr_1fr]">
@@ -122,7 +122,7 @@ export function MoneyPage() {
           <Action icon={<PiggyBank className="h-4 w-4" />} label="Save" copy="Fund a goal" onClick={() => setDialog('save')} />
           <Action icon={<ReceiptText className="h-4 w-4" />} label="Repay loan" copy="From this wallet" onClick={() => setDialog('repay')} />
           <Action icon={<Receipt className="h-4 w-4" />} label="Pay bill" copy="Power, airtime, TV" onClick={() => navigate('/portal/bills')} />
-          <Action icon={<FileText className="h-4 w-4" />} label="Statement" copy="This month · CSV" onClick={() => void downloadFile('/customer/banking/statement/download', 'budget-s-bank-statement.csv')} />
+          <Action icon={<FileText className="h-4 w-4" />} label="Statement" copy="This month · CSV" onClick={() => void downloadFile('/customer/banking/statement/download', 'budget-save-statement.csv')} />
           <Action icon={<LockKeyhole className="h-4 w-4" />} label="Security PIN" copy="Required to move money" onClick={() => setDialog('pin')} />
         </section>
       </div>

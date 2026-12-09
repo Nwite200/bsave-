@@ -195,7 +195,7 @@ class SavingsGoalController extends Controller
 
         return response()->streamDownload(function () use ($goal, $presented) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['Budget S Bank Savings & Goals — Planning Summary']);
+            fputcsv($out, ['Budget Save Savings & Goals — Planning Summary']);
             fputcsv($out, ['Goal', $goal->name]);
             fputcsv($out, ['Reference', $goal->reference]);
             fputcsv($out, ['Category', $goal->category]);
@@ -212,7 +212,7 @@ class SavingsGoalController extends Controller
                 fputcsv($out, [$contribution->contributed_at->toDateString(), $contribution->amount, $contribution->status, $contribution->note]);
             }
             fputcsv($out, []);
-            fputcsv($out, ['Disclaimer', 'Budget S Bank Savings & Goals is a planning tool. It does not accept deposits, hold customer funds or pay returns.']);
+            fputcsv($out, ['Disclaimer', 'Budget Save Savings & Goals is a planning tool. It does not accept deposits, hold customer funds or pay returns.']);
             fclose($out);
         }, 'budget-s-goal-'.$goal->reference.'.csv', ['Content-Type' => 'text/csv']);
     }

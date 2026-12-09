@@ -29,17 +29,17 @@ class StagingAccess
 
         $header = (string) $request->header('Authorization', '');
         if (! str_starts_with($header, 'Basic ')) {
-            return response('Staging access requires authentication.', 401, ['WWW-Authenticate' => 'Basic realm="Budget S Bank QA"']);
+            return response('Staging access requires authentication.', 401, ['WWW-Authenticate' => 'Basic realm="Budget Save QA"']);
         }
 
         $decoded = base64_decode(substr($header, 6), true);
         if ($decoded === false || ! str_contains($decoded, ':')) {
-            return response('Invalid staging credentials.', 401, ['WWW-Authenticate' => 'Basic realm="Budget S Bank QA"']);
+            return response('Invalid staging credentials.', 401, ['WWW-Authenticate' => 'Basic realm="Budget Save QA"']);
         }
 
         [$givenUser, $givenPassword] = explode(':', $decoded, 2);
         if (! hash_equals($user, $givenUser) || ! hash_equals($password, $givenPassword)) {
-            return response('Invalid staging credentials.', 401, ['WWW-Authenticate' => 'Basic realm="Budget S Bank QA"']);
+            return response('Invalid staging credentials.', 401, ['WWW-Authenticate' => 'Basic realm="Budget Save QA"']);
         }
 
         return $next($request);

@@ -372,7 +372,7 @@ class SandboxBankingController extends Controller
 
         return response()->streamDownload(function () use ($statement) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['Budget S Bank — Sandbox account statement']);
+            fputcsv($out, ['Budget Save — Sandbox account statement']);
             fputcsv($out, ['Account', $statement['account']['account_number']]);
             fputcsv($out, ['Period', $statement['from'].' to '.$statement['to']]);
             fputcsv($out, ['Opening balance', $statement['opening_balance']]);

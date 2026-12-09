@@ -128,7 +128,7 @@
 .animate-float { animation: float-slow 6s ease-in-out infinite; }
 
 
-/* ---------- Real Budget S Bankave logo, animation system ---------- */
+/* ---------- Real Budget Save logo, animation system ---------- */
 .brand-image-shell { border-radius: 14px; transition: box-shadow 240ms ease, transform 240ms ease; }
 .brand-on-light .brand-image { mix-blend-mode: multiply; }
 .brand-plate { padding: 3px; background: #fff; box-shadow: 0 3px 12px rgba(7,40,25,.14); }
@@ -332,7 +332,7 @@ html.intro-active, html.intro-active body { overflow: hidden; }
 @keyframes marquee-slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .public-louvre, .capability-track { animation: none; } }
 
-/* ---------- Global Budget S Bank loading identity ---------- */
+/* ---------- Global Budget Save loading identity ---------- */
 .budget-loader { position: fixed; z-index: 290; font-family: var(--font-sans); }
 .budget-loader-full { inset: 0; display: grid; place-items: center; background: rgba(247,249,247,.9); backdrop-filter: blur(10px); pointer-events: auto; animation: loader-in 220ms ease both; }
 .loader-backdrop { position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, rgba(8,122,69,.1), transparent 46%); }

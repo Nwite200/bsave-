@@ -695,7 +695,7 @@ class SandboxBankingService
         return $account ? [
             'account_number' => $account->account_number,
             'account_name' => $account->account_name,
-            'bank_name' => 'Budget S Bank Sandbox',
+            'bank_name' => 'Budget Save Sandbox',
         ] : null;
     }
 
@@ -703,7 +703,7 @@ class SandboxBankingService
     {
         return SandboxBeneficiary::updateOrCreate(
             ['customer_id' => $customer->id, 'account_number' => trim($accountNumber)],
-            ['name' => $name, 'bank_name' => 'Budget S Bank Sandbox', 'status' => 'active'],
+            ['name' => $name, 'bank_name' => 'Budget Save Sandbox', 'status' => 'active'],
         );
     }
 

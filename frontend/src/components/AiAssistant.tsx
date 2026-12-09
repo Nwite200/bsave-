@@ -28,7 +28,7 @@ interface Insight { label: string; value: string | number; link: string }
 
 const starter: Message[] = [{
   role: 'assistant',
-  content: "Hello, I'm Sandra, your Budget S Bank financial guide. I can calculate repayments, explain requirements, check authorised account records and prepare operational summaries. I never approve or move money.",
+  content: "Hello, I'm Sandra, your Budget Save financial guide. I can calculate repayments, explain requirements, check authorised account records and prepare operational summaries. I never approve or move money.",
   suggestions: ['Calculate ₦100,000 for 6 months', 'What documents do I need?', 'How do I apply?'],
 }]
 
@@ -187,7 +187,7 @@ export function AiAssistant() {
       {teaser && !open && (
         <div className={cn('no-print fixed right-5 z-[69] w-[min(300px,calc(100vw-40px))] rounded-2xl border bg-paper p-4 shadow-2xl animate-rise', aboveMobileNav ? 'bottom-44 lg:bottom-[86px]' : 'bottom-[86px]')}>
           <button onClick={() => setTeaser(false)} className="absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full text-muted hover:bg-cream" aria-label="Dismiss assistant introduction"><X className="h-3.5 w-3.5" /></button>
-          <div className="flex items-center gap-2"><img src={agent.avatar} alt={agent.name} className="h-9 w-9 rounded-full object-cover" /><div><p className="text-[11px] font-bold">{agent.name} · Budget S Bank</p><p className="text-[8px] uppercase tracking-[0.1em] text-emerald">Online now</p></div></div>
+          <div className="flex items-center gap-2"><img src={agent.avatar} alt={agent.name} className="h-9 w-9 rounded-full object-cover" /><div><p className="text-[11px] font-bold">{agent.name} · Budget Save</p><p className="text-[8px] uppercase tracking-[0.1em] text-emerald">Online now</p></div></div>
           <p className="mt-3 text-[10.5px] leading-5 text-muted">Hello, I’m {agent.name}, your financial guide. I can help you explore loans, calculate repayments or plan a savings goal.</p>
           <button onClick={() => { setTeaser(false); setOpen(true) }} className="btn-dark mt-3 w-full !py-2 !text-[9.5px]">Chat with {agent.name}</button>
         </div>
@@ -197,7 +197,7 @@ export function AiAssistant() {
         onClick={() => setOpen(true)}
         style={{ right: inApp ? 'max(12px, calc(50vw - 260px + 12px))' : undefined }}
         className={cn('no-print fixed right-5 z-[70] flex items-center justify-center gap-2 rounded-full bg-ink text-white shadow-[0_18px_45px_rgba(7,40,25,0.28)] transition hover:-translate-y-0.5 hover:bg-emerald-deep', inApp ? 'h-12 w-12 p-0' : 'py-3 pl-3 pr-3', !inApp && 'sm:pr-4', aboveMobileNav ? 'bottom-24 lg:bottom-5' : 'bottom-5', inApp && 'bottom-24 lg:bottom-24', open && 'hidden')}
-        aria-label="Open Budget S Bank assistant"
+        aria-label="Open Budget Save assistant"
       >
         {inApp ? (
           <span className="relative grid h-8 w-8 place-items-center">
@@ -220,7 +220,7 @@ export function AiAssistant() {
               <div className="flex items-center gap-3">
                 <img src={agent.avatar} alt={agent.name} className="h-9 w-9 rounded-full border border-gold/40 object-cover" />
                 <div>
-                  <p className="text-[13px] font-bold">{agent.name} · Budget S Bank</p>
+                  <p className="text-[13px] font-bold">{agent.name} · Budget Save</p>
                   <p className="flex items-center gap-1.5 text-[10px] text-white/55"><span className="h-1.5 w-1.5 rounded-full bg-[#6ee7a8]" /> Online · Your financial guide</p>
                 </div>
               </div>

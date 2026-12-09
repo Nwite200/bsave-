@@ -305,7 +305,7 @@ export function PortalDashboard() {
         )}
       </section>
 
-      <p className="pb-1 text-center text-[9px] leading-4 text-muted">Budget S Bank is a simulation environment. Sandbox funds are not real money.</p>
+      <p className="pb-1 text-center text-[9px] leading-4 text-muted">Budget Save is a simulation environment. Sandbox funds are not real money.</p>
 
       <ReceiptSheet open={receiptOpen} onClose={() => setReceiptOpen(false)} receipt={receipt} />
     </div>

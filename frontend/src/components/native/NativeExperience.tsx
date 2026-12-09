@@ -101,8 +101,8 @@ export function NativeExperience() {
     resumeLockSuppressedUntil = Number.MAX_SAFE_INTEGER
     try {
       await BiometricAuth.authenticate({
-        reason: 'Unlock your Budget S Bank account',
-        androidTitle: 'Unlock Budget S Bank',
+        reason: 'Unlock your Budget Save account',
+        androidTitle: 'Unlock Budget Save',
         androidSubtitle: 'Use your fingerprint or face to continue',
         cancelTitle: 'Cancel',
         allowDeviceCredential: true,
@@ -284,13 +284,13 @@ export function NativeExperience() {
   return (
     <>
       {booting && (
-        <div className="fixed inset-0 z-[280] grid place-items-center bg-cream" role="status" aria-live="polite" aria-label="Starting Budget S Bank">
-          <img src="/brand/budget-save-logo.png" alt="Budget S Bankave" className="h-20 w-auto mix-blend-multiply" draggable={false} />
+        <div className="fixed inset-0 z-[280] grid place-items-center bg-cream" role="status" aria-live="polite" aria-label="Starting Budget Save">
+          <img src="/brand/budget-save-logo.png" alt="Budget Save" className="h-20 w-auto mix-blend-multiply" draggable={false} />
         </div>
       )}
       {offline && (
         <div className="fixed inset-x-0 top-0 z-[310] flex items-center justify-center gap-2 bg-[#8a4b00] px-4 pb-2 pt-[calc(env(safe-area-inset-top,0px)+8px)] text-center text-[10px] font-semibold text-white" role="status" aria-live="polite">
-          <WifiOff className="h-3.5 w-3.5" /> You are offline. Budget S Bank will retry when the connection returns.
+          <WifiOff className="h-3.5 w-3.5" /> You are offline. Budget Save will retry when the connection returns.
         </div>
       )}
 
@@ -301,10 +301,10 @@ export function NativeExperience() {
           <div className="w-full max-w-sm rounded-[1.6rem] border bg-paper p-7 text-center shadow-2xl">
             <BrandLogo to="/login" size="lg" className="justify-center" />
             <span className="mx-auto mt-6 grid h-12 w-12 place-items-center rounded-full bg-emerald-soft text-emerald"><LockKeyhole className="h-5 w-5" /></span>
-            <h2 id="native-lock-title" className="display mt-4 text-[1.8rem] leading-none">Unlock Budget S Bank</h2>
+            <h2 id="native-lock-title" className="display mt-4 text-[1.8rem] leading-none">Unlock Budget Save</h2>
             <p className="mt-2 text-[11.5px] leading-5 text-muted">Use the biometric or device credential protecting this phone. Your session remains stored in a secure HttpOnly cookie.</p>
             {lockSupported ? (
-              <Button onClick={() => void unlock()} disabled={lockBusy} className="mt-5 min-h-12 w-full"><Fingerprint className="h-4 w-4" /> {lockBusy ? 'Waiting for device…' : 'Unlock Budget S Bank'}</Button>
+              <Button onClick={() => void unlock()} disabled={lockBusy} className="mt-5 min-h-12 w-full"><Fingerprint className="h-4 w-4" /> {lockBusy ? 'Waiting for device…' : 'Unlock Budget Save'}</Button>
             ) : (
               <p className="mt-4 rounded-lg bg-cream px-3 py-2 text-[11px] leading-5 text-muted">Biometric unlock is unavailable on this device. Sign out and sign in with your password to continue.</p>
             )}
@@ -326,7 +326,7 @@ function NativeOnboarding({ onDone }: { onDone: () => void }) {
   return (
     <div className="fixed inset-0 z-[290] flex flex-col overflow-y-auto bg-cream" role="dialog" aria-modal="true" aria-labelledby="native-onboarding-title">
       <div className="flex items-center justify-between px-5 pb-2 pt-[calc(env(safe-area-inset-top,0px)+18px)]">
-        <img src="/brand/budget-save-logo.png" alt="Budget S Bankave" className="h-7 w-auto mix-blend-multiply" draggable={false} />
+        <img src="/brand/budget-save-logo.png" alt="Budget Save" className="h-7 w-auto mix-blend-multiply" draggable={false} />
         <button onClick={onDone} className="min-h-11 rounded-full px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-muted">Skip</button>
       </div>
 
@@ -385,13 +385,13 @@ export function NativeAppLockSettings() {
     suppressNativeResumeLock(20_000)
     try {
       if (!enabled) {
-        await BiometricAuth.authenticate({ reason: 'Enable Budget S Bank biometric app lock', androidTitle: 'Enable app lock', androidSubtitle: 'Confirm your biometrics', allowDeviceCredential: true })
+        await BiometricAuth.authenticate({ reason: 'Enable Budget Save biometric app lock', androidTitle: 'Enable app lock', androidSubtitle: 'Confirm your biometrics', allowDeviceCredential: true })
         await Preferences.set({ key: LOCK_KEY, value: '1' })
         setEnabled(true)
       } else {
         // Disabling a security control should require the same proof as using it.
         if (supported) {
-          await BiometricAuth.authenticate({ reason: 'Disable Budget S Bank biometric app lock', androidTitle: 'Disable app lock', androidSubtitle: 'Confirm your biometrics', allowDeviceCredential: true })
+          await BiometricAuth.authenticate({ reason: 'Disable Budget Save biometric app lock', androidTitle: 'Disable app lock', androidSubtitle: 'Confirm your biometrics', allowDeviceCredential: true })
         }
         await Preferences.remove({ key: LOCK_KEY })
         setEnabled(false)

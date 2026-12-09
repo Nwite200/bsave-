@@ -66,7 +66,7 @@ export function BrandLogo({ to = '/', size = 'md', wordmark = true, variant = 'd
         <span className="brand-glow" aria-hidden="true" />
         <img
           src={full ? '/brand/budget-save-logo.png' : '/brand/budget-save-mark.png'}
-          alt="Budget S Bank logo"
+          alt="Budget Save logo"
           className={cn('brand-image relative z-[2]', full ? 'w-auto' : 'h-full w-full')}
           style={full ? { height: fullHeight, width: 'auto', maxWidth: '100%' } : undefined}
           draggable={false}
@@ -82,13 +82,13 @@ export function BrandLogo({ to = '/', size = 'md', wordmark = true, variant = 'd
         <span className="brand-sparkle sparkle-a" aria-hidden="true" />
         <span className="brand-sparkle sparkle-b" aria-hidden="true" />
         <span className="brand-sparkle sparkle-c" aria-hidden="true" />
-        <span className="sr-only" aria-live="polite">{celebrating ? 'Budget S Bank logo animation' : ''}</span>
+        <span className="sr-only" aria-live="polite">{celebrating ? 'Budget Save logo animation' : ''}</span>
       </span>
 
       {wordmark && !full && (
         <span className={cn('brand-word leading-none tracking-[-0.045em]', wordSize, variant === 'light' ? 'text-white' : 'text-ink')}>
           <span className="font-extrabold">BUDGET</span>{' '}
-          <span className="font-extrabold text-gold">S-BANK</span>
+          <span className="font-extrabold text-gold">SAVE</span>
         </span>
       )}
     </Link>

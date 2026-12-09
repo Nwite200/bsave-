@@ -147,7 +147,7 @@ class CustomerLoanController extends Controller
             'customer_reference' => $payment->customer->reference,
             'allocations' => $payment->allocations->groupBy('component')->map->sum('amount'),
             'issuer' => [
-                'name' => \App\Models\SystemSetting::get('brand_name', 'Budget S Bank'),
+                'name' => \App\Models\SystemSetting::get('brand_name', 'Budget Save'),
                 'note' => 'System-generated receipt. Phase 1 payments are recorded manually and are not a bank deposit confirmation.',
             ],
         ]]);

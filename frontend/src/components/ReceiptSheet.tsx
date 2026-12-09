@@ -54,7 +54,7 @@ export function ReceiptSheet({ open, onClose, receipt }: { open: boolean; onClos
                 <div className="flex items-center gap-2.5">
                   <span className="grid h-10 w-10 place-items-center rounded-xl bg-white p-1.5"><img src="/brand/budget-save-mark.png" alt="" className="h-full w-full object-contain" /></span>
                   <div>
-                    <p className="text-[11px] font-extrabold tracking-[0.12em]">BUDGET S-BANK</p>
+                    <p className="text-[11px] font-extrabold tracking-[0.12em]">BUDGET SAVE</p>
                     <p className="text-[8px] font-bold uppercase tracking-[0.14em] text-white/50">Official payment receipt</p>
                   </div>
                 </div>
@@ -97,7 +97,7 @@ export function ReceiptSheet({ open, onClose, receipt }: { open: boolean; onClos
                 <span>{receipt.date}</span>
               </div>
               <p className="mt-2 text-[7.5px] leading-3.5 text-muted/80">{receipt.note ?? 'Sandbox payment. No real biller was credited in this simulation environment.'}</p>
-              <p className="mt-2 text-center text-[7px] font-semibold uppercase tracking-[0.12em] text-muted/60">Budget S Bank · Support 0800 000 0000</p>
+              <p className="mt-2 text-center text-[7px] font-semibold uppercase tracking-[0.12em] text-muted/60">Budget Save · Support 0800 000 0000</p>
             </div>
           </div>
         </div>

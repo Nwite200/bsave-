@@ -10,7 +10,7 @@ class SettingsSeeder extends Seeder
     public function run(): void
     {
         $settings = [
-            ['brand_name', 'Budget S Bank', 'string', 'brand', 'Brand name', 'Configurable product name shown across the platform.', true],
+            ['brand_name', 'Budget Save', 'string', 'brand', 'Brand name', 'Configurable product name shown across the platform.', true],
             ['legal_name', 'Budget Save International Limited', 'string', 'brand', 'Registered business name', 'Used on legal and agreement content.', true],
             ['tagline', 'Plan boldly. Borrow responsibly. Grow steadily.', 'string', 'brand', 'Tagline', 'Short brand line.', true],
             ['logo_url', '/brand/budget-save-logo.png', 'string', 'brand', 'Logo URL', 'Official logo asset path.', true],
@@ -29,7 +29,7 @@ class SettingsSeeder extends Seeder
             ['savings_collection_enabled', '0', 'boolean', 'compliance', 'Savings collection enabled', 'Must remain disabled until savings collection is legally authorised.', false],
             ['complaints_sla_hours', '48', 'integer', 'compliance', 'Complaint acknowledgement SLA (hours)', 'Target acknowledgement time.', true],
             ['data_protection_contact', 'privacy@budgets.ng', 'string', 'compliance', 'Data protection contact', 'NDPA requests contact.', true],
-            ['ai_agent_name', 'Sandra', 'string', 'ai', 'AI agent name', 'Displayed as the Budget S Bank financial guide.', true],
+            ['ai_agent_name', 'Sandra', 'string', 'ai', 'AI agent name', 'Displayed as the Budget Save financial guide.', true],
             ['ai_agent_avatar', '/brand/sandra-agent.jpg', 'string', 'ai', 'AI agent avatar', 'Portrait shown in the assistant interface.', true],
             ['ai_greeting_frequency', 'once_per_session', 'string', 'ai', 'Greeting frequency', 'once_per_session, once_per_day or every_open.', false],
             ['ai_provider', 'rules', 'string', 'ai', 'AI provider', 'rules or ollama. Ollama is self-hosted and optional.', false],

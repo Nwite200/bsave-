@@ -24,7 +24,7 @@ const services = [
   {
     icon: Send,
     title: 'Transfers',
-    copy: 'Send to another Budget S Bank sandbox account with recipient lookup, saved beneficiaries and duplicate protection.',
+    copy: 'Send to another Budget Save sandbox account with recipient lookup, saved beneficiaries and duplicate protection.',
     points: ['Name lookup before sending', 'Idempotency keys', 'Instant internal settlement'],
     status: 'Sandbox live',
   },
@@ -103,7 +103,7 @@ export function BankingServicesPage() {
 
       <div className="mt-10">
         <Callout tone="warning" title="Sandbox only — not real money">
-          Balances shown in the app are test funds. Budget S Bank does not hold customer money or issue real bank accounts yet. Live deposits, external transfers and withdrawals require an authorised banking partner. Budget S Bank is a trading name of Budget Save International Limited; neither is a licensed bank.
+          Balances shown in the app are test funds. Budget Save does not hold customer money or issue real bank accounts yet. Live deposits, external transfers and withdrawals require an authorised banking partner. Budget Save is operated by Budget Save International Limited; neither is a licensed bank.
         </Callout>
       </div>
 
@@ -153,7 +153,7 @@ export function BankingServicesPage() {
       </div>
 
       <div className="mt-10 flex flex-col items-center justify-between gap-4 rounded-2xl border bg-paper p-6 sm:flex-row">
-        <div><p className="text-[13px] font-bold">Already have a Budget S Bank account?</p><p className="mt-1 text-[10.5px] text-muted">Open Money to add funds, send, withdraw, save or repay.</p></div>
+        <div><p className="text-[13px] font-bold">Already have a Budget Save account?</p><p className="mt-1 text-[10.5px] text-muted">Open Money to add funds, send, withdraw, save or repay.</p></div>
         <LinkButton to="/portal/money" variant="dark">Go to Money <ArrowRight className="h-3.5 w-3.5" /></LinkButton>
       </div>
     </PageShell>

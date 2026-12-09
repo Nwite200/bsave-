@@ -23,9 +23,9 @@ export function AboutPage() {
     <div data-reveal className="shell py-14 lg:py-20">
       <div className="grid gap-12 lg:grid-cols-[1.15fr_.85fr]">
         <div>
-          <p className="eyebrow">About Budget S Bank</p>
+          <p className="eyebrow">About Budget Save</p>
           <h1 className="display mt-4 text-[clamp(3rem,5vw,4.6rem)] leading-[0.94]">A calmer way to<br /><span className="italic text-emerald">handle money.</span></h1>
-          <p className="mt-6 max-w-xl text-[14px] leading-7 text-muted">Budget S Bank is being built as a Nigerian financial technology platform for borrowing, planning and long-term financial organisation. The ambition is simple: make the full cost of a decision legible before anyone commits to it.</p>
+          <p className="mt-6 max-w-xl text-[14px] leading-7 text-muted">Budget Save is being built as a Nigerian financial technology platform for borrowing, planning and long-term financial organisation. The ambition is simple: make the full cost of a decision legible before anyone commits to it.</p>
           <p className="mt-4 max-w-xl text-[14px] leading-7 text-muted">Phase 1 is a production-quality operating foundation — customer accounts, KYC workflows, loan applications, approval controls, repayment schedules, ledger accounting and reporting. It runs in simulation mode while the business completes the regulatory and partnership work required for live lending.</p>
         </div>
         <div className="surface relative overflow-hidden p-6">
@@ -47,7 +47,7 @@ export function AboutPage() {
 
       <div className="mt-16 grid items-center gap-8 lg:grid-cols-[.82fr_1.18fr]">
         <div data-reveal="left" className="relative overflow-hidden rounded-[1.5rem] bg-emerald-deep">
-          <img src="/brand/lifestyle-phone.jpg" alt="A customer using the Budget S Bank mobile experience" className="h-[520px] w-full object-cover object-[center_18%] sm:h-[560px]" loading="lazy" />
+          <img src="/brand/lifestyle-phone.jpg" alt="A customer using the Budget Save mobile experience" className="h-[520px] w-full object-cover object-[center_18%] sm:h-[560px]" loading="lazy" />
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/80 to-transparent p-5">
             <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-gold">Designed for the hand</p>
             <p className="mt-1 text-[13px] font-semibold text-white">Applications, KYC, repayments and goals in one quiet surface.</p>
@@ -67,8 +67,8 @@ export function AboutPage() {
         <div className="grid gap-8 lg:grid-cols-[.8fr_1.2fr]">
           <div><Badge tone="gold" dot>Regulatory position</Badge><h2 className="display mt-4 text-[2rem] leading-none">What we are.<br />What we are not.</h2></div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-xl border border-emerald/15 bg-emerald-soft/40 p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-emerald">Budget S Bank is</p><ul className="mt-3 space-y-2 text-[11px] leading-5 text-muted"><li>A technology and application platform</li><li>A planning tool for savings goals</li><li>A controlled simulation environment in Phase 1</li></ul></div>
-            <div className="rounded-xl border border-danger/15 bg-danger/[0.03] p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-danger">Budget S Bank is not</p><ul className="mt-3 space-y-2 text-[11px] leading-5 text-muted"><li>A licensed bank or microfinance bank</li><li>A deposit-taking institution</li><li>Currently authorised to disburse live loans</li></ul></div>
+            <div className="rounded-xl border border-emerald/15 bg-emerald-soft/40 p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-emerald">Budget Save is</p><ul className="mt-3 space-y-2 text-[11px] leading-5 text-muted"><li>A technology and application platform</li><li>A planning tool for savings goals</li><li>A controlled simulation environment in Phase 1</li></ul></div>
+            <div className="rounded-xl border border-danger/15 bg-danger/[0.03] p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-danger">Budget Save is not</p><ul className="mt-3 space-y-2 text-[11px] leading-5 text-muted"><li>A licensed bank or microfinance bank</li><li>A deposit-taking institution</li><li>Currently authorised to disburse live loans</li></ul></div>
           </div>
         </div>
         <Callout tone="warning" title={`Current status: ${config?.regulatory.status ?? "unapproved"}`}>
@@ -142,13 +142,13 @@ export function LoanProductPage({ category }: { category: 'personal' | 'business
             <div className="personal-ad">
               <div className="personal-ad-organic" aria-hidden="true" />
               <div className="personal-ad-copy">
-                <div className="personal-ad-brand"><span className="personal-ad-mark">S</span><span>Budget S Bank</span><span className="personal-ad-dot" /> <span className="personal-ad-tag">Clear personal finance</span></div>
+                <div className="personal-ad-brand"><span className="personal-ad-mark">S</span><span>Budget Save</span><span className="personal-ad-dot" /> <span className="personal-ad-tag">Clear personal finance</span></div>
                 <h2>Don’t wait<br />for the <span>fine print.</span></h2>
                 <p className="personal-ad-sub">See the full cost, schedule and refundable deposit before you apply.</p>
                 <div className="personal-ad-mini"><span>Interest shown upfront</span><span>No hidden charges</span></div>
               </div>
               <div className="personal-ad-portrait">
-                <img src="/brand/lifestyle-phone.jpg" alt="A customer using the Budget S Bank mobile experience" />
+                <img src="/brand/lifestyle-phone.jpg" alt="A customer using the Budget Save mobile experience" />
                 <div className="personal-ad-fade" />
               </div>
               <div className="personal-ad-quote">
@@ -326,7 +326,7 @@ export function HowItWorksPage() {
         <PageHero
           eyebrow="How it works"
           title={<>Every step,<br /><span className="italic text-gold">accounted for.</span></>}
-          copy="A loan is a sequence of decisions, not a single button. See exactly what Budget S Bank does with each one — from the calculation to the controlled release."
+          copy="A loan is a sequence of decisions, not a single button. See exactly what Budget Save does with each one — from the calculation to the controlled release."
           primary={{ label: 'Start an application', to: '/register' }}
           secondary={{ label: 'Open calculator', to: '/calculator' }}
           points={['Full cost first', 'Private KYC', 'Independent review', 'Regulatory gate']}
@@ -372,7 +372,7 @@ export function EligibilityPage() {
   return (
     <div className="shell py-14 lg:py-20">
       <div className="grid gap-10 lg:grid-cols-[.9fr_1.1fr]">
-        <div><p className="eyebrow">Eligibility</p><h1 className="display mt-4 text-[clamp(3rem,5vw,4.5rem)] leading-[0.94]">Who can<br /><span className="italic text-emerald">apply.</span></h1><p className="mt-5 max-w-lg text-[13px] leading-7 text-muted">Budget S Bank lends responsibly. Meeting the basic requirements does not guarantee approval; affordability and verification still matter.</p><div className="mt-7 space-y-3">{[['Age 18 or above', true], ['Nigerian resident', true], ['Valid phone and email', true], ['Government ID and proof of address', true], ['Verifiable income or business activity', true], ['A bank account in your name', true]].map(([item, ok]) => <div key={item as string} className="flex items-center gap-2.5 rounded-lg border bg-paper px-4 py-3 text-[11.5px] font-semibold"><CheckCircle2 className="h-4 w-4 text-emerald" /> {item as string}{ok ? '' : ''}</div>)}</div></div>
+        <div><p className="eyebrow">Eligibility</p><h1 className="display mt-4 text-[clamp(3rem,5vw,4.5rem)] leading-[0.94]">Who can<br /><span className="italic text-emerald">apply.</span></h1><p className="mt-5 max-w-lg text-[13px] leading-7 text-muted">Budget Save lends responsibly. Meeting the basic requirements does not guarantee approval; affordability and verification still matter.</p><div className="mt-7 space-y-3">{[['Age 18 or above', true], ['Nigerian resident', true], ['Valid phone and email', true], ['Government ID and proof of address', true], ['Verifiable income or business activity', true], ['A bank account in your name', true]].map(([item, ok]) => <div key={item as string} className="flex items-center gap-2.5 rounded-lg border bg-paper px-4 py-3 text-[11.5px] font-semibold"><CheckCircle2 className="h-4 w-4 text-emerald" /> {item as string}{ok ? '' : ''}</div>)}</div></div>
         <div className="space-y-4">
           <div className="surface p-6"><p className="eyebrow">Personal loans</p><h3 className="mt-2 text-[17px] font-bold">What strengthens an application</h3><ul className="mt-4 space-y-2.5 text-[11.5px] leading-5 text-muted">{['Stable, verifiable income', 'Complete KYC with clear documents', 'A realistic loan amount relative to income', 'No unresolved failed repayments', 'A guarantor where the product requires one'].map((x) => <li key={x} className="flex gap-2"><Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald" />{x}</li>)}</ul></div>
           <div className="surface p-6"><p className="eyebrow">Business loans</p><h3 className="mt-2 text-[17px] font-bold">Additional context</h3><ul className="mt-4 space-y-2.5 text-[11.5px] leading-5 text-muted">{['Business name and registration where available', 'Sector and operating history', 'Monthly revenue and business address', 'A guarantor for guarantor-backed products', 'Clear use of funds'].map((x) => <li key={x} className="flex gap-2"><Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald" />{x}</li>)}</ul></div>
@@ -403,7 +403,7 @@ export function SavingsPage() {
           <div>
             <Badge tone="gold" dot>New · Planning module</Badge>
             <h1 className="display mt-5 text-[clamp(3rem,6vw,5rem)] leading-[0.92]">Give your<br />future a <span className="italic text-emerald">target.</span></h1>
-            <p className="mt-5 max-w-xl text-[14px] leading-7 text-muted">Budget S Bank Savings & Goals helps you plan property, rent, education, business expansion and the moments that matter — with a contribution rhythm and a progress view.</p>
+            <p className="mt-5 max-w-xl text-[14px] leading-7 text-muted">Budget Save Savings & Goals helps you plan property, rent, education, business expansion and the moments that matter — with a contribution rhythm and a progress view.</p>
             <div className="mt-7 flex flex-wrap gap-3"><LinkButton to={user ? '/portal/savings' : '/register'} variant="dark">{user ? 'Open my goals' : 'Create a free account'} <ArrowUpRight className="h-4 w-4" /></LinkButton><LinkButton to="/calculator" variant="outline">See loan costs</LinkButton></div>
             <Callout tone="warning" title="A planner, not a deposit account">
               Phase 1 does not collect, hold or invest savings. Contributions are recorded as plans so you can track intent. Any future collection feature activates only under an authorised legal structure.
@@ -412,7 +412,7 @@ export function SavingsPage() {
           <div className="savings-ad">
             <div className="savings-ad-organic" aria-hidden="true" />
             <div className="savings-ad-copy">
-              <div className="savings-ad-brand"><span className="savings-ad-mark">S</span> Budget S Bank <span className="savings-ad-dot" /> Savings & Goals</div>
+              <div className="savings-ad-brand"><span className="savings-ad-mark">S</span> Budget Save <span className="savings-ad-dot" /> Savings & Goals</div>
               <h2>Plan it.<br /><span>Then live it.</span></h2>
               <p>Property, rent, education or a business reserve — with a contribution rhythm and a progress view.</p>
               <div className="savings-ad-chips"><span>Daily</span><span>Weekly</span><span>Monthly</span><span className="planner">Planner only</span></div>
@@ -438,7 +438,7 @@ export function SavingsPage() {
           {[['Multiple goals', 'Keep a property fund, rent plan and emergency reserve side by side.'], ['Smart contribution view', 'See suggested daily, weekly or monthly amounts based on what is left and when you need it.'], ['Downloadable summary', 'Export a planning summary for your records or a family conversation.']].map(([title, copy]) => <div key={title} className="surface p-6"><CheckCircle2 className="h-5 w-5 text-emerald" /><p className="mt-4 text-[14px] font-bold">{title}</p><p className="mt-2 text-[11.5px] leading-6 text-muted">{copy}</p></div>)}
         </div>
         <InnerPageCampaign
-          eyebrow="Budget S Bank Savings & Goals"
+          eyebrow="Budget Save Savings & Goals"
           title="A target is better"
           highlight="with a rhythm."
           copy="Plan property, rent, school fees or a business reserve without pretending it is a bank deposit. The planner tracks intent; it does not collect, hold or invest money."
@@ -609,7 +609,7 @@ export function LegalPage({ type }: { type: 'privacy' | 'terms' }) {
       <div className="mt-10 grid gap-8 lg:grid-cols-[220px_1fr]">
         <aside className="hidden lg:block"><div className="sticky top-28 space-y-2 border-l pl-4">{sections.map((section, index) => <a key={section.title} href={`#section-${index}`} className="block text-[11px] text-muted hover:text-emerald">{section.title}</a>)}</div></aside>
         <article className="max-w-3xl space-y-8">
-          <Callout tone="warning" title="Regulatory context">{isPrivacy ? 'Budget S Bank processes personal data in line with the Nigeria Data Protection Act 2023 and applicable NDPC requirements. This notice describes the Phase 1 simulation environment and should be reviewed by qualified counsel.' : 'Budget S Bank is not currently a licensed lender or deposit-taking institution. Live disbursement is disabled. These terms govern the Phase 1 simulation and application-processing environment and require legal review before commercial activation.'}</Callout>
+          <Callout tone="warning" title="Regulatory context">{isPrivacy ? 'Budget Save processes personal data in line with the Nigeria Data Protection Act 2023 and applicable NDPC requirements. This notice describes the Phase 1 simulation environment and should be reviewed by qualified counsel.' : 'Budget Save is not currently a licensed lender or deposit-taking institution. Live disbursement is disabled. These terms govern the Phase 1 simulation and application-processing environment and require legal review before commercial activation.'}</Callout>
           {sections.map((section, index) => <section key={section.title} id={`section-${index}`} className="scroll-mt-28"><h2 className="text-[16px] font-bold">{index + 1}. {section.title}</h2><div className="mt-3 space-y-2 text-[12px] leading-6 text-muted">{section.body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div></section>)}
           <div className="rounded-xl border bg-paper p-5 text-[11px] leading-6 text-muted">Questions about this document should be directed to the support or data protection contact published on the Contact page. This content is not legal advice.</div>
         </article>
@@ -619,7 +619,7 @@ export function LegalPage({ type }: { type: 'privacy' | 'terms' }) {
 }
 
 const privacySections = [
-  { title: 'Who we are', body: ['Budget S Bank is a financial technology platform operated by the Budget S Bank business. References to “we”, “us” or “our” mean that business. The platform is in Phase 1 simulation and application-processing mode.'] },
+  { title: 'Who we are', body: ['Budget Save is a financial technology platform operated by the Budget Save business. References to “we”, “us” or “our” mean that business. The platform is in Phase 1 simulation and application-processing mode.'] },
   { title: 'Data we collect', body: ['We collect identity, contact, address, employment or business, financial, KYC document, device, authentication, transaction and communication data. We collect only what is needed to operate the service, meet legal obligations and protect the platform.'] },
   { title: 'Lawful basis', body: ['We rely on consent, contract performance, legal obligation, and legitimate interests such as fraud prevention and service security. Consent can be withdrawn, but withdrawal may limit the service we can provide.'] },
   { title: 'Sensitive identity data', body: ['BVN and NIN values are not displayed in full in dashboards, logs or notifications. We store only last digits and hashed references where needed. We do not store raw fingerprint data or facial biometric templates on the application server. Authorised verification providers will be used only when the business holds the required eligibility and consent.'] },
@@ -632,7 +632,7 @@ const privacySections = [
 ]
 
 const termsSections = [
-  { title: 'The service', body: ['Budget S Bank provides a digital application, calculation and financial planning environment. Phase 1 is a simulation and application-processing environment. No live loan disbursement is available through the platform at this stage.'] },
+  { title: 'The service', body: ['Budget Save provides a digital application, calculation and financial planning environment. Phase 1 is a simulation and application-processing environment. No live loan disbursement is available through the platform at this stage.'] },
   { title: 'No offer or guarantee', body: ['Calculations are illustrations, not offers of credit. A loan only exists when an application is approved by authorised staff, the customer accepts the agreement, and funds are released through an authorised process. Approval is never guaranteed.'] },
   { title: 'Eligibility and verification', body: ['You must be at least 18, provide accurate information, complete KYC and maintain a verified phone and email. We may request additional information and may decline or cancel an application where information is inaccurate, affordability is insufficient or legal requirements are not met.'] },
   { title: 'Pricing and disclosure', body: ['The initial pricing model uses 6% monthly simple interest, 5% insurance once on principal, a 5% annual charge prorated by months, and a refundable 10% security deposit held separately. The full cost and schedule are disclosed before acceptance. Pricing is subject to legal and consumer-protection review before commercial activation.'] },

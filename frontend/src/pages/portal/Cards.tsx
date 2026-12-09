@@ -54,7 +54,7 @@ function CardArt({ name, last4, expiry, brand, design, status, compact = false }
         <div className="flex items-center gap-2">
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-white p-1"><img src="/brand/budget-save-mark.png" alt="" className="h-full w-full object-contain" /></span>
           <div>
-            <p className="text-[8.5px] font-extrabold tracking-[0.12em]">BUDGET S-BANK</p>
+            <p className="text-[8.5px] font-extrabold tracking-[0.12em]">BUDGET SAVE</p>
             <p className="text-[6.5px] font-bold uppercase tracking-[0.16em] text-white/50">Virtual card</p>
           </div>
         </div>

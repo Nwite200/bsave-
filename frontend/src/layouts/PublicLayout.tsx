@@ -32,7 +32,7 @@ export function PublicLayout() {
     <div className="min-h-screen bg-cream">
       <ScrollMotion />
       <div className="bg-ink px-5 py-2 text-center text-[10px] font-semibold tracking-[0.04em] text-white/65">
-        <span className="text-gold">Simulation environment</span> · Budget S Bank is a trading name of Budget Save International Limited. Neither is a licensed bank. Live banking and disbursement are disabled.
+        <span className="text-gold">Simulation environment</span> · Budget Save is operated by Budget Save International Limited. Neither is a licensed bank. Live banking and disbursement are disabled.
       </div>
 
       <header className="sticky top-0 z-50 border-b border-line/80 bg-cream/92 backdrop-blur-xl">
@@ -124,10 +124,10 @@ export function PublicLayout() {
 
           <div className="mt-12 border-t border-white/10 pt-6">
             <p className="max-w-4xl text-[10.5px] leading-5 text-white/35">
-              Budget S Bank is a trading name of Budget Save International Limited, a financial technology and loan application platform. Neither Budget S Bank nor Budget Save International Limited is a licensed bank, microfinance bank, or deposit-taking institution. Phase 1 runs in a controlled simulation environment: applications and calculations are functional, while live loan disbursement, public deposit-taking, savings collections and dividend payments remain disabled pending the required regulatory authorisations and authorised provider agreements. Nothing on this site is a guarantee of credit approval or financial return. Pricing illustrations are subject to legal and consumer-protection review and final agreement terms.
+              Budget Save is operated by Budget Save International Limited, a financial technology and loan application platform. Neither Budget Save nor Budget Save International Limited is a licensed bank, microfinance bank, or deposit-taking institution. Phase 1 runs in a controlled simulation environment: applications and calculations are functional, while live loan disbursement, public deposit-taking, savings collections and dividend payments remain disabled pending the required regulatory authorisations and authorised provider agreements. Nothing on this site is a guarantee of credit approval or financial return. Pricing illustrations are subject to legal and consumer-protection review and final agreement terms.
             </p>
             <div className="mt-5 flex flex-col gap-3 text-[10px] text-white/35 sm:flex-row sm:items-center sm:justify-between">
-              <p>© {new Date().getFullYear()} {config?.brand.legal_name ?? 'Budget S Bank'}. All rights reserved.</p>
+              <p>© {new Date().getFullYear()} {config?.brand.legal_name ?? 'Budget Save'}. All rights reserved.</p>
               <p className="flex items-center gap-4">NDPA 2023 · FCCPC consumer protection · <Link to="/staff/login" className="text-white/45 underline-offset-2 hover:text-white hover:underline">Staff access</Link> · <button type="button" onClick={replayBrandIntro} className="text-gold underline-offset-2 hover:text-white hover:underline">Replay brand animation</button></p>
             </div>
           </div>

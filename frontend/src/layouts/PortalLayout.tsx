@@ -79,7 +79,7 @@ export function PortalLayout() {
             <>
               <BrandLogo to="/portal" size="sm" wordmark={false} />
               <div className="min-w-0 flex-1">
-                <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-emerald">Budget S Bank</p>
+                <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-emerald">Budget Save</p>
                 <p className="truncate text-[12px] font-semibold text-ink/70">Good to see you, {user?.name.split(' ')[0]}</p>
               </div>
             </>

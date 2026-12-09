@@ -111,7 +111,7 @@ export async function renderReceiptPng(data: ReceiptData): Promise<string> {
   c.textAlign = 'center'
   c.translate(WIDTH / 2, height / 2)
   c.rotate(-Math.PI / 7)
-  c.fillText('BUDGET S-BANK', 0, 0)
+  c.fillText('BUDGET SAVE', 0, 0)
   c.restore()
 
   // Header
@@ -143,7 +143,7 @@ export async function renderReceiptPng(data: ReceiptData): Promise<string> {
   c.textBaseline = 'alphabetic'
   c.fillStyle = '#ffffff'
   c.font = '800 28px "Manrope Variable", system-ui, sans-serif'
-  c.fillText('BUDGET S-BANK', 216, 126)
+  c.fillText('BUDGET SAVE', 216, 126)
   c.fillStyle = 'rgba(255,255,255,0.55)'
   c.font = '700 16px "Manrope Variable", system-ui, sans-serif'
   c.fillText('OFFICIAL PAYMENT RECEIPT', 216, 158)
@@ -268,7 +268,7 @@ export async function renderReceiptPng(data: ReceiptData): Promise<string> {
   c.fillStyle = '#9aa7a0'
   c.font = '600 14px "Manrope Variable", system-ui, sans-serif'
   c.textAlign = 'center'
-  c.fillText('Budget S Bank · support@budgets.ng · +234 800 000 0000', WIDTH / 2, height - 42)
+  c.fillText('Budget Save · support@budgets.ng · +234 800 000 0000', WIDTH / 2, height - 42)
   c.textAlign = 'left'
 
   return canvas.toDataURL('image/png')
@@ -327,8 +327,8 @@ export async function shareReceiptImage(data: ReceiptData): Promise<'shared' | '
   const dataUrl = await renderReceiptPng(data)
   const base = `budget-s-receipt-${safeName(data.reference)}`
   const text = `${data.title} · ${data.amount}`
-  if (await nativeShare(dataUrl, `${base}.png`, 'Budget S Bank receipt', text)) return 'shared'
-  return webShareOrDownload(dataUrl, `${base}.png`, 'image/png', 'Budget S Bank receipt', text)
+  if (await nativeShare(dataUrl, `${base}.png`, 'Budget Save receipt', text)) return 'shared'
+  return webShareOrDownload(dataUrl, `${base}.png`, 'image/png', 'Budget Save receipt', text)
 }
 
 /** Build an A4 PDF of the receipt and share or download it. */
@@ -353,6 +353,6 @@ export async function shareReceiptPdf(data: ReceiptData): Promise<'shared' | 'do
   const dataUri = pdf.output('datauristring') as string
   const base = `budget-s-receipt-${safeName(data.reference)}`
   const text = `${data.title} · ${data.amount}`
-  if (await nativeShare(dataUri, `${base}.pdf`, 'Budget S Bank receipt', text)) return 'shared'
-  return webShareOrDownload(dataUri, `${base}.pdf`, 'application/pdf', 'Budget S Bank receipt', text)
+  if (await nativeShare(dataUri, `${base}.pdf`, 'Budget Save receipt', text)) return 'shared'
+  return webShareOrDownload(dataUri, `${base}.pdf`, 'application/pdf', 'Budget Save receipt', text)
 }

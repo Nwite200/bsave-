@@ -4,7 +4,7 @@ import type { ApiConfig } from '../types'
 
 const fallback: ApiConfig = {
   brand: {
-    name: 'Budget S Bank',
+    name: 'Budget Save',
     legal_name: 'Budget Save International Limited',
     tagline: 'Plan boldly. Borrow responsibly. Grow steadily.',
     logo_url: '/brand/budget-save-mark.png',
@@ -18,7 +18,7 @@ const fallback: ApiConfig = {
     status: 'unapproved',
     live_lending_enabled: false,
     simulation_mode: true,
-    notice: 'Budget S Bank is a trading name of Budget Save International Limited, a financial technology company. Neither is a licensed bank or deposit-taking institution. Phase 1 operates in simulation mode.',
+    notice: 'Budget Save is operated by Budget Save International Limited, a financial technology company. Neither is a licensed bank or deposit-taking institution. Phase 1 operates in simulation mode.',
   },
   limits: { min_principal: 10000, max_principal: 50000000, min_months: 1, max_months: 60 },
   default_pricing: { monthly_interest_rate: '0.0600', insurance_rate: '0.0500', annual_charge_rate: '0.0500', security_deposit_rate: '0.1000' },

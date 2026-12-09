@@ -52,7 +52,7 @@ class AssistantService
         if ($mode === 'public' && $intent === 'lead_capture') {
             $context['lead'] = ['active' => true, 'step' => 'name', 'data' => []];
             $reply = [
-                'content' => "I can pass your enquiry to the Budget S Bank relationship team. I'll need your name, phone number, email, area of interest and your consent. What name should I use?",
+                'content' => "I can pass your enquiry to the Budget Save relationship team. I'll need your name, phone number, email, area of interest and your consent. What name should I use?",
                 'suggestions' => ['Personal loan', 'Business loan', 'Savings & Goals'],
             ];
         } else {
@@ -118,7 +118,7 @@ class AssistantService
                 : 'Your current attention points: '.$attention->map(fn ($item) => $item['value'].' '.$item['label'])->implode(', ').'.';
             $greeting = $returning
                 ? "Welcome back, {$firstName}. I'm {$agentName}. {$summary}"
-                : "{$timeOfDay}, {$firstName}! Welcome to your Budget S Bank command centre. I'm {$agentName}, your operations colleague. {$summary} As {$this->article($roleTitle)}, I can help you review records, prepare reports, organise collections or navigate the platform. What would you like to do?";
+                : "{$timeOfDay}, {$firstName}! Welcome to your Budget Save command centre. I'm {$agentName}, your operations colleague. {$summary} As {$this->article($roleTitle)}, I can help you review records, prepare reports, organise collections or navigate the platform. What would you like to do?";
 
             return [
                 'greeting' => $greeting,
@@ -147,7 +147,7 @@ class AssistantService
             }
             $greeting = $returning
                 ? "Welcome back, {$customer->first_name}. I'm {$agentName}. What would you like to review today?"
-                : "{$timeOfDay}, {$customer->first_name}! Welcome back to Budget S Bank.".($loan ? " Your outstanding balance is ₦".number_format((float) $loan->outstanding_balance, 2)." and your next repayment is ".($next ? $next->due_date->format('j M').' — ₦'.number_format((float) bcsub((string) $next->total_due, (string) $next->amount_paid, 2), 2) : 'clear')."." : ' You have no active loan at the moment.').' Would you like to review your schedule, savings goals or something else?';
+                : "{$timeOfDay}, {$customer->first_name}! Welcome back to Budget Save.".($loan ? " Your outstanding balance is ₦".number_format((float) $loan->outstanding_balance, 2)." and your next repayment is ".($next ? $next->due_date->format('j M').' — ₦'.number_format((float) bcsub((string) $next->total_due, (string) $next->amount_paid, 2), 2) : 'clear')."." : ' You have no active loan at the moment.').' Would you like to review your schedule, savings goals or something else?';
 
             return [
                 'greeting' => $greeting,
@@ -163,8 +163,8 @@ class AssistantService
 
         $pageLead = $pageLabel ? " You're currently on the {$pageLabel} page." : '';
         $greeting = $returning
-            ? "Welcome back to Budget S Bank. I'm {$agentName}. I can help with loans, savings, eligibility or a repayment calculation.{$pageLead} What would you like to check?"
-            : "Hello! Welcome to Budget S Bank. I'm {$agentName}, your financial guide. I can help you explore our services, calculate loan repayments, plan your savings and work towards your financial goals.{$pageLead} How can I help you today?";
+            ? "Welcome back to Budget Save. I'm {$agentName}. I can help with loans, savings, eligibility or a repayment calculation.{$pageLead} What would you like to check?"
+            : "Hello! Welcome to Budget Save. I'm {$agentName}, your financial guide. I can help you explore our services, calculate loan repayments, plan your savings and work towards your financial goals.{$pageLead} How can I help you today?";
 
         return [
             'greeting' => $greeting,
@@ -312,7 +312,7 @@ class AssistantService
             'savings' => $this->savingsReply($user),
             'support' => $this->supportReply(),
             'greeting' => [
-                'content' => 'Hello. I am the Budget S Bank assistant. I can help with loan calculations, your account records, KYC requirements and operational reports. What would you like to check?',
+                'content' => 'Hello. I am the Budget Save assistant. I can help with loan calculations, your account records, KYC requirements and operational reports. What would you like to check?',
             ],
             default => $this->llmReply($message, $mode),
         };
@@ -598,8 +598,8 @@ class AssistantService
     {
         return [
             'mode' => 'rules',
-            'content' => 'Budget S Bank Savings & Goals is a planning tool for property, rent, education, business and emergency targets. You can create goals, set daily, weekly or monthly contributions and track planned progress. It does not accept or hold deposits in Phase 1.',
-            'suggestions' => $user?->customer ? ['Open Savings & Goals', 'Create a property goal'] : ['Create an account', 'Learn about Budget S Bank'],
+            'content' => 'Budget Save Savings & Goals is a planning tool for property, rent, education, business and emergency targets. You can create goals, set daily, weekly or monthly contributions and track planned progress. It does not accept or hold deposits in Phase 1.',
+            'suggestions' => $user?->customer ? ['Open Savings & Goals', 'Create a property goal'] : ['Create an account', 'Learn about Budget Save'],
         ];
     }
 
@@ -622,7 +622,7 @@ class AssistantService
         }
 
         $faqs = [
-            'Budget S Bank is not a licensed bank or deposit-taking institution.',
+            'Budget Save is not a licensed bank or deposit-taking institution.',
             'Interest is 6% per month simple interest; insurance is 5% once; annual charge is 5% prorated; refundable security deposit is 10% of principal.',
             'KYC requires government ID, proof of address and selfie.',
             'Savings & Goals is a planner only and does not collect deposits.',
@@ -635,7 +635,7 @@ class AssistantService
                     'model' => config('lending.ai.ollama_model'),
                     'stream' => false,
                     'messages' => [
-                        ['role' => 'system', 'content' => 'You are the Budget S Bank assistant. Answer briefly and accurately using only the provided facts. Never invent balances, approvals or customer data. Never claim regulatory approval. Never execute transactions. Mode: '.$mode.'. Facts: '.implode(' ', $faqs)],
+                        ['role' => 'system', 'content' => 'You are the Budget Save assistant. Answer briefly and accurately using only the provided facts. Never invent balances, approvals or customer data. Never claim regulatory approval. Never execute transactions. Mode: '.$mode.'. Facts: '.implode(' ', $faqs)],
                         ['role' => 'user', 'content' => Str::limit($message, 1000)],
                     ],
                 ]);
@@ -731,7 +731,7 @@ class AssistantService
             $data['preferred_contact'] = $contact;
             $step = 'consent';
             $context['lead'] = ['active' => true, 'step' => $step, 'data' => $data];
-            return ['content' => 'Finally, do you consent to Budget S Bank storing these contact details and contacting you about this enquiry? Reply “yes, I consent” or “no”.', 'suggestions' => ['Yes, I consent', 'No']];
+            return ['content' => 'Finally, do you consent to Budget Save storing these contact details and contacting you about this enquiry? Reply “yes, I consent” or “no”.', 'suggestions' => ['Yes, I consent', 'No']];
         }
 
         if ($step === 'consent') {
@@ -790,7 +790,7 @@ class AssistantService
             str_contains($page, '/eligibility') => 'eligibility',
             str_contains($page, '/contact') => 'contact',
             str_contains($page, '/faq') => 'FAQ',
-            str_contains($page, '/about') => 'About Budget S Bank',
+            str_contains($page, '/about') => 'About Budget Save',
             default => null,
         };
     }

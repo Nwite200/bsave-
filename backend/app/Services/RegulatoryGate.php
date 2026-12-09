@@ -36,7 +36,7 @@ class RegulatoryGate
     public function assertLiveLendingAllowed(): void
     {
         if (! $this->liveLendingEnabled()) {
-            throw new HttpException(423, 'Live disbursement is disabled. Budget S Bank is operating in simulation mode until regulatory authorisation and the server-side compliance gate are in place.');
+            throw new HttpException(423, 'Live disbursement is disabled. Budget Save is operating in simulation mode until regulatory authorisation and the server-side compliance gate are in place.');
         }
     }
 

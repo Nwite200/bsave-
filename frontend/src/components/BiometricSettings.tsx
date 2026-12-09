@@ -75,7 +75,7 @@ export function BiometricSettings() {
               {busy ? <><Spinner /> Waiting for device…</> : <><Fingerprint className="h-3.5 w-3.5" /> Enable fingerprint / Face ID on this device</>}
             </button>
           )}
-          <p className="mt-3 flex gap-1.5 text-[8.5px] leading-4 text-muted"><ShieldCheck className="mt-0.5 h-3 w-3 shrink-0 text-emerald" /> The biometric never leaves your device. Budget S Bank stores only a public key and a signature counter. Removing a device revokes it immediately.</p>
+          <p className="mt-3 flex gap-1.5 text-[8.5px] leading-4 text-muted"><ShieldCheck className="mt-0.5 h-3 w-3 shrink-0 text-emerald" /> The biometric never leaves your device. Budget Save stores only a public key and a signature counter. Removing a device revokes it immediately.</p>
           <p className="mt-2 flex gap-1.5 text-[8.5px] leading-4 text-muted"><KeyRound className="mt-0.5 h-3 w-3 shrink-0 text-gold" /> Keep password sign-in available as a fallback. Biometrics do not replace your password.</p>
           <NativeAppLockSettings />
         </>

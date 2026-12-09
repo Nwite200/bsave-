@@ -3,7 +3,7 @@ import { cn } from '../lib/format'
 import { Capacitor } from '@capacitor/core'
 
 const REPLAY_EVENT = 'budget-s:replay-intro'
-const WORD = 'BUDGET S BANK'
+const WORD = 'BUDGET SAVE'
 
 /**
  * Animated app launch screen. It runs on every full application load (not on
@@ -65,7 +65,7 @@ export function BrandIntro() {
   }
 
   return (
-    <div className={cn('app-splash', leaving && 'is-leaving')} role="status" aria-label="Budget S Bank is opening">
+    <div className={cn('app-splash', leaving && 'is-leaving')} role="status" aria-label="Budget Save is opening">
       <div className="app-splash-grid" aria-hidden="true" />
       <div className="app-splash-glow" aria-hidden="true" />
       <span className="app-splash-orbit" aria-hidden="true" />
@@ -95,7 +95,7 @@ export function BrandIntro() {
             )
           })}
         </div>
-        <span className="sr-only">Budget S Bank</span>
+        <span className="sr-only">Budget Save</span>
 
         <p className="app-splash-tag">Banking that moves with you.</p>
         <div className="app-splash-rule" aria-hidden="true" />

@@ -69,7 +69,7 @@ export function HomePage() {
           <div data-reveal="left">
             <div className="mb-5 flex items-center gap-3 text-[9px] font-bold uppercase tracking-[0.22em] text-emerald"><span className="h-px w-8 bg-emerald/50" /> Money for real life</div>
             <h2 className="campaign-title">Life happens.<br /><span>Your plan<br />keeps moving.</span></h2>
-            <p className="mt-6 max-w-lg text-[13px] leading-7 text-muted">School fees. A stock order. Rent. The car that finally gives up. Budget S Bank gives you a clear cost, a fixed schedule and a human review — so a real-life moment does not become a financial blind spot.</p>
+            <p className="mt-6 max-w-lg text-[13px] leading-7 text-muted">School fees. A stock order. Rent. The car that finally gives up. Budget Save gives you a clear cost, a fixed schedule and a human review — so a real-life moment does not become a financial blind spot.</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <LinkButton to="/register" variant="dark">Start an application <ArrowRight className="h-3.5 w-3.5" /></LinkButton>
               <LinkButton to="/calculator" variant="outline">See the full cost</LinkButton>
@@ -82,7 +82,7 @@ export function HomePage() {
             <p className="mt-4 text-[8.5px] text-muted">Illustrative campaign. Approval is never guaranteed. Live disbursement remains disabled.</p>
           </div>
 
-          <div data-reveal="right" className="money-fan" aria-label="Illustrative Budget S Bank value cards">
+          <div data-reveal="right" className="money-fan" aria-label="Illustrative Budget Save value cards">
             <div className="fan-orbit" aria-hidden="true" />
             <div className="fan-glow" aria-hidden="true" />
             <article className="fan-card fan-1">
@@ -234,7 +234,7 @@ export function HomePage() {
       <section className="shell py-20 lg:py-28">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.05fr] lg:items-center">
           <div data-reveal="left">
-            <p className="eyebrow">Budget S Bank Savings & Goals</p>
+            <p className="eyebrow">Budget Save Savings & Goals</p>
             <h2 className="display mt-4 text-[2.6rem] leading-[0.98] sm:text-[3.4rem]">A plan for the<br /><span className="italic text-emerald">next version</span> of you.</h2>
             <p className="mt-5 max-w-lg text-[13px] leading-7 text-muted">
               Borrowing is only one part of money. Build a property fund, plan rent, prepare for school or create a business reserve — with a contribution rhythm that fits real life.
@@ -309,7 +309,7 @@ export function HomePage() {
             </div>
           </div>
           <div className="relative mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-white/10 pt-5 text-[9.5px] text-white/40">
-            <span className="flex items-center gap-1.5"><BrandLogo to="/" wordmark={false} size="sm" /> <span>Budget S Bank</span></span>
+            <span className="flex items-center gap-1.5"><BrandLogo to="/" wordmark={false} size="sm" /> <span>Budget Save</span></span>
             <span>No live disbursement</span><span>No deposit-taking</span><span>No guaranteed approval</span><span>Regulatory status: {config?.regulatory.status ?? 'unapproved'}</span>
           </div>
         </div>
@@ -323,7 +323,7 @@ const faqs = [
   ['Is the security deposit an extra fee?', 'No. The 10% security deposit is refundable and held separately from income. It is not added to the interest or recognised as revenue.'],
   ['Can I repay early?', 'Yes. The portal can produce an early settlement quote. Unearned future interest and charges may be rebated according to your agreement.'],
   ['What identity documents do I need?', 'A government-issued ID, proof of address and a clear selfie. Identity numbers are stored masked and never shown in full.'],
-  ['Is Budget S Bank a licensed lender?', 'Not yet. Budget S Bank is not a licensed bank, microfinance bank or deposit-taking institution. Live disbursement is disabled until regulatory authorisation and authorised provider agreements are in place.'],
+  ['Is Budget Save a licensed lender?', 'Not yet. Budget Save is not a licensed bank, microfinance bank or deposit-taking institution. Live disbursement is disabled until regulatory authorisation and authorised provider agreements are in place.'],
 ]
 
 function FaqList() {

@@ -18,7 +18,7 @@ function AuthShell({ children, title, eyebrow, copy }: { children: React.ReactNo
             <Link to="/login" className="auth-brand">
               <span className="auth-brand-plate"><img src="/brand/budget-save-mark.png" alt="" draggable={false} /></span>
               <span>
-                <span className="auth-brand-name block">BUDGET <span>S-BANK</span></span>
+                <span className="auth-brand-name block">BUDGET <span>SAVE</span></span>
                 <span className="auth-brand-sub">The money app</span>
               </span>
             </Link>
@@ -168,7 +168,7 @@ export function RegisterPage() {
     try {
       const result = await register(form)
       setDebug(result.debugCode ?? null)
-      toast('Account created. Welcome to Budget S Bank.', 'success')
+      toast('Account created. Welcome to Budget Save.', 'success')
       navigate('/portal/kyc', { replace: true })
     } catch (err) { setError(apiErrorMessage(err)) } finally { setBusy(false) }
   }
@@ -218,7 +218,7 @@ export function RegisterPage() {
         {error && <p className="rounded-lg bg-danger/5 px-3 py-2 text-[11px] text-danger">{error}</p>}
         {debug && <Callout tone="info" title="Local verification code">Email verification code: <strong>{debug}</strong></Callout>}
         <button className="btn-dark min-h-12 w-full" disabled={busy}>{busy ? <><Spinner /> Creating account…</> : <>Create my account <ArrowRight className="h-3.5 w-3.5" /></>}</button>
-        <p className="text-center text-[9px] leading-4 text-muted">Budget S Bank is not a licensed bank or deposit-taking institution. {config?.regulatory.simulation_mode ? 'No live disbursement occurs in this environment.' : ''}</p>
+        <p className="text-center text-[9px] leading-4 text-muted">Budget Save is not a licensed bank or deposit-taking institution. {config?.regulatory.simulation_mode ? 'No live disbursement occurs in this environment.' : ''}</p>
         <div className="text-center text-[10.5px] text-muted">Already have an account? <Link to="/login" className="font-semibold text-emerald">Sign in</Link></div>
       </form>
     </AuthShell>
@@ -316,7 +316,7 @@ export function StaffLoginPage() {
               {[['STAFF ONLY', 'No public registration'], ['WEBAUTHN', 'Fingerprint / Face ID'], ['MFA READY', 'Email challenge'], ['AUDITED', 'Actor + IP trail']].map(([title, copy]) => <div key={title} className="rounded-lg border border-white/10 bg-white/[0.03] p-3"><p className="font-mono text-[8px] tracking-[0.14em] text-gold">{title}</p><p className="mt-1 text-[9px] text-white/40">{copy}</p></div>)}
             </div>
           </div>
-          <div className="relative flex items-center gap-2 text-[9px] text-white/30"><span className="h-1.5 w-1.5 rounded-full bg-gold" /> Budget S Bank · Staff access gateway</div>
+          <div className="relative flex items-center gap-2 text-[9px] text-white/30"><span className="h-1.5 w-1.5 rounded-full bg-gold" /> Budget Save · Staff access gateway</div>
         </aside>
 
         <main className="flex flex-col bg-cream text-ink">

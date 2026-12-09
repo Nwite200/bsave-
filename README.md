@@ -1,10 +1,10 @@
-# Budget S Bank
+# Budget Save
 
-A production-structured digital banking and financial-management platform for the Nigerian market, currently delivering a sandbox wallet, payments, savings, lending, KYC, ledger accounting and an AI assistant. **Budget S Bank** is a trading name of Budget Save International Limited.
+A production-structured digital banking and financial-management platform for the Nigerian market, currently delivering a sandbox wallet, payments, savings, lending, KYC, ledger accounting and an AI assistant. **Budget Save** is a trading name of Budget Save International Limited.
 
-> **Expansion in progress.** Budget S Bank is being expanded from a lending platform into a digital banking platform. The customer journey (wallet, deposits, transfers, savings, loan repayment) now works in a clearly labelled **sandbox** with test funds. Live banking requires a licensed partner; see **[docs/banking](docs/banking/README.md)** and **[the partner decision](docs/banking/PARTNER_DECISION.md)**.
+> **Expansion in progress.** Budget Save is being expanded from a lending platform into a digital banking platform. The customer journey (wallet, deposits, transfers, savings, loan repayment) now works in a clearly labelled **sandbox** with test funds. Live banking requires a licensed partner; see **[docs/banking](docs/banking/README.md)** and **[the partner decision](docs/banking/PARTNER_DECISION.md)**.
 
-> **Regulatory status: unapproved / simulation.** Budget S Bank is a trading name of Budget Save International Limited. Neither is a licensed bank, microfinance bank, or deposit-taking institution. All wallet, payment and savings balances in this repository are sandbox test funds; no real customer funds are held or moved. Live disbursement and banking are disabled until a licensed partner is connected.
+> **Regulatory status: unapproved / simulation.** Budget Save is a trading name of Budget Save International Limited. Neither is a licensed bank, microfinance bank, or deposit-taking institution. All wallet, payment and savings balances in this repository are sandbox test funds; no real customer funds are held or moved. Live disbursement and banking are disabled until a licensed partner is connected.
 
 ## Banking expansion planning pack
 
