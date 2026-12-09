@@ -21,21 +21,6 @@ export const globalLoading = {
 
 export function messageForPath(pathname: string): string {
   const path = pathname.toLowerCase()
-  if (path.includes('/admin/customers')) return 'Loading customer records...'
-  if (path.includes('/admin/kyc')) return 'Preparing the KYC review queue...'
-  if (path.includes('/admin/applications')) return 'Loading loan applications...'
-  if (path.includes('/admin/loans')) return 'Loading the active loan book...'
-  if (path.includes('/admin/payments')) return 'Loading repayment records...'
-  if (path.includes('/admin/collections')) return 'Preparing collections...'
-  if (path.includes('/admin/overdue')) return 'Finding overdue accounts...'
-  if (path.includes('/admin/reports')) return 'Preparing your financial report...'
-  if (path.includes('/admin/settings')) return 'Loading system settings...'
-  if (path.includes('/admin/staff') || path.includes('/admin/permissions')) return 'Loading staff access controls...'
-  if (path.includes('/admin/audit')) return 'Opening the audit trail...'
-  if (path.includes('/admin/communications')) return 'Loading communications...'
-  if (path.includes('/admin/support')) return 'Loading the support desk...'
-  if (path.includes('/admin/assistant')) return 'Preparing the assistant...'
-  if (path.includes('/admin')) return 'Preparing your dashboard...'
   if (path.includes('/portal/applications')) return 'Loading your applications...'
   if (path.includes('/portal/loans')) return 'Loading your loan schedule...'
   if (path.includes('/portal/repayments')) return 'Loading repayment history...'
@@ -55,7 +40,7 @@ export function messageForPath(pathname: string): string {
   if (path.includes('/contact')) return 'Opening contact...'
   if (path.includes('/support')) return 'Opening support...'
   if (path.includes('/complaints')) return 'Opening complaints...'
-  if (path.includes('/login') || path.includes('/staff/login')) return 'Preparing secure access...'
+  if (path.includes('/login')) return 'Preparing secure access...'
   if (path.includes('/register')) return 'Preparing your account...'
   return 'Budget Save is working...'
 }
@@ -67,10 +52,9 @@ export function messageForRequest(method: string, url: string): string | null {
   if (path.includes('/public/config') || path.includes('/public/products') || path.includes('/public/faqs') || path.includes('/public/quote')) return null
   if (path.includes('/auth/me')) return null
   if (path.includes('/ai/greeting')) return null
-  if (path.includes('/admin/search')) return null
   if (path.includes('/auth/webauthn/register/options') || path.includes('/auth/webauthn/login/options')) return null
 
-  if (path.includes('/auth/login') || path.includes('/auth/staff/login')) return 'Signing you in...'
+  if (path.includes('/auth/login')) return 'Signing you in...'
   if (path.includes('/auth/register')) return 'Creating your account...'
   if (path.includes('/two-factor')) return 'Verifying your secure code...'
   if (path.includes('/auth/webauthn/login')) return 'Verifying your biometrics...'

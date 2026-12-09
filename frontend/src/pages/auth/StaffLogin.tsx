@@ -5,11 +5,11 @@ import { BrandLogo } from '../../components/BrandLogo'
 import { Badge, Callout, Field, Spinner } from '../../components/UI'
 import { BiometricLoginButton } from '../../components/BiometricLoginButton'
 import { useAuth } from '../../context/AuthContext'
-import { apiErrorMessage } from '../../lib/api'
+import { api, apiErrorMessage, ensureCsrf } from '../../lib/api'
 import { useToast } from '../../context/ToastContext'
 
 export function StaffLoginPage() {
-  const { login, verifyTwoFactor, user } = useAuth()
+  const { setUser, verifyTwoFactor, user } = useAuth()
   const { push } = useToast()
   const navigate = useNavigate()
   const [params] = useSearchParams()
@@ -28,11 +28,14 @@ export function StaffLoginPage() {
   const submit = async (event: FormEvent) => {
     event.preventDefault(); setBusy(true); setError('')
     try {
-      const result = await login(email, password, 'staff')
-      if (result.twoFactorRequired) {
-        setChallenge({ token: result.challengeToken ?? '', destination: result.destination, debugCode: result.debugCode })
-        push(`A staff sign-in code was sent to ${result.destination}.`, 'info')
+      await ensureCsrf()
+      const response = await api.post('/auth/staff/login', { email, password })
+      if (response.status === 202 && response.data.two_factor_required) {
+        setChallenge({ token: response.data.challenge_token as string, destination: response.data.destination as string, debugCode: response.data.debug_code as string | null })
+        push(`A staff sign-in code was sent to ${response.data.destination}.`, 'info')
       } else {
+        setUser(response.data.user)
+        await ensureCsrf().catch(() => undefined)
         push('Staff session established.', 'success')
         navigate(params.get('next') ?? '/admin', { replace: true })
       }

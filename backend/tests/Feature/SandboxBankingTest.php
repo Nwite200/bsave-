@@ -3,7 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\Customer;
+use App\Models\BankJournalEntry;
+use App\Models\BankJournalLine;
 use App\Models\SandboxAccount;
+use App\Models\SavingsGoal;
 use App\Services\BankLedgerService;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -23,6 +26,11 @@ class SandboxBankingTest extends TestCase
     {
         parent::setUp();
         $this->seed();
+        // Demo seeding funds the wallet for the live sandbox; banking tests start from zero.
+        SandboxAccount::query()->delete();
+        BankJournalLine::query()->delete();
+        BankJournalEntry::query()->delete();
+        SavingsGoal::query()->update(['sandbox_balance' => 0]);
         $this->customerUser = User::where('email', 'customer@budgets.ng')->firstOrFail();
         $this->recipientUser = User::where('email', 'chinedu@example.ng')->firstOrFail();
         foreach ([$this->customerUser, $this->recipientUser] as $user) {

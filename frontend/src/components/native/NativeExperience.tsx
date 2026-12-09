@@ -144,12 +144,12 @@ export function NativeExperience() {
         return
       }
       const path = location.pathname.replace(/\/+$/, '') || '/'
-      if (path === '/' || path === '/login' || path === '/staff/login' || path === '/portal' || path === '/admin') {
+      if (path === '/' || path === '/login' || path === '/portal') {
         void CapacitorApp.exitApp()
       } else if (canGoBack) {
         window.history.back()
       } else {
-        navigate(user?.is_admin ? '/admin' : user ? '/portal' : '/')
+        navigate(user ? '/portal' : '/')
       }
     }
     const backHandle = CapacitorApp.addListener('backButton', onBack)
