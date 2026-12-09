@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminAjoController;
 use App\Http\Controllers\Admin\AdminApplicationController;
 use App\Http\Controllers\Admin\AdminBankingController;
 use App\Http\Controllers\Admin\AdminAuditController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\Admin\AdminReportController;
 use App\Http\Controllers\Admin\AdminSettingsController;
 use App\Http\Controllers\Admin\AdminStaffController;
 use App\Http\Controllers\Admin\AdminSupportController;
+use App\Http\Controllers\AjoController;
 use App\Http\Controllers\AiController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BillPaymentController;
@@ -150,6 +152,11 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/loans/{loan}/repay', [SandboxBankingController::class, 'repayLoan']);
         });
 
+        Route::prefix('ajo-groups')->group(function () {
+            Route::get('/', [AjoController::class, 'index']);
+            Route::post('/', [AjoController::class, 'store'])->middleware('throttle:10,1');
+        });
+
         // Sandbox branded virtual cards.
         Route::prefix('cards')->group(function () {
             Route::get('/', [VirtualCardController::class, 'index']);
@@ -170,6 +177,10 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::prefix('admin')->middleware('admin')->group(function () {
+        Route::get('/ajo-groups', [AdminAjoController::class, 'index'])->middleware('permission:dashboard.view');
+        Route::post('/ajo-groups/{group}/approve', [AdminAjoController::class, 'approve'])->middleware('permission:dashboard.view');
+        Route::post('/ajo-groups/{group}/reject', [AdminAjoController::class, 'reject'])->middleware('permission:dashboard.view');
+
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->middleware('permission:dashboard.view');
         Route::get('/search', [AdminDashboardController::class, 'search']);
 

@@ -32,6 +32,7 @@ const groups: NavGroup[] = [
   { label: 'Operations', items: [
     { to: '/admin/customers', label: 'Customers', icon: Users, permission: 'customers.view' },
     { to: '/admin/leads', label: 'AI leads', icon: Inbox, permission: 'leads.view' },
+    { to: '/admin/ajo', label: 'Ajo groups', icon: Users, permission: 'dashboard.view' },
     { to: '/admin/payments', label: 'Repayments', icon: Receipt, permission: 'payments.view' },
     { to: '/admin/collections', label: 'Collections', icon: HandCoins, permission: 'collections.view' },
     { to: '/admin/overdue', label: 'Overdue loans', icon: Gauge, permission: 'collections.view' },

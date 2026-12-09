@@ -604,3 +604,35 @@ export interface VirtualCardDetails {
   currency: string
   sandbox: boolean
 }
+
+export interface AjoMember {
+  id: number
+  name: string
+  phone: string
+  position: number
+  is_creator: boolean
+  status: string
+}
+
+export interface AjoScheduleCycle {
+  cycle: number
+  date: string
+  recipient_member_id: number
+  recipient_name: string
+  amount: string
+}
+
+export interface AjoGroup {
+  id: number
+  reference: string
+  name: string
+  contribution_amount: string
+  frequency: 'weekly' | 'monthly'
+  member_limit: number
+  start_date: string
+  status: string
+  rejection_reason?: string | null
+  schedule: AjoScheduleCycle[]
+  members: AjoMember[]
+  created_at?: string
+}

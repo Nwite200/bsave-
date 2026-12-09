@@ -24,6 +24,7 @@ const titles: Array<[RegExp, string, string]> = [
   [/^\/portal\/money/, 'Money', '/portal'],
   [/^\/portal\/bills/, 'Bills & top-ups', '/portal'],
   [/^\/portal\/cards/, 'Virtual cards', '/portal'],
+  [/^\/portal\/ajo/, 'Ajo group savings', '/portal'],
   [/^\/portal\/applications\/new/, 'New application', '/portal/applications'],
   [/^\/portal\/applications\/[^/]+/, 'Application', '/portal/applications'],
   [/^\/portal\/applications/, 'Applications', '/portal'],
@@ -127,6 +128,7 @@ export function PortalLayout() {
               {[
                 { to: '/portal/profile', label: 'Account & profile', icon: UserRound },
                 { to: '/portal/cards', label: 'Virtual cards', icon: CreditCard },
+                { to: '/portal/ajo', label: 'Ajo group savings', icon: PiggyBank },
                 { to: '/portal/kyc', label: 'Identity & KYC', icon: ShieldCheck },
                 { to: '/portal/applications', label: 'Applications', icon: FileText },
                 { to: '/portal/repayments', label: 'Repayments & receipts', icon: Landmark },

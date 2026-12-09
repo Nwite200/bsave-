@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import {
   ArrowDownLeft, ArrowRight, ArrowUpRight, Banknote, Bell, Check, ChevronRight, Copy, CreditCard, Droplets, Eye, EyeOff,
-  Globe, HandCoins, PiggyBank, Plus, Receipt, ReceiptText, Send, ShieldCheck, Smartphone, Target, TrendingUp,
+  Globe, HandCoins, PiggyBank, Plus, Receipt, ReceiptText, Send, ShieldCheck, Smartphone, Target, TrendingUp, Users,
   Tv, Wallet, Wifi, Zap,
 } from 'lucide-react'
 import { api } from '../../lib/api'
@@ -165,6 +165,13 @@ export function PortalDashboard() {
           <span className="mt-0.5 block text-[9.5px] leading-4 text-white/50">Create a branded card, set a limit and freeze it instantly.</span>
         </span>
         <span className="relative shrink-0 rounded-lg bg-white px-3 py-2 text-[9.5px] font-bold text-ink">Manage</span>
+      </Link>
+
+      {/* Ajo groups */}
+      <Link to="/portal/ajo" className="relative flex items-center gap-3 overflow-hidden rounded-[22px] bg-[linear-gradient(132deg,#7a5400,#4a3200)] p-4 text-white">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/10 text-gold"><Users className="h-5 w-5" /></span>
+        <span className="min-w-0 flex-1"><span className="block text-[12px] font-bold">Ajo group savings</span><span className="mt-0.5 block text-[9.5px] leading-4 text-white/55">Form a group of 5–30. Admin approves the payout order.</span></span>
+        <span className="shrink-0 rounded-lg bg-white px-3 py-2 text-[9.5px] font-bold text-ink">Open</span>
       </Link>
 
       {/* Loan snapshot */}

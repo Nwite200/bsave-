@@ -23,9 +23,11 @@ import { SavingsDetailPage, SavingsPage as PortalSavingsPage } from './pages/por
 import { NotificationsPage } from './pages/portal/Notifications'
 import { PortalSupportPage } from './pages/portal/Support'
 import { BillsPage } from './pages/portal/Bills'
+import { AjoPage } from './pages/portal/Ajo'
 import { CardsPage } from './pages/portal/Cards'
 import { LegalPage } from './pages/public/PublicPages'
 import { AdminDashboardPage } from './pages/admin/AdminDashboard'
+import { AdminAjoPage } from './pages/admin/Ajo'
 import { AdminBankingPage } from './pages/admin/Banking'
 import { AdminApplicationDetailPage, AdminApplicationsPage } from './pages/admin/Applications'
 import { AdminKycDetailPage, AdminKycPage } from './pages/admin/Kyc'
@@ -95,6 +97,7 @@ export default function App() {
                 <Route index element={<PortalDashboard />} />
                 <Route path="money" element={<MoneyPage />} />
                 <Route path="bills" element={<BillsPage />} />
+                <Route path="ajo" element={<AjoPage />} />
                 <Route path="cards" element={<CardsPage />} />
                 <Route path="applications" element={<ApplicationsPage />} />
                 <Route path="applications/new" element={<NewApplicationPage />} />
@@ -113,6 +116,7 @@ export default function App() {
               <Route path="/admin" element={<AdminOnly />}>
                 <Route index element={<AdminDashboardPage />} />
                 <Route path="assistant" element={<AdminAssistantPage />} />
+                <Route path="ajo" element={<AdminAjoPage />} />
                 <Route path="applications" element={<AdminApplicationsPage />} />
                 <Route path="applications/:id" element={<AdminApplicationDetailPage />} />
                 <Route path="kyc" element={<AdminKycPage />} />
