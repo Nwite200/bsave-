@@ -7,9 +7,28 @@
     "enabled": true
   },
   "assets": {
-    "directory": "./frontend/dist",
+    "directory": "./frontend/dist/website",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*", "/sanctum/*", "/storage/*", "/BudgetS-Bank-QA.apk"]
-  }
+    "run_worker_first": [
+      "/api/*",
+      "/sanctum/*",
+      "/storage/*",
+      "/BudgetS-Bank-QA.apk"
+    ]
+  },
+  "routes": [
+    {
+      "pattern": "budgetsavebank.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.budgetsavebank.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "api.budgetsavebank.com",
+      "custom_domain": true
+    }
+  ]
 }

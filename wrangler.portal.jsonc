@@ -3,11 +3,23 @@
   "name": "bsave-portal",
   "main": "workers/edge/src/index.ts",
   "compatibility_date": "2026-12-03",
-  "observability": { "enabled": true },
+  "observability": {
+    "enabled": true
+  },
   "assets": {
     "directory": "./frontend/dist/portal",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*", "/sanctum/*", "/storage/*"]
-  }
+    "run_worker_first": [
+      "/api/*",
+      "/sanctum/*",
+      "/storage/*"
+    ]
+  },
+  "routes": [
+    {
+      "pattern": "portal.budgetsavebank.com",
+      "custom_domain": true
+    }
+  ]
 }
