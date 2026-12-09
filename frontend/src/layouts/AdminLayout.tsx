@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
-  Banknote, Bell, BookOpenCheck, Calculator, ChevronDown, ClipboardCheck, FileSearch,
+  Banknote, Bell, BookOpenCheck, Calculator, ChevronDown, ClipboardCheck, Coins, FileSearch,
   FileText, Gauge, HandCoins, Inbox, Landmark, LayoutDashboard, LifeBuoy, LogOut, Menu, Receipt,
   Search, Settings, ShieldCheck, Sparkles, UserRound, Users, Wallet, X,
 } from 'lucide-react'
@@ -33,6 +33,7 @@ const groups: NavGroup[] = [
     { to: '/admin/customers', label: 'Customers', icon: Users, permission: 'customers.view' },
     { to: '/admin/leads', label: 'AI leads', icon: Inbox, permission: 'leads.view' },
     { to: '/admin/ajo', label: 'Ajo groups', icon: Users, permission: 'dashboard.view' },
+    { to: '/admin/daily-savings', label: 'Daily savings', icon: Coins, permission: 'dashboard.view' },
     { to: '/admin/payments', label: 'Repayments', icon: Receipt, permission: 'payments.view' },
     { to: '/admin/collections', label: 'Collections', icon: HandCoins, permission: 'collections.view' },
     { to: '/admin/overdue', label: 'Overdue loans', icon: Gauge, permission: 'collections.view' },

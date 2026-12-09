@@ -636,3 +636,30 @@ export interface AjoGroup {
   members: AjoMember[]
   created_at?: string
 }
+
+export interface DailySavingsAccount {
+  id: number
+  account_number: string
+  account_name?: string | null
+  balance: string
+  daily_target: string
+  status: string
+}
+
+export interface DailySavingsTransaction {
+  id: number
+  reference: string
+  amount: string
+  balance_after: string
+  narration?: string | null
+  agent?: string | null
+  created_at?: string | null
+  customer?: string
+  customer_reference?: string
+}
+
+export interface DailySavingsSummary {
+  account: DailySavingsAccount
+  today_total: string
+  history: DailySavingsTransaction[]
+}

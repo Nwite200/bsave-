@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminAjoController;
+use App\Http\Controllers\Admin\AdminDailySavingsController;
 use App\Http\Controllers\Admin\AdminApplicationController;
 use App\Http\Controllers\Admin\AdminBankingController;
 use App\Http\Controllers\Admin\AdminAuditController;
@@ -19,6 +20,7 @@ use App\Http\Controllers\Admin\AdminSettingsController;
 use App\Http\Controllers\Admin\AdminStaffController;
 use App\Http\Controllers\Admin\AdminSupportController;
 use App\Http\Controllers\AjoController;
+use App\Http\Controllers\DailySavingsController;
 use App\Http\Controllers\AiController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BillPaymentController;
@@ -155,6 +157,8 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/loans/{loan}/repay', [SandboxBankingController::class, 'repayLoan']);
         });
 
+        Route::get('/daily-savings', [DailySavingsController::class, 'summary']);
+
         Route::prefix('ajo-groups')->group(function () {
             Route::get('/', [AjoController::class, 'index']);
             Route::post('/', [AjoController::class, 'store'])->middleware('throttle:10,1');
@@ -180,6 +184,9 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::prefix('admin')->middleware('admin')->group(function () {
+        Route::get('/daily-savings', [AdminDailySavingsController::class, 'index']);
+        Route::post('/daily-savings/credit', [AdminDailySavingsController::class, 'credit'])->middleware('throttle:60,1');
+
         Route::get('/ajo-groups', [AdminAjoController::class, 'index'])->middleware('permission:dashboard.view');
         Route::post('/ajo-groups/{group}/approve', [AdminAjoController::class, 'approve'])->middleware('permission:dashboard.view');
         Route::post('/ajo-groups/{group}/reject', [AdminAjoController::class, 'reject'])->middleware('permission:dashboard.view');
