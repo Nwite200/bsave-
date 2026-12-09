@@ -4,11 +4,15 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build && node scripts/write-offline.mjs",
+    "dev": "vite --port 5173",
+    "build": "npm run build:customer",
+    "build:customer": "tsc -b && vite build --config vite.config.ts && node scripts/write-offline.mjs",
+    "build:website": "tsc -b && vite build --config vite.website.config.ts && node scripts/copy-entry.mjs dist/website website.html",
+    "build:portal": "tsc -b && vite build --config vite.portal.config.ts && node scripts/copy-entry.mjs dist/portal portal.html",
+    "build:all": "npm run build:website && npm run build:portal && npm run build:customer",
     "lint": "oxlint",
     "preview": "vite preview",
-    "android:sync": "npm run build && npx cap sync android",
+    "android:sync": "npm run build:customer && npx cap sync android",
     "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug",
     "qa:android": "node scripts/android-qa.mjs"
   },

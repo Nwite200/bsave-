@@ -63,7 +63,8 @@ const html = `<!doctype html>
 </html>
 `
 
-writeFileSync('dist/offline.html', html)
-writeFileSync('dist/api-origin.txt', apiOrigin ? `${apiOrigin}\n` : '')
+const outDir = process.env.BUILD_OUT_DIR || 'dist/customer'
+writeFileSync(`${outDir}/offline.html`, html)
+writeFileSync(`${outDir}/api-origin.txt`, apiOrigin ? `${apiOrigin}\n` : '')
 console.log(`offline fallback written for ${target}`)
 console.log(`API origin marker: ${apiOrigin || '(unset)'}`)

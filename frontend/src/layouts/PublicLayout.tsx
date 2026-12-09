@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { ArrowUpRight, Menu, X } from 'lucide-react'
+import { Menu, X } from 'lucide-react'
 import { BrandLogo } from '../components/BrandLogo'
 import { LinkButton } from '../components/UI'
-import { useAuth } from '../context/AuthContext'
 import { usePublicConfig } from '../hooks/usePublicConfig'
 import { AiAssistant } from '../components/AiAssistant'
 import { ScrollMotion } from '../components/ScrollMotion'
@@ -21,7 +20,6 @@ const nav = [
 ]
 
 export function PublicLayout() {
-  const { user, loading } = useAuth()
   const { data: config } = usePublicConfig()
   const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
@@ -48,16 +46,7 @@ export function PublicLayout() {
           </nav>
 
           <div className="hidden items-center gap-2 lg:flex">
-            {!loading && user ? (
-              <LinkButton to={user.is_admin ? '/admin' : '/portal'} variant="dark" size="sm">
-                {user.is_admin ? 'Command centre' : 'My portal'} <ArrowUpRight className="h-3.5 w-3.5" />
-              </LinkButton>
-            ) : (
-              <>
-                <LinkButton to="/login" variant="ghost" size="sm">Sign in</LinkButton>
-                <LinkButton to="/register" variant="dark" size="sm">Open account</LinkButton>
-              </>
-            )}
+            <LinkButton to="/register" variant="dark" size="sm">Open account</LinkButton>
           </div>
 
           <button onClick={() => setMenuOpen((v) => !v)} className="grid h-10 w-10 place-items-center rounded-full border bg-paper text-ink lg:hidden" aria-label="Toggle navigation">
@@ -70,14 +59,7 @@ export function PublicLayout() {
             <div className="flex flex-col gap-1">
               {nav.map((item) => <Link key={item.to} to={item.to} className="rounded-lg px-3 py-3 text-[13px] font-semibold text-ink hover:bg-cream">{item.label}</Link>)}
               <div className="my-3 h-px bg-line" />
-              {user ? (
-                <LinkButton to={user.is_admin ? '/admin' : '/portal'} variant="primary">Open {user.is_admin ? 'command centre' : 'my portal'}</LinkButton>
-              ) : (
-                <div className="grid grid-cols-2 gap-2">
-                  <LinkButton to="/login" variant="outline">Sign in</LinkButton>
-                  <LinkButton to="/register" variant="primary">Open account</LinkButton>
-                </div>
-              )}
+              <LinkButton to="/register" variant="primary">Open account</LinkButton>
             </div>
           </div>
         )}
@@ -128,7 +110,7 @@ export function PublicLayout() {
             </p>
             <div className="mt-5 flex flex-col gap-3 text-[10px] text-white/35 sm:flex-row sm:items-center sm:justify-between">
               <p>© {new Date().getFullYear()} {config?.brand.legal_name ?? 'Budget Save'}. All rights reserved.</p>
-              <p className="flex items-center gap-4">NDPA 2023 · FCCPC consumer protection · <Link to="/staff/login" className="text-white/45 underline-offset-2 hover:text-white hover:underline">Staff access</Link> · <button type="button" onClick={replayBrandIntro} className="text-gold underline-offset-2 hover:text-white hover:underline">Replay brand animation</button></p>
+              <p className="flex items-center gap-4">NDPA 2023 · FCCPC consumer protection · <a href="https://portal.budgetsavebank.com" className="text-white/45 underline-offset-2 hover:text-white hover:underline">Staff portal</a> · <button type="button" onClick={replayBrandIntro} className="text-gold underline-offset-2 hover:text-white hover:underline">Replay brand animation</button></p>
             </div>
           </div>
         </div>

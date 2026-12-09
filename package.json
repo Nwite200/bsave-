@@ -6,7 +6,11 @@
   "scripts": {
     "dev": "bash scripts/dev-app.sh",
     "build": "npm --prefix frontend ci && npm --prefix frontend run build",
-    "deploy": "npm run build && wrangler deploy"
+    "deploy": "npm run build && wrangler deploy",
+    "build:website": "npm --prefix frontend run build:website",
+    "build:portal": "npm --prefix frontend run build:portal",
+    "build:customer": "npm --prefix frontend run build:customer",
+    "build:all": "npm --prefix frontend run build:all"
   },
   "engines": {
     "node": ">=22"
