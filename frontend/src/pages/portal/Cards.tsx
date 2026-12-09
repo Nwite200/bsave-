@@ -172,16 +172,16 @@ export function CardsPage() {
         </div>
       ) : (
         <>
-          <div className="flex snap-x gap-3 overflow-x-auto pb-1 scrollbar-thin">
+          <div className="space-y-2.5">
             {activeCards.map((card) => (
-              <button key={card.id} onClick={() => setSelectedId(card.id)} className={`w-[270px] shrink-0 snap-start rounded-[22px] transition sm:w-[300px] ${selected?.id === card.id ? 'ring-2 ring-emerald ring-inset' : 'opacity-90'}`}>
-                <CardArt name={card.name_on_card} last4={card.last4} expiry={card.expiry} brand={card.brand} design={card.design} status={card.status} compact />
+              <button key={card.id} onClick={() => setSelectedId(card.id)} className={`block w-full rounded-[22px] text-left transition ${selected?.id === card.id ? 'ring-2 ring-emerald ring-inset' : 'opacity-90'}`}>
+                <CardArt name={card.name_on_card} last4={card.last4} expiry={card.expiry} brand={card.brand} design={card.design} status={card.status} />
               </button>
             ))}
             {activeCards.length < 3 && (
-              <button onClick={() => setCreateOpen(true)} className="flex w-[130px] shrink-0 snap-start flex-col items-center justify-center gap-2 rounded-[22px] border border-dashed border-emerald/30 bg-emerald-soft/40 text-emerald">
-                <Plus className="h-5 w-5" />
-                <span className="text-[9.5px] font-bold">Add card</span>
+              <button onClick={() => setCreateOpen(true)} className="flex w-full items-center justify-center gap-2 rounded-[18px] border border-dashed border-emerald/30 bg-emerald-soft/40 py-3.5 text-emerald">
+                <Plus className="h-4 w-4" />
+                <span className="text-[10px] font-bold">Add another card</span>
               </button>
             )}
           </div>
