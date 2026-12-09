@@ -12,18 +12,30 @@ Read **[docs/banking/README.md](docs/banking/README.md)** first. It contains the
 
 No banking code, fake account numbers, simulated balances or real money movement are added until that pack is reviewed and a licensed partner is selected.
 
-## Live local preview
+## Live deployment
 
 | Interface | URL |
 | --- | --- |
-| Customer app (app-only, no marketing site) | http://localhost:5180 → `/login` |
-| Customer app after sign-in | http://localhost:5180/portal |
-| Staff access gateway | http://localhost:5180/staff/login |
-| Admin command centre | http://localhost:5180/admin |
-| Laravel API | http://localhost:8000/api |
-| Health check | http://localhost:8000/up |
+| Public website | https://budgetsavebank.com |
+| Public website (www) | https://www.budgetsavebank.com |
+| Staff portal | https://portal.budgetsavebank.com |
+| Laravel API | https://api.budgetsavebank.com/api |
+| Customer APK download | https://budgetsavebank.com/BudgetS-Bank-QA.apk |
 
-Start both the API and the app with `npm run dev` from the repository root. `5173` is intentionally not used for this project in this workspace because another local project occupies it. Budget S runs on **5180**.
+The three frontends are independently built and deployed. See **[docs/FRONTEND_SEPARATION_DEPLOYMENT.md](docs/FRONTEND_SEPARATION_DEPLOYMENT.md)** for architecture, build commands, Worker mappings, release signing and outstanding production items.
+
+> The API hostname currently proxies to a temporary Laravel Quick Tunnel. A stable Laravel host is required before the deployment is production-complete.
+
+## Local development
+
+| Interface | URL |
+| --- | --- |
+| Customer app | http://localhost:5180 → `/login` |
+| Staff portal | http://localhost:4176/staff/login |
+| Public website | http://localhost:4175 |
+| Laravel API | http://localhost:8000/api |
+
+Build the three frontends independently with `npm run build:website`, `npm run build:portal` and `npm run build:customer`.
 
 ## Demo accounts (simulation data only)
 
