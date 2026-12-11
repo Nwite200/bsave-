@@ -6,9 +6,9 @@
 **Laravel reference app:** Still live on the existing host
 **Cloudflare staging:** Deployed and tested for the ledger foundation
 
-> This is not a completed platform migration. Phases 0–2 and the data
-> foundation are verified. Phases 3–9 and 11–13 are not complete. The live
-> website, portal and Android app still use the existing Laravel API.
+> This is not a completed platform migration. Phases 0–5 and the data
+> foundation are verified on staging. Phases 6–9 and 11–13 are not complete.
+> The live website, portal and Android app still use the existing Laravel API.
 
 ---
 
@@ -117,9 +117,9 @@ These phases require substantial implementation and are **not** claimed as done:
 
 | Phase | Status |
 |---|---|
-| 3 — Authentication, registration, sessions, RBAC, KYC | Not started in Workers |
-| 4 — Customer banking, balances, transfers, statements, receipts | Not started in Workers |
-| 5 — Savings, loans, approvals, repayments | Not started in Workers |
+| 3 — Authentication, registration, sessions, RBAC, KYC | **Verified on staging** |
+| 4 — Customer banking, balances, transfers, statements, receipts | **Verified on staging** |
+| 5 — Savings, loans, approvals, repayments | **Verified on staging** |
 | 6 — ALATPay and Wema migration | Existing Laravel integrations only; no Worker adapters |
 | 7 — VIP, Ajo, daily savings, bills, cards, dividends | Not started in Workers |
 | 8 — Admin/staff portal API | Not started in Workers |
@@ -129,12 +129,109 @@ These phases require substantial implementation and are **not** claimed as done:
 | 12 — End-to-end platform tests | Ledger smoke only |
 | 13 — Production cutover | Not attempted |
 
-The Cloudflare staging Worker currently exposes only:
+### Phase 3 — authentication and KYC (verified)
+
+`cloudflare/test/phase3-smoke.mjs` passes against staging:
+
+- customer and staff login, logout and `/api/auth/me`
+- custom session cookie + CSRF double-submit protection
+- role/permission checks (`/api/admin/ping` 403 for customers)
+- profile read/update and KYC status
+- KYC identity submission with HMAC fingerprints and BVN/NIN last4 only
+- duplicate BVN/NIN linking rejected
+- registration creating user, customer, sandbox account, consents and ledger wallet
+- missing CSRF returns 419 and logout invalidates the session
+
+### Phase 4 — customer banking (verified)
+
+`cloudflare/test/banking-smoke.mjs` passes against staging:
+
+- sandbox dashboard, balances and account presentation
+- deposits posted to the Durable Object ledger, with duplicate protection
+- transfers between sandbox accounts with PIN verification
+- withdrawals with PIN verification and insufficient-funds rejection
+- transaction history, filters, totals and statement opening/closing balances
+- beneficiary create/list/delete
+- transaction PIN set/status
+- trial balance remains balanced after every operation
+
+### Phase 5 — savings, loans and repayments (verified)
+
+`cloudflare/test/phase5-smoke.mjs` passes against staging:
+
+- deterministic public loan quotes with schedule components summing to the quote
+- savings goal creation, funding, duplicate-safe contributions and withdrawals
+- loan application, KYC gate, credit-officer approval and customer acceptance
+- security deposit withheld from principal on disbursement
+- admin disbursement posted to the Durable Object ledger
+- customer repayments allocated across interest, insurance, annual charge and principal
+- loan completion, security deposit `refund_pending`, payment receipts
+- maker-checker enforcement (approver cannot disburse the same loan)
+- role denial for staff without `loans.disburse`
+- trial balance remains balanced
+
+### Worker endpoints currently exposed
 
 ```text
 GET  /health
 GET  /api/public/config
 GET  /api/public/products
+GET  /api/public/quote
+
+GET  /sanctum/csrf-cookie
+POST /api/auth/login
+POST /api/auth/staff/login
+POST /api/auth/register
+GET  /api/auth/me
+POST /api/auth/logout
+
+GET  /api/customer/profile
+PUT  /api/customer/profile
+GET  /api/customer/kyc
+POST /api/customer/kyc/identity
+
+GET  /api/customer/banking
+GET  /api/customer/banking/transactions
+GET  /api/customer/banking/statement
+GET  /api/customer/banking/statement/download
+GET  /api/customer/banking/pin
+POST /api/customer/banking/pin
+POST /api/customer/banking/deposit
+POST /api/customer/banking/withdraw
+POST /api/customer/banking/transfer
+GET  /api/customer/banking/beneficiaries
+POST /api/customer/banking/beneficiaries
+DELETE /api/customer/banking/beneficiaries/:id
+
+GET  /api/customer/savings-goals
+POST /api/customer/savings-goals
+GET  /api/customer/savings-goals/:id
+POST /api/customer/savings-goals/:id/status
+POST /api/customer/banking/savings-goals/:id/fund
+POST /api/customer/banking/savings-goals/:id/withdraw
+
+GET  /api/customer/applications
+POST /api/customer/applications
+GET  /api/customer/applications/:id
+POST /api/customer/applications/:id/accept
+GET  /api/customer/loans
+GET  /api/customer/loans/:id
+GET  /api/customer/loans/:id/settlement
+POST /api/customer/loans/:id/repay
+GET  /api/customer/payments
+
+GET  /api/admin/ping
+GET  /api/admin/applications
+GET  /api/admin/applications/:id
+POST /api/admin/applications/:id/approve
+POST /api/admin/applications/:id/reject
+GET  /api/admin/loans
+GET  /api/admin/loans/:id
+POST /api/admin/loans/:id/disburse
+
+POST /api/staging/bootstrap-ledger
+POST /api/staging/customers/:id/kyc/verify   (staging token only)
+
 POST /api/ledger/accounts
 GET  /api/ledger/accounts
 GET  /api/ledger/accounts/:id/balance
@@ -145,7 +242,8 @@ GET  /api/ledger/trial-balance
 GET  /api/ledger/entries/:id
 ```
 
-It does **not** serve the existing website, portal or Android API contracts.
+It does **not** yet serve bills, cards, Ajo, daily savings, VIP, dividends,
+Wema payouts, admin reporting or the full Android/website contract.
 
 ---
 
@@ -182,9 +280,11 @@ curl https://bsave-cloudflare-staging.easterntechexpo.workers.dev/health
 # Public config
 curl https://bsave-cloudflare-staging.easterntechexpo.workers.dev/api/public/config
 
-# Ledger smoke test (token is a Worker secret; local copy is /tmp/bsave-staging-token)
-STAGING_TOKEN="$(cat /tmp/bsave-staging-token)" \
-  node cloudflare/test/ledger-smoke.mjs
+# Ledger, Phase 3, Phase 4 and Phase 5 smoke tests
+STAGING_TOKEN="$(cat /tmp/bsave-staging-token)" node cloudflare/test/ledger-smoke.mjs
+node cloudflare/test/phase3-smoke.mjs
+STAGING_TOKEN="$(cat /tmp/bsave-staging-token)" node cloudflare/test/banking-smoke.mjs
+STAGING_TOKEN="$(cat /tmp/bsave-staging-token)" node cloudflare/test/phase5-smoke.mjs
 ```
 
 The staging token is **not** in Git. Do not commit it.
