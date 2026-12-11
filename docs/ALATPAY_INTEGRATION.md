@@ -124,6 +124,7 @@ ALATPAY_MOCK=false
 - Live ALATPay credentials authenticated successfully.
 - Static-wallet list and collection-history endpoints returned live data.
 - Live collection history shape matches the reconciler.
+- Live webhook endpoint verified: invalid signatures return 401; valid signatures are accepted and logged.
 - Customer and staff UI verified with provider-shaped fixtures.
 - **Live wallet creation still needs a real customer BVN + OTP test.** Do not use a random BVN against live keys.
 
