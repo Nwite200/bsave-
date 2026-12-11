@@ -218,6 +218,9 @@ table or route. They should not be invented.
 - payout, ALATPay and VIP admin lists
 - VIP monthly payout advance through 12 months, principal return and completion
 - portfolio report and worker audit log
+- payment reversal restoring schedules, loan totals and wallet balance
+- security-deposit refund after loan completion
+- collections summary, overdue and upcoming schedules, payment reporting
 - trial balance remains balanced
 
 ### Phase 9 — client compatibility (partial)
@@ -384,6 +387,7 @@ POST /api/admin/applications/:id/reject
 GET  /api/admin/loans
 GET  /api/admin/loans/:id
 POST /api/admin/loans/:id/disburse
+POST /api/admin/loans/:id/deposit/refund
 
 POST /api/staging/bootstrap-ledger
 POST /api/staging/customers/:id/kyc/verify   (staging token only)
@@ -447,6 +451,7 @@ ALATPAY_WEBHOOK_SECRET="$(cat /tmp/bsave-alatpay-webhook-secret)" \
   node cloudflare/test/phase6-smoke.mjs
 STAGING_TOKEN="$(cat /tmp/bsave-staging-token)" node cloudflare/test/phase7-smoke.mjs
 STAGING_TOKEN="$(cat /tmp/bsave-staging-token)" node cloudflare/test/phase8-smoke.mjs
+STAGING_TOKEN="$(cat /tmp/bsave-staging-token)" node cloudflare/test/phase8-finance-smoke.mjs
 STAGING_TOKEN="$(cat /tmp/bsave-staging-token)" node cloudflare/test/phase10-smoke.mjs
 
 # Full suite

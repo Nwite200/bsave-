@@ -686,3 +686,97 @@ export async function reconciliation(env: Env, request: Request): Promise<Respon
     },
   }, 200, request)
 }
+
+export async function paymentsList(env: Env, request: Request): Promise<Response> {
+  const ctx = await adminContext(env, request, 'payments.view')
+  if (ctx instanceof Response) return ctx
+  const url = new URL(request.url)
+  const { page, perPage, offset } = pageParams(url)
+  const status = url.searchParams.get('status')
+  const where = status ? 'WHERE p.status = ?' : ''
+  const bindings = status ? [status] : []
+  const total: any = await env.DB.prepare(`SELECT COUNT(*) AS count FROM payment_records p ${where}`).bind(...bindings).first()
+  const rows = await env.DB.prepare(`
+    SELECT p.*, l.reference AS loan_reference, c.reference AS customer_reference,
+      TRIM(c.first_name || ' ' || c.last_name) AS customer_name
+    FROM payment_records p
+    LEFT JOIN loans l ON l.id = p.loan_id
+    LEFT JOIN customers c ON c.id = p.customer_id
+    ${where} ORDER BY p.id DESC LIMIT ? OFFSET ?
+  `).bind(...bindings, perPage, offset).all()
+  return json({
+    data: (rows.results ?? []).map((row: any) => ({ ...row, amount: decimal(row.amount) })),
+    meta: meta(page, perPage, Number(total?.count ?? 0)),
+  }, 200, request)
+}
+
+export async function collectionsSummary(env: Env, request: Request): Promise<Response> {
+  const ctx = await adminContext(env, request, 'collections.view')
+  if (ctx instanceof Response) return ctx
+  const today = new Date().toISOString().slice(0, 10)
+  const week = new Date(); week.setUTCDate(week.getUTCDate() + 7)
+  const month = new Date(); month.setUTCDate(month.getUTCDate() + 30)
+  const summary: any = await env.DB.prepare(`SELECT
+      COALESCE(SUM(l.outstanding_balance), 0) AS outstanding,
+      COUNT(*) AS active_loans
+    FROM loans l WHERE l.status IN ('active','partially_repaid','overdue')`).first()
+  const overdue: any = await env.DB.prepare(`SELECT COUNT(*) AS count, COALESCE(SUM(s.total_due - s.amount_paid), 0) AS amount
+    FROM loan_schedules s JOIN loans l ON l.id = s.loan_id
+    WHERE s.status IN ('pending','partial','overdue') AND s.due_date < ? AND l.status IN ('active','partially_repaid','overdue')`).bind(today).first()
+  const dueWeek: any = await env.DB.prepare(`SELECT COUNT(*) AS count, COALESCE(SUM(s.total_due - s.amount_paid), 0) AS amount
+    FROM loan_schedules s JOIN loans l ON l.id = s.loan_id
+    WHERE s.status IN ('pending','partial','overdue') AND s.due_date >= ? AND s.due_date <= ? AND l.status IN ('active','partially_repaid','overdue')`)
+    .bind(today, week.toISOString().slice(0, 10)).first()
+  const dueMonth: any = await env.DB.prepare(`SELECT COUNT(*) AS count, COALESCE(SUM(s.total_due - s.amount_paid), 0) AS amount
+    FROM loan_schedules s JOIN loans l ON l.id = s.loan_id
+    WHERE s.status IN ('pending','partial','overdue') AND s.due_date >= ? AND s.due_date <= ? AND l.status IN ('active','partially_repaid','overdue')`)
+    .bind(today, month.toISOString().slice(0, 10)).first()
+  return json({
+    data: {
+      outstanding: decimal(summary?.outstanding),
+      active_loans: Number(summary?.active_loans ?? 0),
+      overdue: { count: Number(overdue?.count ?? 0), amount: decimal(overdue?.amount) },
+      due_next_7_days: { count: Number(dueWeek?.count ?? 0), amount: decimal(dueWeek?.amount) },
+      due_next_30_days: { count: Number(dueMonth?.count ?? 0), amount: decimal(dueMonth?.amount) },
+      as_of: today,
+    },
+  }, 200, request)
+}
+
+async function scheduleRows(env: Env, request: Request, overdue: boolean): Promise<Response> {
+  const ctx = await adminContext(env, request, 'collections.view')
+  if (ctx instanceof Response) return ctx
+  const url = new URL(request.url)
+  const { page, perPage, offset } = pageParams(url)
+  const today = new Date().toISOString().slice(0, 10)
+  const horizon = new Date(); horizon.setUTCDate(horizon.getUTCDate() + Number(url.searchParams.get('days') ?? 30))
+  const condition = overdue ? 's.due_date < ?' : 's.due_date >= ? AND s.due_date <= ?'
+  const bindings = overdue ? [today] : [today, horizon.toISOString().slice(0, 10)]
+  const total: any = await env.DB.prepare(`SELECT COUNT(*) AS count FROM loan_schedules s JOIN loans l ON l.id = s.loan_id
+    WHERE s.status IN ('pending','partial','overdue') AND ${condition} AND l.status IN ('active','partially_repaid','overdue')`).bind(...bindings).first()
+  const rows = await env.DB.prepare(`
+    SELECT s.*, l.reference AS loan_reference, l.customer_id, c.reference AS customer_reference,
+      TRIM(c.first_name || ' ' || c.last_name) AS customer_name, c.phone AS customer_phone
+    FROM loan_schedules s JOIN loans l ON l.id = s.loan_id LEFT JOIN customers c ON c.id = l.customer_id
+    WHERE s.status IN ('pending','partial','overdue') AND ${condition} AND l.status IN ('active','partially_repaid','overdue')
+    ORDER BY s.due_date, s.id LIMIT ? OFFSET ?
+  `).bind(...bindings, perPage, offset).all()
+  return json({
+    data: (rows.results ?? []).map((row: any) => ({
+      ...row,
+      principal_due: decimal(row.principal_due), interest_due: decimal(row.interest_due),
+      insurance_due: decimal(row.insurance_due), annual_charge_due: decimal(row.annual_charge_due),
+      total_due: decimal(row.total_due), amount_paid: decimal(row.amount_paid),
+      balance_due: decimal(Math.max(0, storedKobo(row.total_due) - storedKobo(row.amount_paid))),
+    })),
+    meta: meta(page, perPage, Number(total?.count ?? 0)),
+  }, 200, request)
+}
+
+export async function collectionsOverdue(env: Env, request: Request): Promise<Response> {
+  return scheduleRows(env, request, true)
+}
+
+export async function collectionsUpcoming(env: Env, request: Request): Promise<Response> {
+  return scheduleRows(env, request, false)
+}

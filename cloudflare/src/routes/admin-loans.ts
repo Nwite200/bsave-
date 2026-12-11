@@ -371,15 +371,16 @@ export async function repay(env: Env, request: Request, id: string): Promise<Res
 
   const reference = `BSPAY-${now.slice(0, 10).replace(/-/g, '')}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`
   const receipt = `RCP-${now.slice(0, 10).replace(/-/g, '')}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`
-  const payment: any = await env.DB.prepare(`INSERT INTO payment_records
+  const paymentReference = `sandbox:repay:${idempotency}`
+  const paymentShell: any = await env.DB.prepare(`INSERT INTO payment_records
       (loan_id, customer_id, reference, idempotency_key, amount, method, status, provider, paid_at, confirmed_by, confirmed_at, receipt_number, notes, metadata, is_test, created_at, updated_at)
       VALUES (?, ?, ?, ?, ?, 'sandbox_wallet', 'confirmed', 'sandbox', ?, ?, ?, ?, ?, ?, 1, ?, ?) RETURNING *`)
-    .bind(loanRow.id, ctx.customer.id, reference, `sandbox:repay:${idempotency}`, toNaira(amount), now, ctx.user.id, now, receipt,
+    .bind(loanRow.id, ctx.customer.id, reference, paymentReference, toNaira(amount), now, ctx.user.id, now, receipt,
       payload.note ?? 'Paid from sandbox wallet', JSON.stringify({ recorded_via: 'customer', demo: true }), now, now).first()
 
   for (const row of allocationRows) {
     await env.DB.prepare('INSERT INTO repayment_allocations (payment_record_id, loan_schedule_id, component, amount, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)')
-      .bind(payment.id, row.schedule, row.component, toNaira(row.amount), now, now).run()
+      .bind(paymentShell.id, row.schedule, row.component, toNaira(row.amount), now, now).run()
   }
 
   const lines = [{ account_id: `wallet:${ctx.customer.id}`, direction: 'debit', amount_kobo: amount, memo: `Repayment ${reference}` }]
@@ -392,8 +393,9 @@ export async function repay(env: Env, request: Request, id: string): Promise<Res
       lines.push({ account_id: account, direction: 'credit', amount_kobo: allocations[component], memo: component } as any)
     }
   }
+  let posting: any
   try {
-    await ledgerPost(env, {
+    posting = await ledgerPost(env, {
       idempotency_key: `payment:${idempotency}`,
       reference,
       type: 'loan_repayment',
@@ -404,6 +406,8 @@ export async function repay(env: Env, request: Request, id: string): Promise<Res
   } catch (error: any) {
     return validationError(request, { amount: [error.message ?? 'Ledger posting failed.'] })
   }
+  const payment: any = await env.DB.prepare('UPDATE payment_records SET ledger_entry_id = ?, updated_at = ? WHERE id = ? RETURNING *')
+    .bind(posting.entry?.id ?? null, now, paymentShell.id).first()
 
   await env.DB.prepare(`UPDATE loans SET total_paid = ?, outstanding_balance = ?, status = ?, closed_at = ?, updated_at = ? WHERE id = ?`)
     .bind(toNaira(totalPaid), toNaira(newOutstanding), completed ? 'completed' : 'partially_repaid', completed ? now : null, now, loanRow.id).run()
@@ -428,4 +432,152 @@ export async function repay(env: Env, request: Request, id: string): Promise<Res
     message: 'Loan repayment confirmed from your sandbox wallet.',
     data: { payment: presentPayment(payment), transaction, loan: presentLoan(fresh), allocations },
   }, 201, request)
+}
+
+
+export async function reversePayment(env: Env, request: Request, id: string): Promise<Response> {
+  const ctx = await adminContext(env, request, 'payments.reverse')
+  if (ctx instanceof Response) return ctx
+  if (!(await authenticatedCsrfValid(request, ctx.session))) return json({ message: 'CSRF token mismatch.' }, 419, request)
+  const payload = await body(request)
+  const reason = String(payload.reason ?? 'Payment reversal').trim().slice(0, 500)
+  const payment: any = await env.DB.prepare('SELECT * FROM payment_records WHERE id = ?').bind(Number(id)).first()
+  if (!payment) return json({ message: 'Payment not found.' }, 404, request)
+  if (payment.status === 'reversed') return json({ message: 'This payment has already been reversed.', data: { payment: presentPayment(payment) } }, 200, request)
+  if (payment.status !== 'confirmed') return validationError(request, { payment: ['Only confirmed payments can be reversed.'] })
+  const loan: any = await env.DB.prepare('SELECT * FROM loans WHERE id = ?').bind(payment.loan_id).first()
+  if (!loan) return json({ message: 'Loan not found for this payment.' }, 404, request)
+
+  const amount = storedKobo(payment.amount)
+  const allocations = await env.DB.prepare('SELECT * FROM repayment_allocations WHERE payment_record_id = ?').bind(payment.id).all()
+  const componentTotals: Record<string, number> = { principal: 0, interest: 0, insurance: 0, annual_charge: 0 }
+  const now = new Date().toISOString()
+
+  for (const allocation of allocations.results ?? []) {
+    const component = String(allocation.component)
+    const value = storedKobo(allocation.amount)
+    componentTotals[component] = (componentTotals[component] ?? 0) + value
+    const schedule: any = await env.DB.prepare('SELECT * FROM loan_schedules WHERE id = ?').bind(allocation.loan_schedule_id).first()
+    if (!schedule) continue
+    const due = storedKobo(schedule.total_due)
+    const newPaid = Math.max(0, storedKobo(schedule.amount_paid) - value)
+    const status = newPaid <= 0 ? 'pending' : newPaid >= due ? 'paid' : 'partial'
+    await env.DB.prepare('UPDATE loan_schedules SET amount_paid = ?, status = ?, paid_at = ?, updated_at = ? WHERE id = ?')
+      .bind(toNaira(newPaid), status, status === 'paid' ? schedule.paid_at ?? now : null, now, schedule.id).run()
+  }
+
+  const mapping: Array<[string, string]> = [
+    ['principal', LOANS_RECEIVABLE], ['interest', INTEREST_INCOME],
+    ['insurance', INSURANCE_INCOME], ['annual_charge', ANNUAL_INCOME],
+  ]
+  await ensureLedgerAccount(env, LOANS_RECEIVABLE, 'Loan principal receivable', 'asset', 'debit')
+  if (componentTotals.interest) await ensureLedgerAccount(env, INTEREST_INCOME, 'Loan interest income', 'income', 'credit')
+  if (componentTotals.insurance) await ensureLedgerAccount(env, INSURANCE_INCOME, 'Loan insurance income', 'income', 'credit')
+  if (componentTotals.annual_charge) await ensureLedgerAccount(env, ANNUAL_INCOME, 'Loan annual charge income', 'income', 'credit')
+
+  const lines = [{ account_id: `wallet:${payment.customer_id}`, direction: 'credit', amount_kobo: amount, memo: `Reversal ${payment.reference}` }]
+  let allocated = 0
+  for (const [component, account] of mapping) {
+    if (componentTotals[component] > 0) {
+      lines.push({ account_id: account, direction: 'debit', amount_kobo: componentTotals[component], memo: component } as any)
+      allocated += componentTotals[component]
+    }
+  }
+  if (allocated < amount) {
+    lines.push({ account_id: LOANS_RECEIVABLE, direction: 'debit', amount_kobo: amount - allocated, memo: 'Unallocated principal' } as any)
+  }
+
+  try {
+    await ledgerPost(env, {
+      idempotency_key: `payment-reversal:${payment.id}`, reference: `${payment.reference}-REV`, type: 'payment_reversal',
+      description: `Reversal of ${payment.reference}`, lines,
+      metadata: { payment_id: payment.id, loan_id: loan.id, reason, demo: true },
+    })
+  } catch (error: any) {
+    return validationError(request, { payment: [error.message ?? 'Ledger reversal failed.'] })
+  }
+
+  const totalPaid = Math.max(0, storedKobo(loan.total_paid) - amount)
+  const outstanding = Math.min(storedKobo(loan.total_repayment), storedKobo(loan.outstanding_balance) + amount)
+  const status = outstanding <= 0 ? 'completed' : totalPaid > 0 ? 'partially_repaid' : 'active'
+  await env.DB.prepare('UPDATE loans SET total_paid = ?, outstanding_balance = ?, status = ?, closed_at = ?, updated_at = ? WHERE id = ?')
+    .bind(toNaira(totalPaid), toNaira(outstanding), status, status === 'completed' ? loan.closed_at ?? now : null, now, loan.id).run()
+  if (status !== 'completed') {
+    await env.DB.prepare("UPDATE security_deposits SET status = 'held', updated_at = ? WHERE loan_id = ? AND status = 'refund_pending'").bind(now, loan.id).run()
+  }
+  await env.DB.prepare('UPDATE payment_records SET status = ?, reversed_at = ?, notes = ?, updated_at = ? WHERE id = ?')
+    .bind('reversed', now, `${payment.notes ?? ''} | Reversed: ${reason}`.trim(), now, payment.id).run()
+  await env.DB.prepare(`INSERT INTO loan_transactions (loan_id, customer_id, type, amount, reference, idempotency_key, provider, status, posted_by, posted_at, notes, metadata, created_at, updated_at)
+    VALUES (?, ?, 'payment_reversal', ?, ?, ?, 'sandbox', 'posted', ?, ?, ?, ?, ?, ?)`)
+    .bind(loan.id, payment.customer_id, toNaira(amount), `LTX-${crypto.randomUUID().slice(0, 10).toUpperCase()}`,
+      `payment-reversal:${payment.id}`, ctx.user.id, now, reason, JSON.stringify({ payment_reference: payment.reference }), now, now).run()
+
+  const account: any = await env.DB.prepare('SELECT * FROM sandbox_accounts WHERE customer_id = ?').bind(payment.customer_id).first()
+  let transaction: any = null
+  if (account) {
+    const refreshed = await refreshAccount(env, account)
+    transaction = await recordTransaction(env, {
+      account_id: account.id, reference: `${payment.reference}-REV`, idempotency_key: `payment-reversal:${payment.id}:wallet`,
+      type: 'loan_repayment_reversal', direction: 'credit', amount: toNaira(amount), balance_after: refreshed.available_balance,
+      narration: `Reversal of loan repayment ${payment.reference}`, metadata: { payment_id: payment.id, loan_id: loan.id, reason, demo: true },
+      created_at: now,
+    })
+    await env.DB.prepare('UPDATE payment_records SET reversal_transaction_id = ? WHERE id = ?').bind(transaction.id, payment.id).run()
+  }
+  await audit(env, request, ctx.user.id, 'payment.reversed', `Payment ${payment.reference} reversed`, { reference: payment.reference, reason, amount: toNaira(amount) })
+  const updatedPayment: any = await env.DB.prepare('SELECT * FROM payment_records WHERE id = ?').bind(payment.id).first()
+  const updatedLoan: any = await env.DB.prepare('SELECT * FROM loans WHERE id = ?').bind(loan.id).first()
+  return json({
+    message: 'Payment reversed and the ledger restored.',
+    data: { payment: presentPayment(updatedPayment), loan: presentLoan(updatedLoan), transaction, component_totals: componentTotals },
+  }, 200, request)
+}
+
+export async function refundDeposit(env: Env, request: Request, id: string): Promise<Response> {
+  const ctx = await adminContext(env, request, 'deposits.manage')
+  if (ctx instanceof Response) return ctx
+  if (!(await authenticatedCsrfValid(request, ctx.session))) return json({ message: 'CSRF token mismatch.' }, 419, request)
+  const loan: any = await env.DB.prepare('SELECT * FROM loans WHERE id = ?').bind(Number(id)).first()
+  if (!loan) return json({ message: 'Loan not found.' }, 404, request)
+  if (loan.status !== 'completed') return validationError(request, { loan: ['Only completed loans can release the security deposit.'] })
+  const deposit: any = await env.DB.prepare('SELECT * FROM security_deposits WHERE loan_id = ?').bind(loan.id).first()
+  if (!deposit) return json({ message: 'Security deposit not found.' }, 404, request)
+  if (deposit.status === 'refunded') return json({ message: 'This security deposit was already refunded.' }, 200, request)
+  if (!['held', 'refund_pending'].includes(deposit.status)) return validationError(request, { deposit: ['This security deposit is not available for refund.'] })
+
+  const amount = storedKobo(deposit.amount_collected)
+  if (amount <= 0) return validationError(request, { deposit: ['There is no collected deposit to refund.'] })
+  await ensureLedgerAccount(env, DEPOSITS_HELD, 'Refundable security deposits held', 'liability', 'credit')
+  const reference = `SDR-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`
+  const now = new Date().toISOString()
+  try {
+    await ledgerPost(env, {
+      idempotency_key: `deposit-refund:${deposit.id}`, reference, type: 'security_deposit_refund',
+      description: `Security deposit refund ${deposit.reference}`,
+      lines: [
+        { account_id: DEPOSITS_HELD, direction: 'debit', amount_kobo: amount, memo: 'Release deposit liability' },
+        { account_id: `wallet:${loan.customer_id}`, direction: 'credit', amount_kobo: amount, memo: 'Refund to customer' },
+      ],
+      metadata: { deposit_id: deposit.id, loan_id: loan.id, demo: true },
+    })
+  } catch (error: any) {
+    return validationError(request, { deposit: [error.message ?? 'Ledger refund failed.'] })
+  }
+  const account: any = await env.DB.prepare('SELECT * FROM sandbox_accounts WHERE customer_id = ?').bind(loan.customer_id).first()
+  let transaction: any = null
+  if (account) {
+    const refreshed = await refreshAccount(env, account)
+    transaction = await recordTransaction(env, {
+      account_id: account.id, reference, idempotency_key: `deposit-refund:${deposit.id}:wallet`,
+      type: 'security_deposit_refund', direction: 'credit', amount: toNaira(amount), balance_after: refreshed.available_balance,
+      narration: `Security deposit refund for ${loan.reference}`, metadata: { deposit_id: deposit.id, loan_id: loan.id, demo: true }, created_at: now,
+    })
+  }
+  const updated: any = await env.DB.prepare("UPDATE security_deposits SET status = 'refunded', refunded_at = ?, refund_reference = ?, updated_at = ? WHERE id = ? RETURNING *")
+    .bind(now, reference, now, deposit.id).first()
+  await audit(env, request, ctx.user.id, 'deposit.refunded', `Security deposit ${deposit.reference} refunded`, { reference, amount: toNaira(amount) })
+  return json({
+    message: 'Security deposit refunded.',
+    data: { deposit: { ...updated, amount_required: toNaira(storedKobo(updated.amount_required)), amount_collected: toNaira(storedKobo(updated.amount_collected)) }, transaction },
+  }, 200, request)
 }

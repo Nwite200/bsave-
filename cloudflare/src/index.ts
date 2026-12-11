@@ -8,7 +8,7 @@ import {
 } from './routes/loans'
 import {
   application as adminApplication, applications as adminApplications, approveApplication, disburse as disburseLoan,
-  loan as adminLoan, loans as adminLoans, rejectApplication, repay as repayLoan,
+  loan as adminLoan, loans as adminLoans, refundDeposit, rejectApplication, repay as repayLoan, reversePayment,
 } from './routes/admin-loans'
 import { verifyKyc } from './routes/staging'
 import {
@@ -21,7 +21,8 @@ import {
   dailySavingsList, dashboard as adminDashboard, kycList, kycShow, payout as adminPayout,
   payouts as adminPayouts, portfolio, reconcilePayoutAdmin, rejectAjo as rejectAjoGroup, rejectKyc,
   syncAlatpayWallet, vipInvestments as adminVipInvestments, verifyKyc as adminVerifyKyc,
-  adminTrialBalance, reconciliation,
+  adminTrialBalance, reconciliation, paymentsList as adminPaymentsList, collectionsSummary,
+  collectionsOverdue, collectionsUpcoming,
 } from './routes/admin'
 import {
   ajoIndex, billCatalog, billHistory, billShow, cardDetails, cardsIndex, createAjo, createCard, createVip,
@@ -251,6 +252,12 @@ export default {
     if (path === '/api/admin/vip-investments' && method === 'GET') return adminVipInvestments(env, request)
     if (path.match(/^\/api\/admin\/vip-investments\/\d+\/advance$/) && method === 'POST') return advanceVip(env, request, path.split('/')[4])
 
+    if (path === '/api/admin/payments' && method === 'GET') return adminPaymentsList(env, request)
+    if (path.match(/^\/api\/admin\/payments\/\d+\/reverse$/) && method === 'POST') return reversePayment(env, request, path.split('/')[4])
+    if (path === '/api/admin/collections/summary' && method === 'GET') return collectionsSummary(env, request)
+    if (path === '/api/admin/collections/overdue' && method === 'GET') return collectionsOverdue(env, request)
+    if (path === '/api/admin/collections/upcoming' && method === 'GET') return collectionsUpcoming(env, request)
+
     if (path === '/api/admin/reports/portfolio' && method === 'GET') return portfolio(env, request)
     if (path === '/api/admin/reports/trial-balance' && method === 'GET') return adminTrialBalance(env, request)
     if (path === '/api/admin/reconciliation' && method === 'GET') return reconciliation(env, request)
@@ -263,6 +270,7 @@ export default {
     if (path.match(/^\/api\/admin\/applications\/\d+$/) && method === 'GET') return adminApplication(env, request, path.split('/')[4])
     if (path === '/api/admin/loans' && method === 'GET') return adminLoans(env, request)
     if (path.match(/^\/api\/admin\/loans\/\d+\/disburse$/) && method === 'POST') return disburseLoan(env, request, path.split('/')[4])
+    if (path.match(/^\/api\/admin\/loans\/\d+\/deposit\/refund$/) && method === 'POST') return refundDeposit(env, request, path.split('/')[4])
     if (path.match(/^\/api\/admin\/loans\/\d+$/) && method === 'GET') return adminLoan(env, request, path.split('/')[4])
     if (path.match(/^\/api\/customer\/loans\/\d+\/repay$/) && method === 'POST') return repayLoan(env, request, path.split('/')[4])
     if (path === '/api/customer/alatpay' && method === 'GET') return alatpayOverview(env, request)
