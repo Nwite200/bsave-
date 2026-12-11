@@ -305,11 +305,13 @@ class CustomerController extends Controller
             $metadata = $kyc->metadata ?? [];
             if (! empty($data['nin'])) {
                 $kyc->nin_last4 = substr($data['nin'], -4);
+                $kyc->nin_fingerprint = hash_hmac('sha256', (string) $data['nin'], (string) config('app.key'));
                 $metadata['nin_hash'] = Hash::make($data['nin']);
                 $metadata['nin_submitted_at'] = now()->toIso8601String();
             }
             if (! empty($data['bvn'])) {
                 $kyc->bvn_last4 = substr($data['bvn'], -4);
+                $kyc->bvn_fingerprint = hash_hmac('sha256', (string) $data['bvn'], (string) config('app.key'));
                 $metadata['bvn_hash'] = Hash::make($data['bvn']);
                 $metadata['bvn_submitted_at'] = now()->toIso8601String();
             }

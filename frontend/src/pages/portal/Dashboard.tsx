@@ -17,7 +17,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 
 const actions = [
-  { label: 'Add money', icon: Plus, to: '/portal/money?action=deposit', tone: 'bg-[#e8f2ec] text-[#087a45]' },
+  { label: 'Add money', icon: Plus, to: '/portal/fund', tone: 'bg-[#e8f2ec] text-[#087a45]' },
   { label: 'Send', icon: Send, to: '/portal/money?action=send', tone: 'bg-[#e9f0ff] text-[#2f6fed]' },
   { label: 'Withdraw', icon: Banknote, to: '/portal/money?action=withdraw', tone: 'bg-[#fbf3dc] text-[#9a6f00]' },
   { label: 'Save', icon: PiggyBank, to: '/portal/savings', tone: 'bg-[#f1ecff] text-[#6c4bd8]' },
@@ -311,7 +311,7 @@ export function PortalDashboard() {
             <span className="mx-auto grid h-10 w-10 place-items-center rounded-full bg-cream text-muted"><Wallet className="h-4 w-4" /></span>
             <p className="mt-2 text-[11.5px] font-bold">No activity yet</p>
             <p className="mt-0.5 text-[10px] text-muted">Add sandbox money to see your first transaction.</p>
-            <Link to="/portal/money?action=deposit" className="mt-3 inline-flex rounded-full bg-emerald px-4 py-2 text-[10.5px] font-bold text-white">Add money</Link>
+            <Link to="/portal/fund" className="mt-3 inline-flex rounded-full bg-emerald px-4 py-2 text-[10.5px] font-bold text-white">Add money</Link>
           </div>
         )}
       </section>

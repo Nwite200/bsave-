@@ -116,7 +116,7 @@ export function MoneyPage() {
         </section>
 
         <section className="app-keep-cols grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-2">
-          <Action icon={<Plus className="h-4 w-4" />} label="Add money" copy="Test funds" onClick={() => setDialog('deposit')} />
+          <Action icon={<Plus className="h-4 w-4" />} label="Add money" copy="Bank transfer" onClick={() => navigate('/portal/fund')} />
           <Action icon={<Send className="h-4 w-4" />} label="Send" copy="To any Nigerian bank" onClick={() => setDialog('send')} />
           <Action icon={<Banknote className="h-4 w-4" />} label="Withdraw" copy="To an external destination" onClick={() => setDialog('withdraw')} />
           <Action icon={<Gem className="h-4 w-4" />} label="Invest" copy="2.5% monthly" onClick={() => navigate('/portal/invest')} />

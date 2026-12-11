@@ -37,6 +37,12 @@ The three frontends are independently built and deployed. See **[docs/FRONTEND_S
 
 Build the three frontends independently with `npm run build:website`, `npm run build:portal` and `npm run build:customer`.
 
+## Banking partner
+
+ALATPay (Wema Bank) provides each customer with a dedicated static Wema account for bank-transfer funding. ALATPay confirms collections; Budget Save credits the internal wallet ledger. Outbound transfers remain sandbox/manual until the ALATPay payout API is connected.
+
+See **[docs/ALATPAY_INTEGRATION.md](docs/ALATPAY_INTEGRATION.md)** for setup, webhook, reconciliation and security notes.
+
 ## Sandbox products
 
 - **VIP Investment** — 2.5% of principal paid monthly for 12 months, with the principal returned at maturity. Sandbox test funds only. See **[docs/VIP_INVESTMENT.md](docs/VIP_INVESTMENT.md)**.

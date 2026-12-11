@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminAjoController;
+use App\Http\Controllers\Admin\AdminAlatPayController;
 use App\Http\Controllers\Admin\AdminVipInvestmentController;
 use App\Http\Controllers\Admin\AdminDailySavingsController;
 use App\Http\Controllers\Admin\AdminApplicationController;
@@ -21,6 +22,8 @@ use App\Http\Controllers\Admin\AdminSettingsController;
 use App\Http\Controllers\Admin\AdminStaffController;
 use App\Http\Controllers\Admin\AdminSupportController;
 use App\Http\Controllers\AjoController;
+use App\Http\Controllers\AlatPayController;
+use App\Http\Controllers\AlatPayWebhookController;
 use App\Http\Controllers\DailySavingsController;
 use App\Http\Controllers\AiController;
 use App\Http\Controllers\AuthController;
@@ -41,6 +44,9 @@ use App\Http\Controllers\WebAuthnController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/csrf-token', CsrfTokenController::class)->middleware('throttle:60,1');
+
+// ALATPay webhook. Signature is verified inside the controller; no session or CSRF.
+Route::post('/webhooks/alatpay', AlatPayWebhookController::class)->middleware('throttle:120,1');
 
 Route::prefix('public')->group(function () {
     Route::get('/config', [PublicController::class, 'config']);
@@ -161,6 +167,15 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::get('/daily-savings', [DailySavingsController::class, 'summary']);
 
+        // ALATPay dedicated Wema account (static wallet) funding.
+        Route::prefix('alatpay')->group(function () {
+            Route::get('/', [AlatPayController::class, 'show']);
+            Route::post('/wallet', [AlatPayController::class, 'createWallet'])->middleware('throttle:3,1');
+            Route::post('/wallet/verify', [AlatPayController::class, 'verifyWallet'])->middleware('throttle:6,1');
+            Route::post('/sync', [AlatPayController::class, 'sync'])->middleware('throttle:6,1');
+            Route::get('/collections', [AlatPayController::class, 'collections']);
+        });
+
         // VIP Investment: fixed-term sandbox product with monthly returns.
         Route::prefix('vip-investments')->group(function () {
             Route::get('/', [VipInvestmentController::class, 'index']);
@@ -257,6 +272,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/banking/accounts', [AdminBankingController::class, 'accounts'])->middleware('permission:reports.view');
         Route::get('/banking/transactions', [AdminBankingController::class, 'transactions'])->middleware('permission:reports.view');
         Route::get('/banking/trial-balance', [AdminBankingController::class, 'trialBalance'])->middleware('permission:reports.view');
+
+        Route::get('/alatpay', [AdminAlatPayController::class, 'index'])->middleware('permission:reports.view');
+        Route::post('/alatpay/sync', [AdminAlatPayController::class, 'syncAll'])->middleware('permission:reports.view');
+        Route::post('/alatpay/wallets/{wallet}/sync', [AdminAlatPayController::class, 'syncWallet'])->middleware('permission:reports.view');
 
         Route::get('/vip-investments', [AdminVipInvestmentController::class, 'index'])->middleware('permission:reports.view');
         Route::post('/vip-investments/payouts/run', [AdminVipInvestmentController::class, 'runPayouts'])->middleware('permission:reports.view');

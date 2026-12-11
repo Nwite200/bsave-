@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
-  Banknote, Bell, BookOpenCheck, Calculator, ChevronDown, ClipboardCheck, Coins, FileSearch, Gem,
+  Banknote, Bell, BookOpenCheck, Building2, Calculator, ChevronDown, ClipboardCheck, Coins, FileSearch, Gem,
   FileText, Gauge, HandCoins, Inbox, Landmark, LayoutDashboard, LifeBuoy, LogOut, Menu, Receipt,
   Search, Settings, ShieldCheck, Sparkles, UserRound, Users, Wallet, X,
 } from 'lucide-react'
@@ -43,6 +43,7 @@ const groups: NavGroup[] = [
   ] },
   { label: 'Finance', items: [
     { to: '/admin/banking', label: 'Banking operations', icon: Landmark, permission: 'reports.view' },
+    { to: '/admin/alatpay', label: 'ALATPay collections', icon: Building2, permission: 'reports.view' },
     { to: '/admin/investments', label: 'VIP investments', icon: Gem, permission: 'reports.view' },
     { to: '/admin/reports', label: 'Reports', icon: BookOpenCheck, permission: 'reports.view' },
   ] },

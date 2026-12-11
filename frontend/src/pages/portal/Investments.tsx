@@ -95,7 +95,7 @@ export function InvestmentsPage() {
             icon={<Gem className="h-5 w-5" />}
             title="No VIP plan yet"
             copy={`Start from ${money(terms?.min_amount ?? 50000)} and receive a simple monthly return with your principal back at maturity.`}
-            action={<button onClick={() => setOpen(true)} className="btn-emerald">Start your first plan</button>}
+            action={<button onClick={() => setOpen(true)} className="btn-primary">Start your first plan</button>}
           />
         </div>
       ) : (
@@ -313,7 +313,7 @@ function CreatePlanModal({ open, onClose, terms, onCreated }: {
 
         {error ? <p className="rounded-lg border border-danger/20 bg-danger/5 px-3 py-2 text-[10.5px] text-danger">{error}</p> : null}
 
-        <button type="submit" disabled={busy} className="btn-emerald w-full disabled:opacity-60">{busy ? 'Starting…' : `Invest ${numeric > 0 ? money(numeric) : ''}`}</button>
+        <button type="submit" disabled={busy} className="btn-primary w-full disabled:opacity-60">{busy ? 'Starting…' : `Invest ${numeric > 0 ? money(numeric) : ''}`}</button>
         <p className="text-center text-[8.5px] text-muted"><Wallet className="mr-1 inline h-3 w-3" /> Funds move from your sandbox wallet.</p>
       </form>
     </Modal>

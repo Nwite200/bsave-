@@ -128,6 +128,16 @@ class Customer extends Model
         return $this->hasMany(VipInvestment::class)->latest();
     }
 
+    public function alatPayWallet()
+    {
+        return $this->hasOne(AlatPayWallet::class);
+    }
+
+    public function alatPayCollections()
+    {
+        return $this->hasMany(AlatPayCollection::class)->latest('paid_at');
+    }
+
     public function vipInvestmentPayouts()
     {
         return $this->hasManyThrough(

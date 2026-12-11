@@ -748,3 +748,57 @@ export interface VipInvestmentIndex {
   summary: VipInvestmentSummary
   data: VipInvestment[]
 }
+
+export interface AlatPayCollection {
+  id: number
+  amount: string
+  narration?: string | null
+  channel?: string | null
+  status: string
+  paid_at?: string | null
+  credited_at?: string | null
+  reference?: string | null
+  customer?: { reference: string; full_name: string } | null
+}
+
+export interface AlatPayWallet {
+  id: number
+  status: string
+  account_number?: string | null
+  account_name?: string | null
+  bank_name: string
+  bank_code: string
+  wallet_type: number
+  last_synced_at?: string | null
+  last_error?: string | null
+  total_collected: string
+  collections: AlatPayCollection[]
+  customer?: {
+    id: number
+    reference: string
+    full_name: string
+    phone?: string | null
+    email?: string | null
+  } | null
+}
+
+export interface AlatPayOverview {
+  enabled: boolean
+  configured: boolean
+  mock: boolean
+  bank_name: string
+  bank_code: string
+  wallet: AlatPayWallet | null
+  summary: {
+    total_collected: string
+    collections: number
+    last_collection_at?: string | null
+  }
+  setup: {
+    kyc_status: string
+    kyc_verified: boolean
+    bvn_on_file: boolean
+    bvn_last4?: string | null
+    can_create: boolean
+  }
+}
