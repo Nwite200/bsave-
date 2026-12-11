@@ -11,6 +11,9 @@ import {
   loan as adminLoan, loans as adminLoans, refundDeposit, rejectApplication, repay as repayLoan, reversePayment,
 } from './routes/admin-loans'
 import { verifyKyc } from './routes/staging'
+import {
+  face as kycFace, storeAddress, updateAddress, storeBusiness, storeGuarantor,
+} from './routes/onboarding'
 import { index as notificationsIndex, read as notificationRead, readAll as notificationsReadAll } from './routes/notifications'
 import {
   downloadAdmin as downloadAdminDocument, downloadOwn as downloadOwnDocument, listDocuments,
@@ -25,7 +28,8 @@ import {
   adminTrialBalance, reconciliation, paymentsList as adminPaymentsList, collectionsSummary,
   collectionsOverdue, collectionsUpcoming, settings as adminSettings, updateSettings as adminUpdateSettings,
   products as adminProducts, storeProduct, updateProduct, toggleProduct, collectionsReport,
-  securityDeposits, insurance,
+  securityDeposits, insurance, staff as adminStaff, storeStaff, updateStaff, updateRolePermissions,
+  storeBranch, updateBranch,
 } from './routes/admin'
 import {
   ajoIndex, billCatalog, billHistory, billShow, cardDetails, cardsIndex, createAjo, createCard, createVip,
@@ -194,6 +198,11 @@ export default {
     if (path === '/api/customer/kyc/submit' && method === 'POST') return submitKycIdentity(env, request)
     if (path === '/api/customer/documents' && method === 'GET') return listDocuments(env, request)
     if (path === '/api/customer/documents' && method === 'POST') return uploadDocument(env, request)
+    if (path === '/api/customer/addresses' && method === 'POST') return storeAddress(env, request)
+    if (path.match(/^\/api\/customer\/addresses\/\d+$/) && method === 'PUT') return updateAddress(env, request, path.split('/')[4])
+    if (path === '/api/customer/businesses' && method === 'POST') return storeBusiness(env, request)
+    if (path === '/api/customer/guarantors' && method === 'POST') return storeGuarantor(env, request)
+    if (path === '/api/customer/kyc/face' && method === 'POST') return kycFace(env, request)
     if (path.match(/^\/api\/customer\/documents\/\d+\/download$/) && method === 'GET') return downloadOwnDocument(env, request, path.split('/')[4])
 
     if (path === '/api/customer/dashboard' && method === 'GET') return bankingDashboard(env, request)
@@ -293,6 +302,12 @@ export default {
     if (path === '/api/admin/reconciliation' && method === 'GET') return reconciliation(env, request)
     if (path === '/api/admin/audit-logs' && method === 'GET') return auditLogs(env, request)
     if (path === '/api/admin/support' && method === 'GET') return adminSupport(env, request)
+    if (path === '/api/admin/staff' && method === 'GET') return adminStaff(env, request)
+    if (path === '/api/admin/staff' && method === 'POST') return storeStaff(env, request)
+    if (path.match(/^\/api\/admin\/staff\/\d+$/) && method === 'PUT') return updateStaff(env, request, path.split('/')[4])
+    if (path.match(/^\/api\/admin\/roles\/\d+\/permissions$/) && method === 'PUT') return updateRolePermissions(env, request, path.split('/')[4])
+    if (path === '/api/admin/branches' && method === 'POST') return storeBranch(env, request)
+    if (path.match(/^\/api\/admin\/branches\/\d+$/) && method === 'PUT') return updateBranch(env, request, path.split('/')[4])
     if (path.match(/^\/api\/admin\/support\/complaints\/\d+$/) && method === 'PUT') return adminUpdateComplaint(env, request, path.split('/')[5])
     if (path.match(/^\/api\/admin\/kyc\/documents\/\d+\/download$/) && method === 'GET') return downloadAdminDocument(env, request, path.split('/')[5])
     if (path.match(/^\/api\/admin\/kyc\/documents\/\d+\/review$/) && method === 'POST') return reviewDocument(env, request, path.split('/')[5])

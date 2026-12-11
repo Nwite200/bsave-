@@ -210,13 +210,14 @@ export async function customerProfile(env: Env, request: Request): Promise<Respo
   if (!customer) return json({ message: 'Customer profile not found.' }, 404, request)
   const kyc = await kycForCustomer(env, customer.id)
   const documents = await documentsForCustomer(env, customer.id)
+  const addresses = await env.DB.prepare('SELECT * FROM customer_addresses WHERE customer_id = ? ORDER BY is_primary DESC, id').bind(customer.id).all()
   return json({
     data: {
       ...customer,
       full_name: [customer.first_name, customer.middle_name, customer.last_name].filter(Boolean).join(' '),
       kyc_record: kyc ? maskedKyc(kyc) : null,
       documents,
-      addresses: [],
+      addresses: addresses.results ?? [],
     },
   }, 200, request)
 }
@@ -374,6 +375,7 @@ function maskedKyc(record: any): Record<string, unknown> {
     document_status: record.document_status,
     overall_status: record.overall_status,
     verified_at: record.verified_at,
+    face_captured_at: record.face_captured_at,
     updated_at: record.updated_at,
   }
 }

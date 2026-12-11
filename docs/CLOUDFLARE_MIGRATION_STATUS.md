@@ -223,6 +223,7 @@ table or route. They should not be invented.
 - collections summary, overdue and upcoming schedules, payment reporting
 - in-app notifications: welcome, deposit, transfer, withdrawal, bill, loan,
   KYC and deposit-refund alerts, with read and read-all controls
+- customer addresses, business details, guarantors and private R2 selfie capture
 - savings goal updates, CSV summaries and R2-backed goal images
 - customer complaints and admin support resolution
 - settings read/update with live-lending and regulatory-status guards
@@ -329,6 +330,11 @@ GET  /api/customer/loans/:id/settlement
 POST /api/customer/loans/:id/repay
 GET  /api/customer/payments
 GET  /api/customer/dashboard
+POST /api/customer/addresses
+PUT  /api/customer/addresses/:id
+POST /api/customer/businesses
+POST /api/customer/guarantors
+POST /api/customer/kyc/face
 GET  /api/customer/daily-savings
 GET  /api/customer/complaints
 POST /api/customer/complaints

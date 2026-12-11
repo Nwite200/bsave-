@@ -9,8 +9,8 @@ and the Laravel reference. It is not a claim that every Laravel route is ported.
 |---|---|
 | Public | config, products, loan quote |
 | Auth | CSRF cookie, customer login, staff login, registration, me/user, logout |
-| KYC | status, identity submit, `kyc/submit` alias, document upload/list/download, admin review |
-| Profile | customer profile read/update |
+| KYC | status, identity submit, `kyc/submit` alias, selfie capture, document upload/list/download, admin review |
+| Profile | customer profile read/update, addresses, businesses, guarantors |
 | Banking | dashboard, transactions, statement, CSV download, PIN, deposit, withdraw, transfer, beneficiaries |
 | Savings | goals list/create/show/status, fund, withdraw, contributions alias |
 | Loans | applications list/create/show/accept/cancel, loans list/show/settlement, repayments, payments, receipt |
@@ -21,7 +21,7 @@ and the Laravel reference. It is not a claim that every Laravel route is ported.
 | VIP | list/create/show, admin list, monthly advance and principal return |
 | Ajo | customer list/create, admin list/approve/reject |
 | Daily savings | customer summary, admin list and idempotent credit |
-| Admin | dashboard, customers list/show, KYC queue/show/verify/reject, applications/loans, banking reports, payouts, ALATPay, VIP, portfolio, audit logs |
+| Admin | dashboard, customers list/show, KYC queue/show/verify/reject, applications/loans, payments/reversal, collections, deposits, insurance, payouts, ALATPay, VIP, settings, products, staff/roles/branches, support, portfolio, audit logs |
 | Reconciliation | D1 read models vs Durable Object ledger, savings and loan schedules |
 
 ## Compatibility aliases added for existing clients

@@ -7,6 +7,7 @@ import { toKobo, toNaira } from '../banking/present'
 import { recordTransaction, refreshAccount } from './banking'
 import { presentPayout, reconcilePayout } from '../integrations/payout'
 import { notifyCustomer } from '../notifications'
+import { hashPassword } from '../auth/password'
 import { presentWallet, syncWallet } from '../integrations/alatpay'
 
 async function body(request: Request): Promise<Record<string, any>> {
@@ -993,4 +994,199 @@ export async function insurance(env: Env, request: Request): Promise<Response> {
   return json({
     data: (rows.results ?? []).map((row: any) => ({ ...row, premium_amount: decimal(row.premium_amount), cover_amount: decimal(row.cover_amount) })),
   }, 200, request)
+}
+
+
+export async function staff(env: Env, request: Request): Promise<Response> {
+  const ctx = await adminContext(env, request, 'staff.view')
+  if (ctx instanceof Response) return ctx
+  const users = await env.DB.prepare(`
+    SELECT u.id, u.name, u.email, u.phone, u.staff_code, u.status, u.two_factor_enabled, u.role_id, u.branch_id,
+      u.last_login_at, u.created_at, r.slug AS role_slug, r.name AS role_name,
+      b.name AS branch_name, b.code AS branch_code
+    FROM users u LEFT JOIN roles r ON r.id = u.role_id LEFT JOIN branches b ON b.id = u.branch_id
+    WHERE r.slug IS NULL OR r.slug != 'customer' ORDER BY u.name
+  `).all()
+  const roles = await env.DB.prepare(`
+    SELECT r.id, r.slug, r.name, COUNT(pr.permission_id) AS permissions_count
+    FROM roles r LEFT JOIN permission_role pr ON pr.role_id = r.id
+    GROUP BY r.id ORDER BY r.name
+  `).all()
+  const permissions = await env.DB.prepare('SELECT id, slug, name, group_name FROM permissions ORDER BY group_name, name').all()
+  const branches = await env.DB.prepare('SELECT * FROM branches ORDER BY name').all()
+  return json({
+    staff: (users.results ?? []).map((row: any) => ({
+      ...row, two_factor_enabled: Boolean(row.two_factor_enabled),
+      role: row.role_id ? { id: row.role_id, slug: row.role_slug, name: row.role_name } : null,
+      branch: row.branch_id ? { id: row.branch_id, name: row.branch_name, code: row.branch_code } : null,
+    })),
+    roles: roles.results ?? [],
+    permissions: permissions.results ?? [],
+    branches: branches.results ?? [],
+  }, 200, request)
+}
+
+export async function storeStaff(env: Env, request: Request): Promise<Response> {
+  const ctx = await adminContext(env, request, 'staff.manage')
+  if (ctx instanceof Response) return ctx
+  if (!(await authenticatedCsrfValid(request, ctx.session))) return json({ message: 'CSRF token mismatch.' }, 419, request)
+  const payload = await body(request)
+  const errors: Record<string, string[]> = {}
+  const name = String(payload.name ?? '').trim()
+  const email = String(payload.email ?? '').trim().toLowerCase()
+  const phone = payload.phone ? String(payload.phone).trim() : null
+  const roleId = Number(payload.role_id ?? 0)
+  const branchId = payload.branch_id ? Number(payload.branch_id) : null
+  const password = String(payload.password ?? '')
+  const staffCode = payload.staff_code ? String(payload.staff_code).trim().slice(0, 40) : null
+  if (name.length < 2) errors.name = ['Enter the staff name.']
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) errors.email = ['Enter a valid email address.']
+  if (password.length < 12) errors.password = ['Use at least 12 characters.']
+  if (!roleId) errors.role_id = ['Choose a role.']
+  if (Object.keys(errors).length) return validationError(request, errors)
+  const role: any = await env.DB.prepare('SELECT * FROM roles WHERE id = ?').bind(roleId).first()
+  if (!role || role.slug === 'customer') return validationError(request, { role_id: ['Choose a staff role.'] })
+  if (branchId) {
+    const branch: any = await env.DB.prepare('SELECT id FROM branches WHERE id = ?').bind(branchId).first()
+    if (!branch) return validationError(request, { branch_id: ['Choose a valid branch.'] })
+  }
+  const duplicate: any = await env.DB.prepare('SELECT id FROM users WHERE email = ? OR (phone IS NOT NULL AND phone = ?) OR (staff_code IS NOT NULL AND staff_code = ?)')
+    .bind(email, phone, staffCode).first()
+  if (duplicate) return validationError(request, { email: ['A user with this email, phone or staff code already exists.'] })
+  const now = new Date().toISOString()
+  const inserted: any = await env.DB.prepare(`
+    INSERT INTO users (name, email, email_verified_at, password, role_id, branch_id, phone, staff_code, status, two_factor_enabled, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active', 0, ?, ?) RETURNING id
+  `).bind(name, email, now, await hashPassword(env, password), roleId, branchId, phone, staffCode, now, now).first()
+  await audit(env, request, ctx.user.id, 'staff.created', `Staff account ${email} created`, { role: role.slug })
+  const created: any = await env.DB.prepare('SELECT id, name, email, phone, staff_code, status, role_id, branch_id, created_at FROM users WHERE id = ?').bind(inserted.id).first()
+  return json({ message: 'Staff account created.', data: { ...created, role: { id: role.id, slug: role.slug, name: role.name } } }, 201, request)
+}
+
+export async function updateStaff(env: Env, request: Request, id: string): Promise<Response> {
+  const ctx = await adminContext(env, request, 'staff.manage')
+  if (ctx instanceof Response) return ctx
+  if (!(await authenticatedCsrfValid(request, ctx.session))) return json({ message: 'CSRF token mismatch.' }, 419, request)
+  const existing: any = await env.DB.prepare(`
+    SELECT u.*, r.slug AS role_slug FROM users u LEFT JOIN roles r ON r.id = u.role_id WHERE u.id = ?
+  `).bind(Number(id)).first()
+  if (!existing || existing.role_slug === 'customer') return json({ message: 'Staff account not found.' }, 404, request)
+  const payload = await body(request)
+  const updates: string[] = []
+  const bindings: any[] = []
+  if (payload.name !== undefined) {
+    if (String(payload.name).trim().length < 2) return validationError(request, { name: ['Enter the staff name.'] })
+    updates.push('name = ?'); bindings.push(String(payload.name).trim())
+  }
+  if (payload.email !== undefined) {
+    const email = String(payload.email).trim().toLowerCase()
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return validationError(request, { email: ['Enter a valid email address.'] })
+    const duplicate: any = await env.DB.prepare('SELECT id FROM users WHERE email = ? AND id != ?').bind(email, existing.id).first()
+    if (duplicate) return validationError(request, { email: ['That email is already in use.'] })
+    updates.push('email = ?'); bindings.push(email)
+  }
+  if (payload.phone !== undefined) { updates.push('phone = ?'); bindings.push(payload.phone ? String(payload.phone).trim() : null) }
+  if (payload.role_id !== undefined) {
+    const role: any = await env.DB.prepare('SELECT * FROM roles WHERE id = ?').bind(Number(payload.role_id)).first()
+    if (!role || role.slug === 'customer') return validationError(request, { role_id: ['Choose a staff role.'] })
+    if (Number(existing.id) === Number(ctx.user.id) && existing.role_slug === 'super_admin' && role.slug !== 'super_admin') {
+      return validationError(request, { role_id: ['You cannot remove your own super administrator role.'] })
+    }
+    updates.push('role_id = ?'); bindings.push(role.id)
+  }
+  if (payload.branch_id !== undefined) {
+    const branchId = payload.branch_id ? Number(payload.branch_id) : null
+    if (branchId) {
+      const branch: any = await env.DB.prepare('SELECT id FROM branches WHERE id = ?').bind(branchId).first()
+      if (!branch) return validationError(request, { branch_id: ['Choose a valid branch.'] })
+    }
+    updates.push('branch_id = ?'); bindings.push(branchId)
+  }
+  if (payload.status !== undefined) {
+    if (!['active', 'suspended'].includes(String(payload.status))) return validationError(request, { status: ['Choose active or suspended.'] })
+    if (String(payload.status) === 'suspended' && Number(existing.id) === Number(ctx.user.id)) {
+      return validationError(request, { status: ['You cannot suspend your own account.'] })
+    }
+    updates.push('status = ?'); bindings.push(String(payload.status))
+  }
+  if (payload.password !== undefined && String(payload.password).length > 0) {
+    if (String(payload.password).length < 12) return validationError(request, { password: ['Use at least 12 characters.'] })
+    updates.push('password = ?'); bindings.push(await hashPassword(env, String(payload.password)))
+  }
+  if (!updates.length) return validationError(request, { staff: ['Nothing to update.'] })
+  updates.push('updated_at = ?'); bindings.push(new Date().toISOString()); bindings.push(existing.id)
+  const updated: any = await env.DB.prepare(`UPDATE users SET ${updates.join(', ')} WHERE id = ? RETURNING id, name, email, phone, staff_code, status, role_id, branch_id, updated_at`)
+    .bind(...bindings).first()
+  await audit(env, request, ctx.user.id, 'staff.updated', `Staff account ${existing.email} updated`, { staff_id: existing.id })
+  return json({ message: 'Staff account updated.', data: updated }, 200, request)
+}
+
+export async function updateRolePermissions(env: Env, request: Request, roleId: string): Promise<Response> {
+  const ctx = await adminContext(env, request, 'roles.manage')
+  if (ctx instanceof Response) return ctx
+  if (!(await authenticatedCsrfValid(request, ctx.session))) return json({ message: 'CSRF token mismatch.' }, 419, request)
+  const role: any = await env.DB.prepare('SELECT * FROM roles WHERE id = ?').bind(Number(roleId)).first()
+  if (!role) return json({ message: 'Role not found.' }, 404, request)
+  if (role.slug === 'customer') return validationError(request, { role: ['Customer permissions are fixed.'] })
+  const payload = await body(request)
+  if (!Array.isArray(payload.permissions)) return validationError(request, { permissions: ['Provide a permissions array.'] })
+  const ids: number[] = []
+  for (const value of payload.permissions) {
+    if (typeof value === 'number' || /^\d+$/.test(String(value))) {
+      const row: any = await env.DB.prepare('SELECT id FROM permissions WHERE id = ?').bind(Number(value)).first()
+      if (!row) return validationError(request, { permissions: [`Unknown permission ${value}.`] })
+      ids.push(Number(row.id))
+    } else {
+      const row: any = await env.DB.prepare('SELECT id FROM permissions WHERE slug = ?').bind(String(value)).first()
+      if (!row) return validationError(request, { permissions: [`Unknown permission ${value}.`] })
+      ids.push(Number(row.id))
+    }
+  }
+  await env.DB.prepare('DELETE FROM permission_role WHERE role_id = ?').bind(role.id).run()
+  for (const permissionId of [...new Set(ids)]) {
+    await env.DB.prepare('INSERT OR IGNORE INTO permission_role (permission_id, role_id) VALUES (?, ?)').bind(permissionId, role.id).run()
+  }
+  await audit(env, request, ctx.user.id, 'role.permissions_updated', `Permissions updated for ${role.name}`, { role: role.slug, permissions: ids.length })
+  return json({ message: 'Role permissions updated.', data: { role_id: role.id, permissions: [...new Set(ids)] } }, 200, request)
+}
+
+export async function storeBranch(env: Env, request: Request): Promise<Response> {
+  const ctx = await adminContext(env, request, 'settings.manage')
+  if (ctx instanceof Response) return ctx
+  if (!(await authenticatedCsrfValid(request, ctx.session))) return json({ message: 'CSRF token mismatch.' }, 419, request)
+  const payload = await body(request)
+  const errors: Record<string, string[]> = {}
+  if (!payload.name || String(payload.name).trim().length < 2) errors.name = ['Enter the branch name.']
+  if (!payload.code || String(payload.code).trim().length < 2) errors.code = ['Enter the branch code.']
+  if (Object.keys(errors).length) return validationError(request, errors)
+  const duplicate: any = await env.DB.prepare('SELECT id FROM branches WHERE code = ?').bind(String(payload.code).trim()).first()
+  if (duplicate) return validationError(request, { code: ['That branch code is already in use.'] })
+  const now = new Date().toISOString()
+  const branch = await env.DB.prepare(`
+    INSERT INTO branches (name, code, address, phone, is_active, created_at, updated_at)
+    VALUES (?, ?, ?, ?, 1, ?, ?) RETURNING *
+  `).bind(String(payload.name).trim().slice(0, 100), String(payload.code).trim().slice(0, 20),
+    payload.address ? String(payload.address).slice(0, 255) : null, payload.phone ? String(payload.phone).slice(0, 30) : null, now, now).first()
+  await audit(env, request, ctx.user.id, 'branch.created', `Branch ${payload.name} created`, { code: payload.code })
+  return json({ data: branch }, 201, request)
+}
+
+export async function updateBranch(env: Env, request: Request, id: string): Promise<Response> {
+  const ctx = await adminContext(env, request, 'settings.manage')
+  if (ctx instanceof Response) return ctx
+  if (!(await authenticatedCsrfValid(request, ctx.session))) return json({ message: 'CSRF token mismatch.' }, 419, request)
+  const existing: any = await env.DB.prepare('SELECT * FROM branches WHERE id = ?').bind(Number(id)).first()
+  if (!existing) return json({ message: 'Branch not found.' }, 404, request)
+  const payload = await body(request)
+  const updates: string[] = []
+  const bindings: any[] = []
+  if (payload.name !== undefined) { updates.push('name = ?'); bindings.push(String(payload.name).trim().slice(0, 100)) }
+  if (payload.address !== undefined) { updates.push('address = ?'); bindings.push(payload.address ? String(payload.address).slice(0, 255) : null) }
+  if (payload.phone !== undefined) { updates.push('phone = ?'); bindings.push(payload.phone ? String(payload.phone).slice(0, 30) : null) }
+  if (payload.is_active !== undefined) { updates.push('is_active = ?'); bindings.push(payload.is_active ? 1 : 0) }
+  if (!updates.length) return validationError(request, { branch: ['Nothing to update.'] })
+  updates.push('updated_at = ?'); bindings.push(new Date().toISOString()); bindings.push(existing.id)
+  const branch = await env.DB.prepare(`UPDATE branches SET ${updates.join(', ')} WHERE id = ? RETURNING *`).bind(...bindings).first()
+  await audit(env, request, ctx.user.id, 'branch.updated', `Branch ${existing.name} updated`, { branch_id: existing.id })
+  return json({ data: branch }, 200, request)
 }

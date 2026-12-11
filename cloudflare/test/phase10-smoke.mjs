@@ -40,6 +40,7 @@ async function csrf(jar) {
 }
 
 const suffix = `${Date.now()}`
+const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64')
 const customer = new Jar()
 let token = await csrf(customer)
 const registered = await call('/api/auth/register', {
@@ -59,6 +60,47 @@ assert.equal(dashboardAlias.body.data.account.account_number.startsWith('SBX'), 
 const currentUser = await call('/api/user', { jar: customer })
 assert.equal(currentUser.status, 200)
 assert.equal(currentUser.body.user.email, `phase10-smoke-${suffix}@example.ng`)
+
+let onboardingToken = customer.get('XSRF-TOKEN')
+const address = await call('/api/customer/addresses', {
+  method: 'POST', jar: customer, csrf: onboardingToken,
+  body: { type: 'residential', line1: '1 Phase Ten Street', city: 'Lagos', state: 'Lagos', is_primary: true },
+})
+assert.equal(address.status, 201, JSON.stringify(address.body))
+const updatedAddress = await call(`/api/customer/addresses/${address.body.data.id}`, {
+  method: 'PUT', jar: customer, csrf: onboardingToken, body: { line2: 'Phase Ten Estate' },
+})
+assert.equal(updatedAddress.status, 200, JSON.stringify(updatedAddress.body))
+const business = await call('/api/customer/businesses', {
+  method: 'POST', jar: customer, csrf: onboardingToken,
+  body: { name: 'Phase Ten Ventures', sector: 'Retail', monthly_revenue: 250000, years_operating: 3, employees: 4 },
+})
+assert.equal(business.status, 201, JSON.stringify(business.body))
+const guarantor = await call('/api/customer/guarantors', {
+  method: 'POST', jar: customer, csrf: onboardingToken,
+  body: { full_name: 'Phase Guarantor', phone: '08030000009', relationship: 'Sibling', id_type: 'nin', id_last4: '1234', consent: true },
+})
+assert.equal(guarantor.status, 201, JSON.stringify(guarantor.body))
+const guarantorNoConsent = await call('/api/customer/guarantors', {
+  method: 'POST', jar: customer, csrf: onboardingToken,
+  body: { full_name: 'No Consent', phone: '08030000008', relationship: 'Friend' },
+})
+assert.equal(guarantorNoConsent.status, 422)
+
+const selfieForm = new FormData()
+selfieForm.append('selfie', new Blob([png], { type: 'image/png' }), 'selfie.png')
+selfieForm.append('consent_biometric', 'true')
+const selfieResponse = await fetch(`${base}/api/customer/kyc/face`, {
+  method: 'POST', headers: { origin, cookie: customer.header(), 'x-xsrf-token': onboardingToken }, body: selfieForm,
+})
+customer.absorb(selfieResponse.headers)
+const selfie = { status: selfieResponse.status, body: await selfieResponse.json() }
+assert.equal(selfie.status, 202, JSON.stringify(selfie))
+assert.equal(selfie.body.data.liveness_status, 'pending')
+const onboardingProfile = await call('/api/customer/profile', { jar: customer })
+assert.equal(onboardingProfile.body.data.addresses.length, 1)
+assert.equal(onboardingProfile.body.data.addresses[0].line2, 'Phase Ten Estate')
+assert.ok(onboardingProfile.body.data.kyc_record.face_captured_at)
 
 const welcome = await call('/api/notifications', { jar: customer })
 assert.equal(welcome.status, 200, JSON.stringify(welcome.body))
@@ -108,8 +150,8 @@ assert.equal(JSON.stringify(upload.body).includes('customers/'), false)
 
 const documents = await call('/api/customer/documents', { jar: customer })
 assert.equal(documents.status, 200)
-assert.equal(documents.body.data.length, 1)
-const documentId = documents.body.data[0].id
+assert.equal(documents.body.data.length, 2)
+const documentId = documents.body.data.find((row) => row.type === 'identity').id
 
 const download = await fetch(`${base}/api/customer/documents/${documentId}/download`, { headers: { origin, cookie: customer.header() } })
 assert.equal(download.status, 200)
@@ -164,7 +206,6 @@ assert.equal(summaryDownload.status, 200)
 const summaryCsv = await summaryDownload.text()
 assert.ok(summaryCsv.includes(goal.body.data.reference))
 
-const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64')
 const imageForm = new FormData()
 imageForm.append('image', new Blob([png], { type: 'image/png' }), 'goal.png')
 imageForm.append('caption', 'Phase 10 goal image')
@@ -231,5 +272,6 @@ console.log(JSON.stringify({
   notifications: { welcome: true, mark_read: true, read_all: true, deposit_alert: true },
   savings: { update: true, summary_csv: true, image_round_trip: true },
   support: { complaint: complaint.body.data.reference, status: resolvedComplaint.body.data.status },
+  onboarding: { address: updatedAddress.body.data.id, business: business.body.data.id, guarantor: guarantor.body.data.id, selfie: selfie.body.data.document.id },
   reconciliation: { checked: reconciliation.body.data.checked, balanced: reconciliation.body.data.balanced, trial_balanced: reconciliation.body.data.trial_balanced },
 }, null, 2))
