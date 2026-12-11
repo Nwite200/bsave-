@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminAjoController;
 use App\Http\Controllers\Admin\AdminAlatPayController;
+use App\Http\Controllers\Admin\AdminPayoutController;
 use App\Http\Controllers\Admin\AdminVipInvestmentController;
 use App\Http\Controllers\Admin\AdminDailySavingsController;
 use App\Http\Controllers\Admin\AdminApplicationController;
@@ -34,6 +35,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerLoanController;
 use App\Http\Controllers\IdentityVerificationController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PayoutController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\SandboxBankingController;
 use App\Http\Controllers\SavingsGoalController;
@@ -167,6 +169,17 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::get('/daily-savings', [DailySavingsController::class, 'summary']);
 
+        // Wema Merchant Payout withdrawals. Live calls are gated by WEMA_PAYOUT_VERIFIED.
+        Route::prefix('payouts')->group(function () {
+            Route::get('/config', [PayoutController::class, 'config']);
+            Route::get('/banks', [PayoutController::class, 'banks']);
+            Route::post('/name-enquiry', [PayoutController::class, 'nameEnquiry'])->middleware('throttle:30,1');
+            Route::get('/', [PayoutController::class, 'index']);
+            Route::post('/', [PayoutController::class, 'store'])->middleware('throttle:10,1');
+            Route::get('/{payout}', [PayoutController::class, 'show']);
+            Route::post('/{payout}/refresh', [PayoutController::class, 'refresh'])->middleware('throttle:10,1');
+        });
+
         // ALATPay dedicated Wema account (static wallet) funding.
         Route::prefix('alatpay')->group(function () {
             Route::get('/', [AlatPayController::class, 'show']);
@@ -272,6 +285,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/banking/accounts', [AdminBankingController::class, 'accounts'])->middleware('permission:reports.view');
         Route::get('/banking/transactions', [AdminBankingController::class, 'transactions'])->middleware('permission:reports.view');
         Route::get('/banking/trial-balance', [AdminBankingController::class, 'trialBalance'])->middleware('permission:reports.view');
+
+        Route::get('/payouts', [AdminPayoutController::class, 'index'])->middleware('permission:reports.view');
+        Route::get('/payouts/{payout}', [AdminPayoutController::class, 'show'])->middleware('permission:reports.view');
+        Route::post('/payouts/{payout}/reconcile', [AdminPayoutController::class, 'reconcile'])->middleware('permission:reports.view');
 
         Route::get('/alatpay', [AdminAlatPayController::class, 'index'])->middleware('permission:reports.view');
         Route::post('/alatpay/sync', [AdminAlatPayController::class, 'syncAll'])->middleware('permission:reports.view');

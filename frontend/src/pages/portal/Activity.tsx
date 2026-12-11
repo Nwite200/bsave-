@@ -30,6 +30,7 @@ const labels: Record<string, string> = {
   transfer_out: 'Transfer sent', savings_in: 'Savings funding', savings_out: 'Savings withdrawal',
   loan_repayment: 'Loan repayment', bill_payment: 'Bill payment',
   vip_investment: 'VIP Investment', vip_return: 'VIP monthly return', vip_principal: 'VIP principal returned',
+  payout_reversal: 'Withdrawal returned',
 }
 
 export function ActivityPage() {

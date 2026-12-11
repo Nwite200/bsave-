@@ -802,3 +802,57 @@ export interface AlatPayOverview {
     can_create: boolean
   }
 }
+
+export interface PayoutConfig {
+  enabled: boolean
+  provider: string
+  environment: string
+  verified: boolean
+  mock: boolean
+  currency: string
+  min_amount: string
+  max_amount: string
+  fee: string
+}
+
+export interface PayoutEvent {
+  event: string
+  from_status?: string | null
+  to_status?: string | null
+  message?: string | null
+  created_at?: string | null
+}
+
+export interface PayoutRequest {
+  id: number
+  reference: string
+  type: string
+  status: 'pending' | 'processing' | 'successful' | 'failed' | 'unknown' | 'reversed'
+  amount: string
+  fee: string
+  bank_code: string
+  bank_name: string
+  account_number: string
+  account_name: string
+  narration?: string | null
+  provider: string
+  provider_reference?: string | null
+  provider_status?: string | null
+  provider_message?: string | null
+  attempts: number
+  created_at?: string | null
+  submitted_at?: string | null
+  completed_at?: string | null
+  reversed_at?: string | null
+  can_reconcile: boolean
+  events: PayoutEvent[]
+  customer?: {
+    id: number
+    reference: string
+    full_name: string
+    phone?: string | null
+    email?: string | null
+  } | null
+  request_payload?: Record<string, unknown> | null
+  response_payload?: Record<string, unknown> | null
+}

@@ -23,6 +23,7 @@ const tabs = [
 const titles: Array<[RegExp, string, string]> = [
   [/^\/portal\/money/, 'Money', '/portal'],
   [/^\/portal\/fund/, 'Add money', '/portal'],
+  [/^\/portal\/payouts/, 'Withdraw', '/portal'],
   [/^\/portal\/invest/, 'VIP Investment', '/portal'],
   [/^\/portal\/activity/, 'Transaction history', '/portal'],
   [/^\/portal\/bills/, 'Bills & top-ups', '/portal'],

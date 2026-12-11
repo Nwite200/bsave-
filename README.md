@@ -39,6 +39,10 @@ Build the three frontends independently with `npm run build:website`, `npm run b
 
 ## Banking partner
 
+**Collections:** ALATPay (Wema Bank) provides each customer with a dedicated static Wema account for bank-transfer funding.
+
+**Payouts:** Wema Merchant Payout integration is implemented with a ledger reservation, state machine, reconciliation, admin audit trail and customer withdrawal flow. Live transfers are disabled until the official Wema payout schema and production access are verified; a local simulator is available for testing. See **[docs/WEMA_PAYOUTS.md](docs/WEMA_PAYOUTS.md)**.
+
 ALATPay (Wema Bank) provides each customer with a dedicated static Wema account for bank-transfer funding. ALATPay confirms collections; Budget Save credits the internal wallet ledger. Outbound transfers remain sandbox/manual until the ALATPay payout API is connected.
 
 See **[docs/ALATPAY_INTEGRATION.md](docs/ALATPAY_INTEGRATION.md)** for setup, webhook, reconciliation and security notes.

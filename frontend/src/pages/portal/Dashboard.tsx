@@ -19,7 +19,7 @@ import { useToast } from '../../context/ToastContext'
 const actions = [
   { label: 'Add money', icon: Plus, to: '/portal/fund', tone: 'bg-[#e8f2ec] text-[#087a45]' },
   { label: 'Send', icon: Send, to: '/portal/money?action=send', tone: 'bg-[#e9f0ff] text-[#2f6fed]' },
-  { label: 'Withdraw', icon: Banknote, to: '/portal/money?action=withdraw', tone: 'bg-[#fbf3dc] text-[#9a6f00]' },
+  { label: 'Withdraw', icon: Banknote, to: '/portal/payouts', tone: 'bg-[#fbf3dc] text-[#9a6f00]' },
   { label: 'Save', icon: PiggyBank, to: '/portal/savings', tone: 'bg-[#f1ecff] text-[#6c4bd8]' },
   { label: 'Invest', icon: Gem, to: '/portal/invest', tone: 'bg-gold-soft text-[#9a6f00]' },
   { label: 'Repay', icon: ReceiptText, to: '/portal/money?action=repay', tone: 'bg-[#e6f6f3] text-[#067a63]' },

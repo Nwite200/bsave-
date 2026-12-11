@@ -138,6 +138,11 @@ class Customer extends Model
         return $this->hasMany(AlatPayCollection::class)->latest('paid_at');
     }
 
+    public function payoutRequests()
+    {
+        return $this->hasMany(PayoutRequest::class)->latest();
+    }
+
     public function vipInvestmentPayouts()
     {
         return $this->hasManyThrough(

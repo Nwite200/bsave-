@@ -7,6 +7,7 @@ import { StaffLoginPage } from '../pages/auth/StaffLogin'
 import { AdminDashboardPage } from '../pages/admin/AdminDashboard'
 import { AdminBankingPage } from '../pages/admin/Banking'
 import { AdminAlatPayPage } from '../pages/admin/AlatPay'
+import { AdminPayoutsPage } from '../pages/admin/Payouts'
 import { AdminInvestmentsPage } from '../pages/admin/Investments'
 import { AdminApplicationDetailPage, AdminApplicationsPage } from '../pages/admin/Applications'
 import { AdminKycDetailPage, AdminKycPage } from '../pages/admin/Kyc'
@@ -55,6 +56,7 @@ export function PortalApp() {
         <Route path="insurance" element={<AdminInsurancePage />} />
         <Route path="banking" element={<AdminBankingPage />} />
         <Route path="alatpay" element={<AdminAlatPayPage />} />
+        <Route path="payouts" element={<AdminPayoutsPage />} />
         <Route path="investments" element={<AdminInvestmentsPage />} />
         <Route path="reports" element={<AdminReportsPage />} />
         <Route path="communications" element={<AdminCommunicationsPage />} />

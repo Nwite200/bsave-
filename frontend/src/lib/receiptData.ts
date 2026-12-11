@@ -53,6 +53,7 @@ const transactionTitles: Record<string, string> = {
   vip_investment: 'VIP Investment',
   vip_return: 'VIP monthly return',
   vip_principal: 'VIP principal returned',
+  payout_reversal: 'Withdrawal returned',
 }
 
 export function transactionReceipt(transaction: SandboxTransaction): ReceiptData {

@@ -25,6 +25,7 @@ import { AjoPage } from '../pages/portal/Ajo'
 import { DailySavingsPage } from '../pages/portal/DailySavings'
 import { InvestmentDetailPage, InvestmentsPage } from '../pages/portal/Investments'
 import { FundWalletPage } from '../pages/portal/FundWallet'
+import { PayoutsPage } from '../pages/portal/Payouts'
 
 function AppEntry() {
   const { user, loading } = useAuth()
@@ -49,6 +50,7 @@ export function CustomerApp() {
           <Route index element={<PortalDashboard />} />
           <Route path="money" element={<MoneyPage />} />
           <Route path="fund" element={<FundWalletPage />} />
+          <Route path="payouts" element={<PayoutsPage />} />
           <Route path="activity" element={<ActivityPage />} />
           <Route path="bills" element={<BillsPage />} />
           <Route path="cards" element={<CardsPage />} />
