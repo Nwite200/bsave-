@@ -783,3 +783,214 @@ export async function collectionsOverdue(env: Env, request: Request): Promise<Re
 export async function collectionsUpcoming(env: Env, request: Request): Promise<Response> {
   return scheduleRows(env, request, false)
 }
+
+export async function settings(env: Env, request: Request): Promise<Response> {
+  const ctx = await adminContext(env, request, 'settings.view')
+  if (ctx instanceof Response) return ctx
+  const rows = await env.DB.prepare('SELECT * FROM system_settings ORDER BY group_name, key').all()
+  const groups: Record<string, any[]> = {}
+  for (const row of rows.results ?? []) {
+    const group = String((row as any).group_name ?? 'general')
+    groups[group] ??= []
+    groups[group].push({
+      key: (row as any).key, value: (row as any).value, type: (row as any).type,
+      label: (row as any).label, description: (row as any).description,
+      is_public: Boolean((row as any).is_public), updated_at: (row as any).updated_at,
+    })
+  }
+  return json({ data: { groups, settings: rows.results ?? [] } }, 200, request)
+}
+
+export async function updateSettings(env: Env, request: Request): Promise<Response> {
+  const ctx = await adminContext(env, request, 'settings.manage')
+  if (ctx instanceof Response) return ctx
+  if (!(await authenticatedCsrfValid(request, ctx.session))) return json({ message: 'CSRF token mismatch.' }, 419, request)
+  const payload = await body(request)
+  const incoming = Array.isArray(payload.settings)
+    ? payload.settings
+    : Object.entries(payload.settings ?? payload).map(([key, value]) => ({ key, value }))
+  if (!Array.isArray(incoming) || incoming.length === 0) return validationError(request, { settings: ['Provide at least one setting.'] })
+  const now = new Date().toISOString()
+  let updated = 0
+  for (const item of incoming) {
+    const key = String(item.key ?? '')
+    if (!key) continue
+    if (key === 'live_lending_enabled' && ['1', 'true', 'yes'].includes(String(item.value).toLowerCase())) {
+      return validationError(request, { live_lending_enabled: ['Live lending cannot be enabled from the API. Use the controlled deployment process.'] })
+    }
+    if (key === 'regulatory_status' && ['approved', 'live'].includes(String(item.value).toLowerCase())) {
+      return validationError(request, { regulatory_status: ['Regulatory status cannot be changed from the API.'] })
+    }
+    const existing: any = await env.DB.prepare('SELECT key FROM system_settings WHERE key = ?').bind(key).first()
+    if (!existing) continue
+    await env.DB.prepare('UPDATE system_settings SET value = ?, updated_by = ?, updated_at = ? WHERE key = ?')
+      .bind(item.value === null || item.value === undefined ? null : String(item.value), ctx.user.id, now, key).run()
+    updated++
+  }
+  await audit(env, request, ctx.user.id, 'settings.updated', `${updated} settings updated`, { keys: incoming.map((item: any) => item.key) })
+  return json({ message: `${updated} settings updated.`, data: { updated } }, 200, request)
+}
+
+export async function products(env: Env, request: Request): Promise<Response> {
+  const ctx = await adminContext(env, request, 'products.view')
+  if (ctx instanceof Response) return ctx
+  const rows = await env.DB.prepare('SELECT * FROM loan_products ORDER BY id').all()
+  return json({ data: rows.results ?? [] }, 200, request)
+}
+
+function productPayload(payload: Record<string, any>, existing?: any): Record<string, any> {
+  const value = (key: string, fallback: any) => payload[key] === undefined ? fallback : payload[key]
+  const name = String(value('name', existing?.name ?? '')).trim()
+  const slug = String(value('slug', existing?.slug ?? name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''))).trim()
+  const category = String(value('category', existing?.category ?? 'personal')).trim()
+  const minAmount = Number(value('min_amount', existing?.min_amount ?? 10000))
+  const maxAmount = Number(value('max_amount', existing?.max_amount ?? 500000))
+  const minMonths = Number(value('min_duration_months', existing?.min_duration_months ?? 1))
+  const maxMonths = Number(value('max_duration_months', existing?.max_duration_months ?? 12))
+  const monthlyRate = Number(value('monthly_interest_rate', existing?.monthly_interest_rate ?? 0.06))
+  const insuranceRate = Number(value('insurance_rate', existing?.insurance_rate ?? 0.05))
+  const annualRate = Number(value('annual_charge_rate', existing?.annual_charge_rate ?? 0.05))
+  const depositRate = Number(value('security_deposit_rate', existing?.security_deposit_rate ?? 0.1))
+  const errors: Record<string, string[]> = {}
+  if (name.length < 2) errors.name = ['Enter a product name.']
+  if (!/^[a-z0-9-]{2,80}$/.test(slug)) errors.slug = ['Use a lowercase slug.']
+  if (!category) errors.category = ['Choose a category.']
+  if (!Number.isFinite(minAmount) || minAmount <= 0) errors.min_amount = ['Enter a valid minimum.']
+  if (!Number.isFinite(maxAmount) || maxAmount < minAmount) errors.max_amount = ['Maximum must be at least the minimum.']
+  if (!Number.isInteger(minMonths) || minMonths < 1) errors.min_duration_months = ['Enter a valid minimum duration.']
+  if (!Number.isInteger(maxMonths) || maxMonths < minMonths || maxMonths > 60) errors.max_duration_months = ['Enter a valid maximum duration.']
+  for (const [key, rate] of Object.entries({ monthly_interest_rate: monthlyRate, insurance_rate: insuranceRate, annual_charge_rate: annualRate, security_deposit_rate: depositRate })) {
+    if (!Number.isFinite(rate) || rate < 0 || rate > 1) errors[key] = ['Enter a rate between 0 and 1.']
+  }
+  if (Object.keys(errors).length) throw Object.assign(new Error('validation'), { errors })
+  return {
+    name, slug, category, description: String(value('description', existing?.description ?? '')).slice(0, 2000),
+    min_amount: toNaira(Math.round(minAmount * 100)), max_amount: toNaira(Math.round(maxAmount * 100)),
+    min_duration_months: minMonths, max_duration_months: maxMonths,
+    monthly_interest_rate: monthlyRate, insurance_rate: insuranceRate, annual_charge_rate: annualRate,
+    security_deposit_rate: depositRate, is_active: payload.is_active === undefined ? (existing?.is_active ?? 1) : (payload.is_active ? 1 : 0),
+  }
+}
+
+export async function storeProduct(env: Env, request: Request): Promise<Response> {
+  const ctx = await adminContext(env, request, 'products.manage')
+  if (ctx instanceof Response) return ctx
+  if (!(await authenticatedCsrfValid(request, ctx.session))) return json({ message: 'CSRF token mismatch.' }, 419, request)
+  const payload = await body(request)
+  let data: Record<string, any>
+  try { data = productPayload(payload) } catch (error: any) { return validationError(request, error.errors ?? { product: [error.message] }) }
+  const duplicate: any = await env.DB.prepare('SELECT id FROM loan_products WHERE slug = ?').bind(data.slug).first()
+  if (duplicate) return validationError(request, { slug: ['That slug is already in use.'] })
+  const now = new Date().toISOString()
+  const row = await env.DB.prepare(`
+    INSERT INTO loan_products (name, slug, category, description, min_amount, max_amount, min_duration_months, max_duration_months,
+      monthly_interest_rate, insurance_rate, annual_charge_rate, security_deposit_rate, repayment_frequency, requires_guarantor, is_active, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'monthly', 0, ?, ?, ?) RETURNING *
+  `).bind(
+    data.name, data.slug, data.category, data.description, data.min_amount, data.max_amount, data.min_duration_months,
+    data.max_duration_months, data.monthly_interest_rate, data.insurance_rate, data.annual_charge_rate, data.security_deposit_rate,
+    data.is_active, now, now,
+  ).first()
+  await audit(env, request, ctx.user.id, 'product.created', `Loan product ${data.name} created`, { slug: data.slug })
+  return json({ message: 'Product created.', data: row }, 201, request)
+}
+
+export async function updateProduct(env: Env, request: Request, id: string): Promise<Response> {
+  const ctx = await adminContext(env, request, 'products.manage')
+  if (ctx instanceof Response) return ctx
+  if (!(await authenticatedCsrfValid(request, ctx.session))) return json({ message: 'CSRF token mismatch.' }, 419, request)
+  const existing: any = await env.DB.prepare('SELECT * FROM loan_products WHERE id = ?').bind(Number(id)).first()
+  if (!existing) return json({ message: 'Product not found.' }, 404, request)
+  const payload = await body(request)
+  let data: Record<string, any>
+  try { data = productPayload(payload, existing) } catch (error: any) { return validationError(request, error.errors ?? { product: [error.message] }) }
+  const duplicate: any = await env.DB.prepare('SELECT id FROM loan_products WHERE slug = ? AND id != ?').bind(data.slug, existing.id).first()
+  if (duplicate) return validationError(request, { slug: ['That slug is already in use.'] })
+  const now = new Date().toISOString()
+  const row = await env.DB.prepare(`
+    UPDATE loan_products SET name = ?, slug = ?, category = ?, description = ?, min_amount = ?, max_amount = ?,
+      min_duration_months = ?, max_duration_months = ?, monthly_interest_rate = ?, insurance_rate = ?,
+      annual_charge_rate = ?, security_deposit_rate = ?, is_active = ?, updated_at = ? WHERE id = ? RETURNING *
+  `).bind(
+    data.name, data.slug, data.category, data.description, data.min_amount, data.max_amount, data.min_duration_months,
+    data.max_duration_months, data.monthly_interest_rate, data.insurance_rate, data.annual_charge_rate,
+    data.security_deposit_rate, data.is_active, now, existing.id,
+  ).first()
+  await audit(env, request, ctx.user.id, 'product.updated', `Loan product ${data.name} updated`, { slug: data.slug })
+  return json({ message: 'Product updated.', data: row }, 200, request)
+}
+
+export async function toggleProduct(env: Env, request: Request, id: string): Promise<Response> {
+  const ctx = await adminContext(env, request, 'products.manage')
+  if (ctx instanceof Response) return ctx
+  if (!(await authenticatedCsrfValid(request, ctx.session))) return json({ message: 'CSRF token mismatch.' }, 419, request)
+  const existing: any = await env.DB.prepare('SELECT * FROM loan_products WHERE id = ?').bind(Number(id)).first()
+  if (!existing) return json({ message: 'Product not found.' }, 404, request)
+  const now = new Date().toISOString()
+  const row = await env.DB.prepare('UPDATE loan_products SET is_active = ?, updated_at = ? WHERE id = ? RETURNING *')
+    .bind(existing.is_active ? 0 : 1, now, existing.id).first()
+  await audit(env, request, ctx.user.id, 'product.toggled', `Loan product ${existing.name} toggled`, { slug: existing.slug })
+  return json({ message: 'Product status updated.', data: row }, 200, request)
+}
+
+export async function collectionsReport(env: Env, request: Request): Promise<Response> {
+  const ctx = await adminContext(env, request, 'reports.view')
+  if (ctx instanceof Response) return ctx
+  const url = new URL(request.url)
+  const now = new Date()
+  const from = url.searchParams.get('date_from') ?? `${now.toISOString().slice(0, 7)}-01`
+  const to = url.searchParams.get('date_to') ?? now.toISOString().slice(0, 10)
+  const schedules: any = await env.DB.prepare(`SELECT COUNT(*) AS count, COALESCE(SUM(total_due),0) AS due,
+      COALESCE(SUM(amount_paid),0) AS collected, COALESCE(SUM(CASE WHEN status = 'overdue' THEN total_due ELSE 0 END),0) AS overdue
+    FROM loan_schedules WHERE due_date >= ? AND due_date <= ?`).bind(from, to).first()
+  const payments: any = await env.DB.prepare(`SELECT COUNT(*) AS count FROM payment_records WHERE status = 'confirmed' AND paid_at >= ? AND paid_at <= ?`)
+    .bind(`${from}T00:00:00.000Z`, `${to}T23:59:59.999Z`).first()
+  const channels = await env.DB.prepare(`SELECT method, COUNT(*) AS count, COALESCE(SUM(amount),0) AS amount
+    FROM payment_records WHERE status = 'confirmed' AND paid_at >= ? AND paid_at <= ? GROUP BY method`)
+    .bind(`${from}T00:00:00.000Z`, `${to}T23:59:59.999Z`).all()
+  const daily = await env.DB.prepare(`SELECT due_date, COALESCE(SUM(total_due),0) AS due, COALESCE(SUM(amount_paid),0) AS collected
+    FROM loan_schedules WHERE due_date >= ? AND due_date <= ? GROUP BY due_date ORDER BY due_date`).bind(from, to).all()
+  const due = storedKobo(schedules?.due)
+  const collected = storedKobo(schedules?.collected)
+  return json({
+    period: { from, to },
+    summary: {
+      due: toNaira(due), collected: toNaira(collected),
+      collection_rate: due > 0 ? Number(((collected / due) * 100).toFixed(1)) : 0,
+      overdue: toNaira(storedKobo(schedules?.overdue)),
+      payments_recorded: Number(payments?.count ?? 0),
+    },
+    by_channel: (channels.results ?? []).map((row: any) => ({ method: row.method, count: Number(row.count), amount: decimal(row.amount) })),
+    daily: (daily.results ?? []).map((row: any) => ({ due_date: row.due_date, due: decimal(row.due), collected: decimal(row.collected) })),
+  }, 200, request)
+}
+
+export async function securityDeposits(env: Env, request: Request): Promise<Response> {
+  const ctx = await adminContext(env, request, 'deposits.manage')
+  if (ctx instanceof Response) return ctx
+  const rows = await env.DB.prepare(`
+    SELECT d.*, l.reference AS loan_reference, l.status AS loan_status, c.reference AS customer_reference,
+      TRIM(c.first_name || ' ' || c.last_name) AS customer_name
+    FROM security_deposits d LEFT JOIN loans l ON l.id = d.loan_id LEFT JOIN customers c ON c.id = d.customer_id
+    ORDER BY d.id DESC LIMIT 200
+  `).all()
+  return json({
+    data: (rows.results ?? []).map((row: any) => ({
+      ...row, amount_required: decimal(row.amount_required), amount_collected: decimal(row.amount_collected),
+    })),
+  }, 200, request)
+}
+
+export async function insurance(env: Env, request: Request): Promise<Response> {
+  const ctx = await adminContext(env, request, 'insurance.view')
+  if (ctx instanceof Response) return ctx
+  const rows = await env.DB.prepare(`
+    SELECT i.*, l.reference AS loan_reference, c.reference AS customer_reference,
+      TRIM(c.first_name || ' ' || c.last_name) AS customer_name
+    FROM insurance_records i LEFT JOIN loans l ON l.id = i.loan_id LEFT JOIN customers c ON c.id = i.customer_id
+    ORDER BY i.id DESC LIMIT 200
+  `).all()
+  return json({
+    data: (rows.results ?? []).map((row: any) => ({ ...row, premium_amount: decimal(row.premium_amount), cover_amount: decimal(row.cover_amount) })),
+  }, 200, request)
+}

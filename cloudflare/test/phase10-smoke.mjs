@@ -52,6 +52,10 @@ const registered = await call('/api/auth/register', {
 assert.equal(registered.status, 201, JSON.stringify(registered.body))
 const customerId = registered.body.user.customer.id
 
+const dashboardAlias = await call('/api/customer/dashboard', { jar: customer })
+assert.equal(dashboardAlias.status, 200, JSON.stringify(dashboardAlias.body))
+assert.equal(dashboardAlias.body.data.account.account_number.startsWith('SBX'), true)
+
 const currentUser = await call('/api/user', { jar: customer })
 assert.equal(currentUser.status, 200)
 assert.equal(currentUser.body.user.email, `phase10-smoke-${suffix}@example.ng`)
@@ -149,6 +153,48 @@ assert.equal(contribution.status, 201, JSON.stringify(contribution.body))
 assert.equal(contribution.body.data.goal.sandbox_balance, '1000.00')
 
 token = customer.get('XSRF-TOKEN')
+const updatedGoal = await call(`/api/customer/savings-goals/${goal.body.data.id}`, {
+  method: 'PUT', jar: customer, csrf: token,
+  body: { name: 'Phase 10 goal updated', target_amount: 6000 },
+})
+assert.equal(updatedGoal.status, 200, JSON.stringify(updatedGoal.body))
+assert.equal(updatedGoal.body.data.name, 'Phase 10 goal updated')
+const summaryDownload = await fetch(`${base}/api/customer/savings-goals/${goal.body.data.id}/summary`, { headers: { origin, cookie: customer.header() } })
+assert.equal(summaryDownload.status, 200)
+const summaryCsv = await summaryDownload.text()
+assert.ok(summaryCsv.includes(goal.body.data.reference))
+
+const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64')
+const imageForm = new FormData()
+imageForm.append('image', new Blob([png], { type: 'image/png' }), 'goal.png')
+imageForm.append('caption', 'Phase 10 goal image')
+const imageUploadResponse = await fetch(`${base}/api/customer/savings-goals/${goal.body.data.id}/images`, {
+  method: 'POST', headers: { origin, cookie: customer.header(), 'x-xsrf-token': token }, body: imageForm,
+})
+customer.absorb(imageUploadResponse.headers)
+const imageUpload = { status: imageUploadResponse.status, body: await imageUploadResponse.json() }
+assert.equal(imageUpload.status, 201, JSON.stringify(imageUpload))
+const goalWithImage = await call(`/api/customer/savings-goals/${goal.body.data.id}`, { jar: customer })
+assert.equal(goalWithImage.body.data.images.length, 1)
+const imageDownload = await fetch(`${base}/api/customer/savings-goals/${goal.body.data.id}/images/${imageUpload.body.data.id}`, { headers: { origin, cookie: customer.header() } })
+assert.equal(imageDownload.status, 200)
+assert.equal(imageDownload.headers.get('content-type'), 'image/png')
+const imageDelete = await call(`/api/customer/savings-goals/${goal.body.data.id}/images/${imageUpload.body.data.id}`, {
+  method: 'DELETE', jar: customer, csrf: token,
+})
+assert.equal(imageDelete.status, 200)
+
+token = customer.get('XSRF-TOKEN')
+const complaint = await call('/api/customer/complaints', {
+  method: 'POST', jar: customer, csrf: token,
+  body: { category: 'transaction', subject: 'Phase 10 complaint', description: 'This is a phase ten support complaint for testing.' },
+})
+assert.equal(complaint.status, 201, JSON.stringify(complaint.body))
+const complaintList = await call('/api/customer/complaints', { jar: customer })
+assert.equal(complaintList.status, 200)
+assert.equal(complaintList.body.data.total, 1)
+
+token = customer.get('XSRF-TOKEN')
 const application = await call('/api/customer/applications', {
   method: 'POST', jar: customer, csrf: token,
   body: { loan_product_id: 1, principal: 50000, duration_months: 3, purpose: 'Phase 10 cancellation' },
@@ -160,6 +206,17 @@ assert.equal(cancelled.status, 200, JSON.stringify(cancelled.body))
 assert.equal(cancelled.body.data.status, 'cancelled')
 
 // Reconciliation
+staffToken = admin.get('XSRF-TOKEN')
+const supportQueue = await call('/api/admin/support', { jar: admin })
+assert.equal(supportQueue.status, 200, JSON.stringify(supportQueue.body))
+assert.ok(supportQueue.body.data.data.some((row) => row.id === complaint.body.data.id))
+const resolvedComplaint = await call(`/api/admin/support/complaints/${complaint.body.data.id}`, {
+  method: 'PUT', jar: admin, csrf: staffToken,
+  body: { status: 'resolved', resolution: 'Resolved during the phase ten test.' },
+})
+assert.equal(resolvedComplaint.status, 200, JSON.stringify(resolvedComplaint.body))
+assert.equal(resolvedComplaint.body.data.status, 'resolved')
+
 const reconciliation = await call('/api/admin/reconciliation', { jar: admin })
 assert.equal(reconciliation.status, 200, JSON.stringify(reconciliation.body))
 assert.equal(reconciliation.body.data.balanced, true)
@@ -172,5 +229,7 @@ console.log(JSON.stringify({
   document: { id: documentId, status: reviewed.body.data.status, r2_round_trip: true, admin_download: true },
   compatibility: { user_alias: true, kyc_submit_alias: true, contributions_alias: true, cancel_alias: true },
   notifications: { welcome: true, mark_read: true, read_all: true, deposit_alert: true },
+  savings: { update: true, summary_csv: true, image_round_trip: true },
+  support: { complaint: complaint.body.data.reference, status: resolvedComplaint.body.data.status },
   reconciliation: { checked: reconciliation.body.data.checked, balanced: reconciliation.body.data.balanced, trial_balanced: reconciliation.body.data.trial_balanced },
 }, null, 2))

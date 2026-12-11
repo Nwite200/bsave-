@@ -223,6 +223,11 @@ table or route. They should not be invented.
 - collections summary, overdue and upcoming schedules, payment reporting
 - in-app notifications: welcome, deposit, transfer, withdrawal, bill, loan,
   KYC and deposit-refund alerts, with read and read-all controls
+- savings goal updates, CSV summaries and R2-backed goal images
+- customer complaints and admin support resolution
+- settings read/update with live-lending and regulatory-status guards
+- loan product create/update/toggle and public visibility
+- collections report, security-deposit and insurance listings
 - trial balance remains balanced
 
 ### Phase 9 — client compatibility (partial)
@@ -323,7 +328,15 @@ GET  /api/customer/loans/:id
 GET  /api/customer/loans/:id/settlement
 POST /api/customer/loans/:id/repay
 GET  /api/customer/payments
+GET  /api/customer/dashboard
 GET  /api/customer/daily-savings
+GET  /api/customer/complaints
+POST /api/customer/complaints
+PUT  /api/customer/savings-goals/:id
+GET  /api/customer/savings-goals/:id/summary
+POST /api/customer/savings-goals/:id/images
+GET  /api/customer/savings-goals/:id/images/:imageId
+DELETE /api/customer/savings-goals/:id/images/:imageId
 GET  /api/customer/cards
 POST /api/customer/cards
 POST /api/customer/cards/:id/details
@@ -383,6 +396,15 @@ POST /api/admin/alatpay/wallets/:id/sync
 GET  /api/admin/vip-investments
 POST /api/admin/vip-investments/:id/advance
 GET  /api/admin/reports/portfolio
+GET  /api/admin/reports/collections
+GET  /api/admin/security-deposits
+GET  /api/admin/insurance
+GET  /api/admin/settings
+PUT  /api/admin/settings
+GET  /api/admin/products
+POST /api/admin/products
+PUT  /api/admin/products/:id
+POST /api/admin/products/:id/toggle
 GET /api/admin/reports/trial-balance
 GET  /api/admin/audit-logs
 
@@ -458,6 +480,7 @@ ALATPAY_WEBHOOK_SECRET="$(cat /tmp/bsave-alatpay-webhook-secret)" \
 STAGING_TOKEN="$(cat /tmp/bsave-staging-token)" node cloudflare/test/phase7-smoke.mjs
 STAGING_TOKEN="$(cat /tmp/bsave-staging-token)" node cloudflare/test/phase8-smoke.mjs
 STAGING_TOKEN="$(cat /tmp/bsave-staging-token)" node cloudflare/test/phase8-finance-smoke.mjs
+STAGING_TOKEN="$(cat /tmp/bsave-staging-token)" node cloudflare/test/phase8-config-smoke.mjs
 STAGING_TOKEN="$(cat /tmp/bsave-staging-token)" node cloudflare/test/phase10-smoke.mjs
 
 # Full suite
