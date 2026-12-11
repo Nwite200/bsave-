@@ -123,11 +123,11 @@ These phases require substantial implementation and are **not** claimed as done:
 | 6 — ALATPay and Wema migration | **ALATPay verified in mock mode; Wema payouts implemented but gated off** |
 | 7 — VIP, Ajo, daily savings, bills, cards, dividends | **Customer features verified; dividends have no source table/route** |
 | 8 — Admin/staff portal API | **Core admin APIs verified** |
-| 9 — Website/portal/Android API cutover | Not started; apps still use Laravel |
-| 10 — Full data/document migration and reconciliation | Partial only |
-| 11 — Full auth, CSRF, rate limiting, Access, monitoring | Staging token only; no app auth/RBAC |
-| 12 — End-to-end platform tests | Ledger smoke only |
-| 13 — Production cutover | Not attempted |
+| 9 — Website/portal/Android API cutover | **Compatibility aliases and coverage report; traffic not switched** |
+| 10 — Full data/document migration and reconciliation | **R2 document flow + ledger reconciliation verified; existing files and real Laravel ledger still pending** |
+| 11 — Full auth, CSRF, rate limiting, Access, monitoring | **Custom session/CSRF/RBAC, rate limits and security headers; Access not configured** |
+| 12 — End-to-end platform tests | **Full staging E2E script passes** |
+| 13 — Production cutover | **Runbook and production template only; not executed** |
 
 ### Phase 3 — authentication and KYC (verified)
 
@@ -219,6 +219,55 @@ table or route. They should not be invented.
 - VIP monthly payout advance through 12 months, principal return and completion
 - portfolio report and worker audit log
 - trial balance remains balanced
+
+### Phase 9 — client compatibility (partial)
+
+- Added aliases used by the current clients: `/api/user`, `kyc/submit`,
+  `savings-goals/:id/contributions`, `applications/:id/cancel` and
+  `payments/:id/receipt`.
+- Added `cloudflare/inventory/coverage.md` with implemented and missing groups.
+- No production DNS, website, portal or Android traffic has been switched.
+
+### Phase 10 — documents and reconciliation (partial)
+
+- New KYC document uploads are stored in private R2 and served through
+  authenticated download routes; object paths are never returned.
+- Admin document review approves or rejects metadata.
+- `/api/admin/reconciliation` compares D1 wallet balances, savings goals and
+  loan schedules with the authoritative Durable Object ledger.
+- Demo opening balances are recorded in `ledger_openings` so a repeated
+  bootstrap cannot double-credit wallets or goals.
+- Existing Laravel KYC files still need migration, and the real Laravel bank
+  ledger still needs a formal reconciliation.
+
+### Phase 11 — security (partial)
+
+- Custom session cookies, CSRF double-submit checks, RBAC permissions,
+  login/registration rate limits, PIN verification and audit logging.
+- Password and transaction-PIN hashing use native WebCrypto PBKDF2-SHA256 in
+  staging, with bcrypt fallback for existing Laravel hashes. Legacy bcrypt
+  hashes are rehashed to PBKDF2 after a successful sign-in.
+- JSON and CORS responses now include `nosniff`, frame denial, referrer policy,
+  permissions policy and HSTS on HTTPS.
+- Cloudflare Access is still not configured because the current API token
+  cannot manage Zero Trust applications.
+- `/api/staging/*` endpoints are staging-only and must never be created in
+  production.
+
+### Phase 12 — end-to-end tests
+
+`cloudflare/scripts/run-staging-e2e.sh` runs the ledger, Phase 3, 4, 5, 6, 7, 8
+and 10 suites against staging. All suites currently pass.
+
+### Phase 13 — cutover preparation
+
+- `docs/CLOUDFLARE_CUTOVER_RUNBOOK.md` defines go/no-go gates, data migration,
+  DNS switch, rollback and post-cutover checks.
+- `cloudflare/wrangler.production.example.jsonc` is a template only.
+- No production Worker, DNS or secret has been changed.
+- First sign-in by a legacy bcrypt user still pays the bcrypt cost. Production
+  should use Workers Paid, or pre-rehash users before cutover, so the legacy
+  fallback cannot hit free-plan CPU limits.
 
 ### Worker endpoints currently exposed
 
@@ -398,6 +447,12 @@ ALATPAY_WEBHOOK_SECRET="$(cat /tmp/bsave-alatpay-webhook-secret)" \
   node cloudflare/test/phase6-smoke.mjs
 STAGING_TOKEN="$(cat /tmp/bsave-staging-token)" node cloudflare/test/phase7-smoke.mjs
 STAGING_TOKEN="$(cat /tmp/bsave-staging-token)" node cloudflare/test/phase8-smoke.mjs
+STAGING_TOKEN="$(cat /tmp/bsave-staging-token)" node cloudflare/test/phase10-smoke.mjs
+
+# Full suite
+STAGING_TOKEN="$(cat /tmp/bsave-staging-token)" \
+ALATPAY_WEBHOOK_SECRET="$(cat /tmp/bsave-alatpay-webhook-secret)" \
+  cloudflare/scripts/run-staging-e2e.sh
 ```
 
 The staging token is **not** in Git. Do not commit it.

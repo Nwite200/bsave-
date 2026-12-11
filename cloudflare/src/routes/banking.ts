@@ -1,7 +1,7 @@
-import bcrypt from 'bcryptjs'
 import type { Env } from '../http'
 import { clientIp, json, validationError } from '../http'
 import { authenticatedCsrfValid, findSession } from '../auth/session'
+import { hashPassword, verifyPassword } from '../auth/password'
 import { customerForUser, isCustomerUser, loadUser } from '../auth/users'
 import { LedgerError, ensureLedgerAccount, ledgerBalance, ledgerPost, ledgerTransfer } from '../banking/ledger'
 import { presentAccount, presentTransaction, reference, toKobo, toNaira } from '../banking/present'
@@ -83,7 +83,7 @@ function storedKobo(value: unknown): number {
 export async function verifyPin(env: Env, user: any, pin: unknown): Promise<boolean> {
   if (!user.transaction_pin_hash) return false
   if (typeof pin !== 'string' || !/^\d{4}$/.test(pin)) return false
-  return bcrypt.compare(pin, String(user.transaction_pin_hash))
+  return verifyPassword(env, pin, String(user.transaction_pin_hash))
 }
 
 export async function recordTransaction(env: Env, data: Record<string, any>): Promise<any> {
@@ -369,14 +369,14 @@ export async function setPin(env: Env, request: Request): Promise<Response> {
   if (ctx instanceof Response) return ctx
   if (!(await authenticatedCsrfValid(request, ctx.session))) return json({ message: 'CSRF token mismatch.' }, 419, request)
   const payload = await body(request)
-  if (typeof payload.current_password !== 'string' || !(await bcrypt.compare(payload.current_password, String(ctx.user.password)))) {
+  if (typeof payload.current_password !== 'string' || !(await verifyPassword(env, String(payload.current_password), String(ctx.user.password)))) {
     return validationError(request, { current_password: ['Your account password is incorrect.'] })
   }
   if (typeof payload.pin !== 'string' || !/^\d{4}$/.test(payload.pin)) return validationError(request, { pin: ['The transaction PIN must be exactly 4 digits.'] })
   if (payload.pin !== payload.pin_confirmation) return validationError(request, { pin: ['The PIN confirmation does not match.'] })
   if (['0000', '1111', '1234', '4321', '9999'].includes(payload.pin)) return validationError(request, { pin: ['Choose a less predictable transaction PIN.'] })
   await env.DB.prepare('UPDATE users SET transaction_pin_hash = ?, transaction_pin_set_at = ?, updated_at = ? WHERE id = ?')
-    .bind(await bcrypt.hash(payload.pin, 10), new Date().toISOString(), new Date().toISOString(), ctx.user.id).run()
+    .bind(await hashPassword(env, payload.pin), new Date().toISOString(), new Date().toISOString(), ctx.user.id).run()
   await audit(env, request, ctx.user.id, 'banking.pin_set', 'Transaction PIN set')
   return json({ message: 'Transaction PIN set.' }, 200, request)
 }

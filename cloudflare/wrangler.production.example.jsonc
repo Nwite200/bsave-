@@ -1,0 +1,52 @@
+// Production template only. Do NOT deploy until the cutover runbook is signed off.
+// Secrets are set with `wrangler secret put`; they are never stored in this file.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bsave-cloudflare-production",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-11",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "observability": { "enabled": true },
+  "vars": {
+    "ENVIRONMENT": "production",
+    "APP_NAME": "Budget S",
+    "ALATPAY_MODE": "disabled",
+    "ALATPAY_BANK_NAME": "Wema Bank",
+    "ALATPAY_BANK_CODE": "035",
+    "WEMA_PAYOUT_MODE": "disabled",
+    "WEMA_PAYOUT_VERIFIED": "false",
+    "WEMA_PAYOUT_ENVIRONMENT": "production",
+    "WEMA_PAYOUT_MIN_AMOUNT": "100.00",
+    "WEMA_PAYOUT_MAX_AMOUNT": "1000000.00",
+    "WEMA_PAYOUT_FEE": "0.00"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "REPLACE_WITH_PRODUCTION_D1_NAME",
+      "database_id": "REPLACE_WITH_PRODUCTION_D1_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "LEDGER", "class_name": "LedgerDO" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LedgerDO"] }],
+  "r2_buckets": [
+    { "binding": "DOCUMENTS", "bucket_name": "REPLACE_WITH_PRODUCTION_R2_BUCKET" }
+  ],
+  "queues": {
+    "producers": [{ "binding": "EVENTS", "queue": "REPLACE_WITH_PRODUCTION_QUEUE" }],
+    "consumers": [
+      {
+        "queue": "REPLACE_WITH_PRODUCTION_QUEUE",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 5,
+        "dead_letter_queue": "REPLACE_WITH_PRODUCTION_DLQ"
+      }
+    ]
+  },
+  "triggers": { "crons": ["*/5 * * * *"] }
+}

@@ -6,6 +6,7 @@ export interface Env {
   STAGING_TOKEN?: string
   KYC_FINGERPRINT_KEY?: string
   ENVIRONMENT?: string
+  AUTH_HASH_ALGO?: string
   ALATPAY_MODE?: string
   ALATPAY_BASE_URL?: string
   ALATPAY_BUSINESS_ID?: string
@@ -48,6 +49,12 @@ export function cors(request: Request): Headers {
   headers.set('access-control-allow-credentials', 'true')
   headers.set('access-control-allow-headers', 'content-type, x-staging-token, x-xsrf-token, x-requested-with')
   headers.set('access-control-allow-methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS')
+  headers.set('x-content-type-options', 'nosniff')
+  headers.set('x-frame-options', 'DENY')
+  headers.set('referrer-policy', 'no-referrer')
+  headers.set('permissions-policy', 'camera=(), microphone=(), geolocation=()')
+  headers.set('cross-origin-opener-policy', 'same-origin')
+  if (new URL(request.url).protocol === 'https:') headers.set('strict-transport-security', 'max-age=31536000; includeSubDomains')
   return headers
 }
 
@@ -55,6 +62,8 @@ export function json(body: unknown, status = 200, request?: Request): Response {
   const headers = request ? cors(request) : new Headers()
   headers.set('content-type', 'application/json; charset=utf-8')
   headers.set('cache-control', 'no-store')
+  headers.set('x-content-type-options', 'nosniff')
+  headers.set('referrer-policy', 'no-referrer')
   return new Response(JSON.stringify(body), { status, headers })
 }
 

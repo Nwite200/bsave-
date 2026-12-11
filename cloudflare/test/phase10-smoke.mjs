@@ -1,0 +1,160 @@
+import assert from 'node:assert/strict'
+
+const base = process.env.STAGING_BASE_URL ?? 'https://bsave-cloudflare-staging.easterntechexpo.workers.dev'
+const origin = process.env.STAGING_ORIGIN ?? 'http://localhost:5175'
+
+class Jar {
+  cookies = new Map()
+  absorb(headers) {
+    for (const value of headers.getSetCookie?.() ?? []) {
+      const [pair, ...attributes] = value.split(';')
+      const index = pair.indexOf('=')
+      if (index < 0) continue
+      const name = pair.slice(0, index).trim()
+      const cookieValue = decodeURIComponent(pair.slice(index + 1).trim())
+      if (attributes.some((attribute) => /max-age=0/i.test(attribute))) this.cookies.delete(name)
+      else this.cookies.set(name, cookieValue)
+    }
+  }
+  header() { return Array.from(this.cookies.entries()).map(([name, value]) => `${name}=${encodeURIComponent(value)}`).join('; ') }
+  get(name) { return this.cookies.get(name) ?? '' }
+}
+
+async function call(path, { method = 'GET', body, jar, csrf } = {}) {
+  const headers = { origin }
+  if (jar) headers.cookie = jar.header()
+  if (body !== undefined) headers['content-type'] = 'application/json'
+  if (csrf) headers['x-xsrf-token'] = csrf
+  const response = await fetch(`${base}${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) })
+  jar?.absorb(response.headers)
+  const text = await response.text()
+  let json
+  try { json = JSON.parse(text) } catch { json = { raw: text } }
+  return { status: response.status, body: json, headers: response.headers }
+}
+
+async function csrf(jar) {
+  const response = await call('/sanctum/csrf-cookie', { jar })
+  assert.equal(response.status, 204)
+  return jar.get('XSRF-TOKEN')
+}
+
+const suffix = `${Date.now()}`
+const customer = new Jar()
+let token = await csrf(customer)
+const registered = await call('/api/auth/register', {
+  method: 'POST', jar: customer, csrf: token,
+  body: {
+    first_name: 'Phase', last_name: 'Ten', email: `phase10-smoke-${suffix}@example.ng`, phone: `080${suffix.slice(-8)}`,
+    password: 'TestPass!2026', password_confirmation: 'TestPass!2026', terms: true, privacy: true,
+  },
+})
+assert.equal(registered.status, 201, JSON.stringify(registered.body))
+const customerId = registered.body.user.customer.id
+
+const currentUser = await call('/api/user', { jar: customer })
+assert.equal(currentUser.status, 200)
+assert.equal(currentUser.body.user.email, `phase10-smoke-${suffix}@example.ng`)
+
+token = customer.get('XSRF-TOKEN')
+const pin = await call('/api/customer/banking/pin', {
+  method: 'POST', jar: customer, csrf: token, body: { current_password: 'TestPass!2026', pin: '2580', pin_confirmation: '2580' },
+})
+assert.equal(pin.status, 200)
+
+const bvn = `6${suffix.slice(-10)}`
+token = customer.get('XSRF-TOKEN')
+const kycAlias = await call('/api/customer/kyc/submit', {
+  method: 'POST', jar: customer, csrf: token,
+  body: { bvn, declare_accurate: true, consent_verification: true },
+})
+assert.equal(kycAlias.status, 202, JSON.stringify(kycAlias.body))
+assert.equal(JSON.stringify(kycAlias.body).includes(bvn), false)
+
+// R2-backed document upload, list, download and admin review
+const pdf = Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n')
+const form = new FormData()
+form.append('file', new Blob([pdf], { type: 'application/pdf' }), 'phase10-identity.pdf')
+form.append('type', 'identity')
+form.append('title', 'Phase 10 identity document')
+const uploadResponse = await fetch(`${base}/api/customer/documents`, {
+  method: 'POST',
+  headers: { origin, cookie: customer.header(), 'x-xsrf-token': token },
+  body: form,
+})
+customer.absorb(uploadResponse.headers)
+const upload = { status: uploadResponse.status, body: await uploadResponse.json() }
+assert.equal(upload.status, 201, JSON.stringify(upload))
+assert.equal(upload.body.data.mime_type, 'application/pdf')
+assert.equal(upload.body.data.status, 'pending')
+assert.equal(JSON.stringify(upload.body).includes('customers/'), false)
+
+const documents = await call('/api/customer/documents', { jar: customer })
+assert.equal(documents.status, 200)
+assert.equal(documents.body.data.length, 1)
+const documentId = documents.body.data[0].id
+
+const download = await fetch(`${base}/api/customer/documents/${documentId}/download`, { headers: { origin, cookie: customer.header() } })
+assert.equal(download.status, 200)
+assert.equal(download.headers.get('content-type'), 'application/pdf')
+assert.equal(Buffer.from(await download.arrayBuffer()).toString('utf8'), pdf.toString('utf8'))
+
+const admin = new Jar()
+let staffToken = await csrf(admin)
+const staffLogin = await call('/api/auth/staff/login', {
+  method: 'POST', jar: admin, csrf: staffToken, body: { email: 'admin@budgets.ng', password: 'BudgetS!Admin2026' },
+})
+assert.equal(staffLogin.status, 200, JSON.stringify(staffLogin.body))
+const adminDownload = await fetch(`${base}/api/admin/kyc/documents/${documentId}/download`, { headers: { origin, cookie: admin.header() } })
+assert.equal(adminDownload.status, 200)
+staffToken = admin.get('XSRF-TOKEN')
+const reviewed = await call(`/api/admin/kyc/documents/${documentId}/review`, {
+  method: 'POST', jar: admin, csrf: staffToken, body: { status: 'approved', notes: 'Phase 10 document review' },
+})
+assert.equal(reviewed.status, 200, JSON.stringify(reviewed.body))
+assert.equal(reviewed.body.data.status, 'approved')
+
+// Alias compatibility for savings contributions and application cancellation
+token = customer.get('XSRF-TOKEN')
+assert.equal((await call('/api/customer/banking/deposit', {
+  method: 'POST', jar: customer, csrf: token, body: { amount: 5000, idempotency_key: `phase10-fund-${suffix}` },
+})).status, 201)
+token = customer.get('XSRF-TOKEN')
+const goal = await call('/api/customer/savings-goals', {
+  method: 'POST', jar: customer, csrf: token,
+  body: { name: 'Phase 10 goal', target_amount: 5000, contribution_amount: 1000, target_date: '2027-06-30' },
+})
+assert.equal(goal.status, 201, JSON.stringify(goal.body))
+token = customer.get('XSRF-TOKEN')
+const contribution = await call(`/api/customer/savings-goals/${goal.body.data.id}/contributions`, {
+  method: 'POST', jar: customer, csrf: token,
+  body: { amount: 1000, idempotency_key: `phase10-contrib-${suffix}` },
+})
+assert.equal(contribution.status, 201, JSON.stringify(contribution.body))
+assert.equal(contribution.body.data.goal.sandbox_balance, '1000.00')
+
+token = customer.get('XSRF-TOKEN')
+const application = await call('/api/customer/applications', {
+  method: 'POST', jar: customer, csrf: token,
+  body: { loan_product_id: 1, principal: 50000, duration_months: 3, purpose: 'Phase 10 cancellation' },
+})
+assert.equal(application.status, 201, JSON.stringify(application.body))
+token = customer.get('XSRF-TOKEN')
+const cancelled = await call(`/api/customer/applications/${application.body.data.id}/cancel`, { method: 'POST', jar: customer, csrf: token })
+assert.equal(cancelled.status, 200, JSON.stringify(cancelled.body))
+assert.equal(cancelled.body.data.status, 'cancelled')
+
+// Reconciliation
+const reconciliation = await call('/api/admin/reconciliation', { jar: admin })
+assert.equal(reconciliation.status, 200, JSON.stringify(reconciliation.body))
+assert.equal(reconciliation.body.data.balanced, true)
+assert.equal(reconciliation.body.data.trial_balanced, true)
+assert.equal(reconciliation.body.data.mismatches.length, 0)
+
+console.log(JSON.stringify({
+  ok: true,
+  customer: { id: customerId, reference: registered.body.user.customer.reference },
+  document: { id: documentId, status: reviewed.body.data.status, r2_round_trip: true, admin_download: true },
+  compatibility: { user_alias: true, kyc_submit_alias: true, contributions_alias: true, cancel_alias: true },
+  reconciliation: { checked: reconciliation.body.data.checked, balanced: reconciliation.body.data.balanced, trial_balanced: reconciliation.body.data.trial_balanced },
+}, null, 2))

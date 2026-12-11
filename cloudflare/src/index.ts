@@ -3,8 +3,8 @@ import type { Env } from './http'
 import { cors, json } from './http'
 import { csrfCookieToken } from './auth/session'
 import {
-  acceptApplication, application, applications, loan, loans, payments, publicQuote, settlement,
-  storeApplication,
+  acceptApplication, application, applications, cancelApplication, loan, loans, payments, publicQuote,
+  receipt as paymentReceipt, settlement, storeApplication,
 } from './routes/loans'
 import {
   application as adminApplication, applications as adminApplications, approveApplication, disburse as disburseLoan,
@@ -12,12 +12,16 @@ import {
 } from './routes/admin-loans'
 import { verifyKyc } from './routes/staging'
 import {
+  downloadAdmin as downloadAdminDocument, downloadOwn as downloadOwnDocument, listDocuments,
+  reviewDocument, uploadDocument,
+} from './routes/documents'
+import {
   advanceVip, alatpayWallets, ajoGroups, approveAjo as approveAjoGroup, auditLogs, bankingAccounts,
   bankingTransactions as adminBankingTransactions, creditDailySavings, customer as adminCustomer, customers as adminCustomers,
   dailySavingsList, dashboard as adminDashboard, kycList, kycShow, payout as adminPayout,
   payouts as adminPayouts, portfolio, reconcilePayoutAdmin, rejectAjo as rejectAjoGroup, rejectKyc,
   syncAlatpayWallet, vipInvestments as adminVipInvestments, verifyKyc as adminVerifyKyc,
-  adminTrialBalance,
+  adminTrialBalance, reconciliation,
 } from './routes/admin'
 import {
   ajoIndex, billCatalog, billHistory, billShow, cardDetails, cardsIndex, createAjo, createCard, createVip,
@@ -33,7 +37,7 @@ import {
   refresh as payoutRefresh, show as payoutShow, store as payoutStore,
 } from './routes/payouts'
 import { fundGoal, goal as savingsGoal, goals as savingsGoals, storeGoal, updateStatus as updateSavingsStatus, withdrawGoal } from './routes/savings'
-import { bootstrapLedger } from './routes/bootstrap'
+import { bootstrapLedger, repairOpenings } from './routes/bootstrap'
 import {
   beneficiaries, dashboard as bankingDashboard, deposit, destroyBeneficiary, pinStatus,
   setPin, statement, statementDownload, storeBeneficiary, transactions as bankingTransactions,
@@ -163,6 +167,7 @@ export default {
     if (path === '/api/auth/staff/login' && method === 'POST') return staffLogin(env, request)
     if (path === '/api/auth/register' && method === 'POST') return register(env, request)
     if (path === '/api/auth/me' && method === 'GET') return me(env, request)
+    if (path === '/api/user' && method === 'GET') return me(env, request)
     if (path === '/api/auth/logout' && method === 'POST') return logout(env, request)
 
     if (path === '/api/customer/profile' && method === 'GET') return customerProfile(env, request)
@@ -170,6 +175,10 @@ export default {
     if (path === '/api/customer/kyc' && method === 'GET') return kycStatus(env, request)
     if (path === '/api/customer/kyc/identity' && method === 'GET') return kycStatus(env, request)
     if (path === '/api/customer/kyc/identity' && method === 'POST') return submitKycIdentity(env, request)
+    if (path === '/api/customer/kyc/submit' && method === 'POST') return submitKycIdentity(env, request)
+    if (path === '/api/customer/documents' && method === 'GET') return listDocuments(env, request)
+    if (path === '/api/customer/documents' && method === 'POST') return uploadDocument(env, request)
+    if (path.match(/^\/api\/customer\/documents\/\d+\/download$/) && method === 'GET') return downloadOwnDocument(env, request, path.split('/')[4])
 
     if (path === '/api/customer/banking' && method === 'GET') return bankingDashboard(env, request)
     if (path === '/api/customer/banking/transactions' && method === 'GET') return bankingTransactions(env, request)
@@ -195,16 +204,19 @@ export default {
     if (path === '/api/customer/applications' && method === 'GET') return applications(env, request)
     if (path === '/api/customer/applications' && method === 'POST') return storeApplication(env, request)
     if (path.match(/^\/api\/customer\/applications\/\d+\/accept$/) && method === 'POST') return acceptApplication(env, request, path.split('/')[4])
+    if (path.match(/^\/api\/customer\/applications\/\d+\/cancel$/) && method === 'POST') return cancelApplication(env, request, path.split('/')[4])
     if (path.match(/^\/api\/customer\/applications\/\d+$/) && method === 'GET') return application(env, request, path.split('/')[4])
 
     if (path === '/api/customer/loans' && method === 'GET') return loans(env, request)
     if (path.match(/^\/api\/customer\/loans\/\d+\/settlement$/) && method === 'GET') return settlement(env, request, path.split('/')[4])
     if (path.match(/^\/api\/customer\/loans\/\d+$/) && method === 'GET') return loan(env, request, path.split('/')[4])
     if (path === '/api/customer/payments' && method === 'GET') return payments(env, request)
+    if (path.match(/^\/api\/customer\/payments\/\d+\/receipt$/) && method === 'GET') return paymentReceipt(env, request, path.split('/')[4])
 
     if (path === '/api/customer/savings-goals' && method === 'GET') return savingsGoals(env, request)
     if (path === '/api/customer/savings-goals' && method === 'POST') return storeGoal(env, request)
     if (path.match(/^\/api\/customer\/savings-goals\/\d+\/status$/) && method === 'POST') return updateSavingsStatus(env, request, path.split('/')[4])
+    if (path.match(/^\/api\/customer\/savings-goals\/\d+\/contributions$/) && method === 'POST') return fundGoal(env, request, path.split('/')[4])
     if (path.match(/^\/api\/customer\/savings-goals\/\d+$/) && method === 'GET') return savingsGoal(env, request, path.split('/')[4])
 
     if (path === '/api/admin/ping' && method === 'GET') return adminPing(env, request)
@@ -241,7 +253,10 @@ export default {
 
     if (path === '/api/admin/reports/portfolio' && method === 'GET') return portfolio(env, request)
     if (path === '/api/admin/reports/trial-balance' && method === 'GET') return adminTrialBalance(env, request)
+    if (path === '/api/admin/reconciliation' && method === 'GET') return reconciliation(env, request)
     if (path === '/api/admin/audit-logs' && method === 'GET') return auditLogs(env, request)
+    if (path.match(/^\/api\/admin\/kyc\/documents\/\d+\/download$/) && method === 'GET') return downloadAdminDocument(env, request, path.split('/')[5])
+    if (path.match(/^\/api\/admin\/kyc\/documents\/\d+\/review$/) && method === 'POST') return reviewDocument(env, request, path.split('/')[5])
     if (path === '/api/admin/applications' && method === 'GET') return adminApplications(env, request)
     if (path.match(/^\/api\/admin\/applications\/\d+\/approve$/) && method === 'POST') return approveApplication(env, request, path.split('/')[4])
     if (path.match(/^\/api\/admin\/applications\/\d+\/reject$/) && method === 'POST') return rejectApplication(env, request, path.split('/')[4])
@@ -286,6 +301,7 @@ export default {
     if (path.match(/^\/api\/customer\/payouts\/\d+$/) && method === 'GET') return payoutShow(env, request, path.split('/')[4])
 
     if (path === '/api/staging/bootstrap-ledger' && method === 'POST') return bootstrapLedger(env, request)
+    if (path === '/api/staging/repair-openings' && method === 'POST') return repairOpenings(env, request)
     if (path === '/api/staging/alatpay/collections' && method === 'POST') return stagingAlatpayCollection(env, request)
     if (path.match(/^\/api\/staging\/customers\/\d+\/kyc\/verify$/) && method === 'POST') return verifyKyc(env, request, path.split('/')[4])
 

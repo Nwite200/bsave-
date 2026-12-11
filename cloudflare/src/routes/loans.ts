@@ -156,6 +156,45 @@ export async function acceptApplication(env: Env, request: Request, id: string):
   return json({ message: 'Agreement accepted. The loan is awaiting disbursement.', data: presentLoan(loan) }, 200, request)
 }
 
+export async function cancelApplication(env: Env, request: Request, id: string): Promise<Response> {
+  const ctx = await customerBankingContext(env, request)
+  if (ctx instanceof Response) return ctx
+  if (!(await authenticatedCsrfValid(request, ctx.session))) return json({ message: 'CSRF token mismatch.' }, 419, request)
+  const application: any = await env.DB.prepare('SELECT * FROM loan_applications WHERE id = ? AND customer_id = ?').bind(Number(id), ctx.customer.id).first()
+  if (!application) return json({ message: 'Application not found.' }, 404, request)
+  if (!['draft', 'submitted', 'pending_kyc', 'under_review', 'info_required', 'awaiting_acceptance'].includes(application.status)) {
+    return validationError(request, { status: ['This application can no longer be cancelled.'] })
+  }
+  const now = new Date().toISOString()
+  const updated = await env.DB.prepare("UPDATE loan_applications SET status = 'cancelled', updated_at = ? WHERE id = ? RETURNING *")
+    .bind(now, application.id).first()
+  return json({ message: 'Application cancelled.', data: presentApplication(updated) }, 200, request)
+}
+
+export async function payments(env: Env, request: Request): Promise<Response> {
+  const ctx = await customerBankingContext(env, request)
+  if (ctx instanceof Response) return ctx
+  const rows = await env.DB.prepare('SELECT * FROM payment_records WHERE customer_id = ? ORDER BY id DESC').bind(ctx.customer.id).all()
+  return json({ data: (rows.results ?? []).map(presentPayment) }, 200, request)
+}
+
+export async function receipt(env: Env, request: Request, id: string): Promise<Response> {
+  const ctx = await customerBankingContext(env, request)
+  if (ctx instanceof Response) return ctx
+  const payment: any = await env.DB.prepare('SELECT * FROM payment_records WHERE id = ? AND customer_id = ?').bind(Number(id), ctx.customer.id).first()
+  if (!payment) return json({ message: 'Payment not found.' }, 404, request)
+  const loan: any = await env.DB.prepare('SELECT * FROM loans WHERE id = ?').bind(payment.loan_id).first()
+  return json({
+    data: {
+      payment: presentPayment(payment),
+      loan: loan ? { id: loan.id, reference: loan.reference, status: loan.status, outstanding_balance: toNaira(storedKobo(loan.outstanding_balance)) } : null,
+      receipt_number: payment.receipt_number,
+      issued_at: payment.confirmed_at,
+      sandbox: true,
+    },
+  }, 200, request)
+}
+
 export async function loans(env: Env, request: Request): Promise<Response> {
   const ctx = await customerBankingContext(env, request)
   if (ctx instanceof Response) return ctx
@@ -208,9 +247,3 @@ export async function settlement(env: Env, request: Request, id: string): Promis
   }, 200, request)
 }
 
-export async function payments(env: Env, request: Request): Promise<Response> {
-  const ctx = await customerBankingContext(env, request)
-  if (ctx instanceof Response) return ctx
-  const rows = await env.DB.prepare('SELECT * FROM payment_records WHERE customer_id = ? ORDER BY id DESC').bind(ctx.customer.id).all()
-  return json({ data: (rows.results ?? []).map(presentPayment) }, 200, request)
-}

@@ -9,6 +9,7 @@
   "vars": {
     "ENVIRONMENT": "staging",
     "APP_NAME": "Budget S",
+    "AUTH_HASH_ALGO": "pbkdf2",
     "ALATPAY_MODE": "mock",
     "ALATPAY_BANK_NAME": "Wema Bank",
     "ALATPAY_BANK_CODE": "035",

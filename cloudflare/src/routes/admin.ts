@@ -620,3 +620,69 @@ export async function auditLogs(env: Env, request: Request): Promise<Response> {
   const rows = await env.DB.prepare('SELECT * FROM worker_audit_logs ORDER BY created_at DESC LIMIT ? OFFSET ?').bind(perPage, offset).all()
   return json({ data: rows.results ?? [], meta: meta(page, perPage, Number(total?.count ?? 0)) }, 200, request)
 }
+
+async function balanceOrZero(env: Env, accountId: string): Promise<number> {
+  try { return await ledgerBalance(env, accountId) } catch { return 0 }
+}
+
+export async function reconciliation(env: Env, request: Request): Promise<Response> {
+  const ctx = await adminContext(env, request, 'reports.view')
+  if (ctx instanceof Response) return ctx
+  const mismatches: Array<Record<string, unknown>> = []
+  let checked = 0
+
+  const accounts = await env.DB.prepare('SELECT id, customer_id, account_number, available_balance FROM sandbox_accounts ORDER BY customer_id').all()
+  for (const account of accounts.results ?? []) {
+    checked++
+    const expected = storedKobo((account as any).available_balance)
+    const actual = await balanceOrZero(env, `wallet:${(account as any).customer_id}`)
+    if (expected !== actual) {
+      mismatches.push({
+        type: 'wallet_balance', account_number: (account as any).account_number, customer_id: (account as any).customer_id,
+        expected_kobo: expected, actual_kobo: actual, difference_kobo: expected - actual,
+      })
+    }
+  }
+
+  const goals = await env.DB.prepare('SELECT id, reference, sandbox_balance FROM savings_goals ORDER BY id').all()
+  for (const goal of goals.results ?? []) {
+    checked++
+    const expected = storedKobo((goal as any).sandbox_balance)
+    const actual = await balanceOrZero(env, `savings:${(goal as any).id}`)
+    if (expected !== actual) {
+      mismatches.push({ type: 'savings_goal', reference: (goal as any).reference, expected_kobo: expected, actual_kobo: actual, difference_kobo: expected - actual })
+    }
+  }
+
+  const loans = await env.DB.prepare('SELECT id, reference, total_paid, outstanding_balance FROM loans ORDER BY id').all()
+  for (const loan of loans.results ?? []) {
+    checked++
+    const schedules = await env.DB.prepare('SELECT total_due, amount_paid FROM loan_schedules WHERE loan_id = ?').bind((loan as any).id).all()
+    let remaining = 0
+    for (const row of schedules.results ?? []) remaining += Math.max(0, storedKobo((row as any).total_due) - storedKobo((row as any).amount_paid))
+    const expected = storedKobo((loan as any).outstanding_balance)
+    if (expected !== remaining) {
+      mismatches.push({ type: 'loan_outstanding', reference: (loan as any).reference, expected_kobo: expected, actual_kobo: remaining, difference_kobo: expected - remaining })
+    }
+    const payments: any = await env.DB.prepare("SELECT COALESCE(SUM(amount), 0) AS total FROM payment_records WHERE loan_id = ? AND status = 'confirmed'").bind((loan as any).id).first()
+    const paid = storedKobo((loan as any).total_paid)
+    if (paid !== storedKobo(payments?.total)) {
+      mismatches.push({ type: 'loan_total_paid', reference: (loan as any).reference, expected_kobo: paid, actual_kobo: storedKobo(payments?.total), difference_kobo: paid - storedKobo(payments?.total) })
+    }
+  }
+
+  const trialResponse = await env.LEDGER.get(env.LEDGER.idFromName('NGN')).fetch(new Request('https://ledger/trial-balance'))
+  const trial: any = await trialResponse.json()
+  if (!trial.balanced) mismatches.push({ type: 'trial_balance', expected_kobo: trial.total_debit_kobo, actual_kobo: trial.total_credit_kobo, difference_kobo: trial.total_debit_kobo - trial.total_credit_kobo })
+
+  return json({
+    data: {
+      checked,
+      balanced: mismatches.length === 0,
+      mismatches,
+      trial_balanced: trial.balanced,
+      checked_at: new Date().toISOString(),
+      note: 'Compares D1 read-model balances, savings goals and loan schedules with the authoritative Durable Object ledger.',
+    },
+  }, 200, request)
+}

@@ -1,7 +1,7 @@
-import bcrypt from 'bcryptjs'
 import type { Env } from '../http'
 import { clientIp, isEmail, json, jsonCookies, normalisePhone, rateLimit, validationError } from '../http'
 import { hmacSha256Hex } from '../auth/crypto'
+import { hashPassword, needsRehash, verifyPassword } from '../auth/password'
 import {
   authenticatedCsrfValid, clearSessionCookies, createSession, findSession, preAuthCsrfValid,
   revokeSession, sessionCookies,
@@ -43,7 +43,7 @@ async function credentials(env: Env, request: Request, staff: boolean) {
   }
 
   const user = await findUserByEmail(env, String(payload.email).toLowerCase())
-  if (!user || !(await bcrypt.compare(String(payload.password), String(user.password)))) {
+  if (!user || !(await verifyPassword(env, String(payload.password), String(user.password)))) {
     await audit(env, request, null, 'auth.failed', 'Failed sign-in attempt', { email: String(payload.email).toLowerCase() })
     return { error: validationError(request, { email: ['The provided credentials are incorrect.'] }) }
   }
@@ -58,6 +58,10 @@ async function credentials(env: Env, request: Request, staff: boolean) {
   }
   if (Number(user.two_factor_enabled) === 1) {
     return { error: json({ message: 'Two-factor authentication is not yet enabled on the Cloudflare staging API.' }, 501, request) }
+  }
+  if (needsRehash(env, String(user.password))) {
+    await env.DB.prepare('UPDATE users SET password = ?, updated_at = ? WHERE id = ?')
+      .bind(await hashPassword(env, String(payload.password)), new Date().toISOString(), user.id).run()
   }
 
   const session = await createSession(env, user.id, request)
@@ -122,7 +126,7 @@ export async function register(env: Env, request: Request): Promise<Response> {
   if (!role) return json({ message: 'Customer role is not configured.' }, 503, request)
 
   const now = new Date().toISOString()
-  const passwordHash = await bcrypt.hash(String(payload.password), 10)
+  const passwordHash = await hashPassword(env, String(payload.password))
   const name = `${String(payload.first_name).trim()} ${String(payload.last_name).trim()}`
 
   let userId: number
