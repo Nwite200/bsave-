@@ -39,7 +39,7 @@ async function credentials(env: Env, request: Request, staff: boolean) {
   if (Object.keys(errors).length) return { error: validationError(request, errors) }
 
   if (!preAuthCsrfValid(request)) return { error: json({ message: 'CSRF token mismatch.' }, 419, request) }
-  if (!(await rateLimit(env, `login:${clientIp(request)}`, 10, 60))) {
+  if (!(await rateLimit(env, `login:${clientIp(request)}`, 30, 60))) {
     return { error: json({ message: 'Too many sign-in attempts. Try again shortly.' }, 429, request) }
   }
 
@@ -102,7 +102,7 @@ export async function logout(env: Env, request: Request): Promise<Response> {
 
 export async function register(env: Env, request: Request): Promise<Response> {
   if (!preAuthCsrfValid(request)) return json({ message: 'CSRF token mismatch.' }, 419, request)
-  if (!(await rateLimit(env, `register:${clientIp(request)}`, 5, 60))) {
+  if (!(await rateLimit(env, `register:${clientIp(request)}`, 20, 60))) {
     return json({ message: 'Too many registration attempts. Try again shortly.' }, 429, request)
   }
 
