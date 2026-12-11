@@ -6,6 +6,7 @@ import { ensureLedgerAccount, ledgerBalance, ledgerPost } from '../banking/ledge
 import { toKobo, toNaira } from '../banking/present'
 import { recordTransaction, refreshAccount } from './banking'
 import { presentPayout, reconcilePayout } from '../integrations/payout'
+import { notifyCustomer } from '../notifications'
 import { presentWallet, syncWallet } from '../integrations/alatpay'
 
 async function body(request: Request): Promise<Record<string, any>> {
@@ -220,6 +221,7 @@ export async function verifyKyc(env: Env, request: Request, customerId: string):
       .bind(now, ctx.user.id, notes, now, record.id).run()
   }
   await audit(env, request, ctx.user.id, 'kyc.verified', `KYC verified for ${row.reference}`, { customer_reference: row.reference, notes })
+  await notifyCustomer(env, row.id, 'kyc', 'KYC verified', 'Your identity verification is complete.', { reference: row.reference })
   return json({ message: 'KYC verified.', data: { customer_id: row.id, reference: row.reference, kyc_status: 'verified' } }, 200, request)
 }
 
@@ -240,6 +242,7 @@ export async function rejectKyc(env: Env, request: Request, customerId: string):
       .bind(ctx.user.id, reason, now, record.id).run()
   }
   await audit(env, request, ctx.user.id, 'kyc.rejected', `KYC rejected for ${row.reference}`, { customer_reference: row.reference, reason })
+  await notifyCustomer(env, row.id, 'kyc', 'KYC needs attention', `Your KYC review was rejected: ${reason}`, { reference: row.reference })
   return json({ message: 'KYC rejected.', data: { customer_id: row.id, reference: row.reference, kyc_status: 'rejected' } }, 200, request)
 }
 

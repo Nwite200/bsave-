@@ -5,6 +5,7 @@ import { customerBankingContext, recordTransaction, refreshAccount, verifyPin } 
 import { ensureLedgerAccount, ledgerBalance, ledgerPost } from '../banking/ledger'
 import { presentAccount, toKobo, toNaira } from '../banking/present'
 import billsConfig from '../data/bills.json'
+import { notifyCustomer } from '../notifications'
 
 const BILLS_CLEARING = 'platform:bills_clearing'
 const VIP_PRINCIPAL = 'platform:vip_principal'
@@ -264,6 +265,7 @@ export async function payBill(env: Env, request: Request): Promise<Response> {
     }), now, now, now,
   ).first()
   await audit(env, request, ctx.user.id, 'bill.payment', `Sandbox bill payment ${reference}`, { reference, provider: provider.code, amount: toNaira(amount) })
+  await notifyCustomer(env, ctx.customer.id, 'bill', 'Bill payment successful', `${provider.name} · ₦${toNaira(amount)} was debited from your sandbox wallet.`, { reference, provider: provider.code, amount: toNaira(amount) })
   return json({
     message: 'Bill payment completed from your sandbox wallet.',
     data: { payment: presentBill(payment), transaction: { id: transaction.id, reference: transaction.reference, balance_after: decimal(transaction.balance_after) } },

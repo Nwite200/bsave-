@@ -4,6 +4,7 @@ import { authenticatedCsrfValid, findSession } from '../auth/session'
 import { customerForUser, isCustomerUser, loadUser } from '../auth/users'
 import { customerBankingContext } from './banking'
 import { presentApplication, presentLoan, presentPayment, presentSchedule, toKobo, toNaira } from '../banking/present'
+import { notifyCustomer } from '../notifications'
 import { quoteLoan, ratesFromProduct } from '../loans/calculator'
 
 async function body(request: Request): Promise<Record<string, any>> {
@@ -99,6 +100,7 @@ export async function storeApplication(env: Env, request: Request): Promise<Resp
     payload.requested_first_due_date ?? null, now, JSON.stringify({ quote, environment: 'staging' }), now, now,
   ).first()
 
+  await notifyCustomer(env, ctx.customer.id, 'loan', 'Application received', `Application ${reference} was received${status === 'pending_kyc' ? ' and is waiting for KYC verification' : ''}.`, { application_id: application.id, reference })
   return json({ message: 'Application submitted.', data: presentApplication(application) }, 201, request)
 }
 
@@ -153,6 +155,7 @@ export async function acceptApplication(env: Env, request: Request, id: string):
   await env.DB.prepare("UPDATE loan_applications SET status = 'awaiting_disbursement', agreement_reference = ?, agreement_accepted_at = ?, updated_at = ? WHERE id = ?")
     .bind(`AGR-${application.reference}`, now, now, application.id).run()
 
+  await notifyCustomer(env, ctx.customer.id, 'loan', 'Agreement accepted', `Loan ${loanReference} is awaiting disbursement.`, { loan_id: loan.id, reference: loanReference })
   return json({ message: 'Agreement accepted. The loan is awaiting disbursement.', data: presentLoan(loan) }, 200, request)
 }
 

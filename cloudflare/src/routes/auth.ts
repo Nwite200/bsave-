@@ -2,6 +2,7 @@ import type { Env } from '../http'
 import { clientIp, isEmail, json, jsonCookies, normalisePhone, rateLimit, validationError } from '../http'
 import { hmacSha256Hex } from '../auth/crypto'
 import { hashPassword, needsRehash, verifyPassword } from '../auth/password'
+import { notify } from '../notifications'
 import {
   authenticatedCsrfValid, clearSessionCookies, createSession, findSession, preAuthCsrfValid,
   revokeSession, sessionCookies,
@@ -184,6 +185,7 @@ export async function register(env: Env, request: Request): Promise<Response> {
   const loaded = await loadUser(env, userId)
   const session = await createSession(env, userId, request)
   await audit(env, request, userId, 'auth.registered', 'Customer account created', { customer_id: customerId })
+  await notify(env, userId, 'welcome', 'Welcome to Budget S', 'Your account is ready. Complete KYC to unlock every feature.', { customer_id: customerId })
   return jsonCookies({
     message: 'Account created.',
     user: userPayload(loaded),

@@ -2,6 +2,7 @@ import type { Env } from '../http'
 import { clientIp, json, validationError } from '../http'
 import { authenticatedCsrfValid, findSession } from '../auth/session'
 import { hashPassword, verifyPassword } from '../auth/password'
+import { notifyCustomer } from '../notifications'
 import { customerForUser, isCustomerUser, loadUser } from '../auth/users'
 import { LedgerError, ensureLedgerAccount, ledgerBalance, ledgerPost, ledgerTransfer } from '../banking/ledger'
 import { presentAccount, presentTransaction, reference, toKobo, toNaira } from '../banking/present'
@@ -216,6 +217,7 @@ export async function deposit(env: Env, request: Request): Promise<Response> {
     narration: payload.narration ?? 'Sandbox test funding', metadata: { ledger: 'durable-object', demo: true }, created_at: new Date().toISOString(),
   })
   await audit(env, request, ctx.user.id, 'sandbox.deposit', `Sandbox deposit ${referenceValue}`, { reference: referenceValue, amount: toNaira(kobo) })
+  await notifyCustomer(env, ctx.customer.id, 'deposit', 'Deposit received', `₦${toNaira(kobo)} was added to your sandbox wallet.`, { reference: referenceValue, amount: toNaira(kobo) })
   return json({ message: 'Sandbox funds added.', data: { transaction: presentTransaction(transaction), account: presentAccount(account) } }, 201, request)
 }
 
@@ -253,6 +255,7 @@ export async function withdraw(env: Env, request: Request): Promise<Response> {
     counterparty_name: payload.destination ?? null, metadata: { ledger: 'durable-object', demo: true }, created_at: new Date().toISOString(),
   })
   await audit(env, request, ctx.user.id, 'sandbox.withdraw', `Sandbox withdrawal ${referenceValue}`, { reference: referenceValue, amount: toNaira(kobo) })
+  await notifyCustomer(env, ctx.customer.id, 'withdrawal', 'Withdrawal completed', `₦${toNaira(kobo)} was withdrawn from your sandbox wallet.`, { reference: referenceValue, amount: toNaira(kobo) })
   return json({ message: 'Sandbox withdrawal completed.', data: { transaction: presentTransaction(transaction), account: presentAccount(account) } }, 201, request)
 }
 
@@ -309,6 +312,8 @@ export async function transfer(env: Env, request: Request): Promise<Response> {
       .bind(ctx.customer.id, recipient.account_name, recipient.account_number, 'Budget S Sandbox', 'active', created, created).run()
   }
   await audit(env, request, ctx.user.id, 'sandbox.transfer', `Sandbox transfer ${referenceValue}`, { reference: referenceValue, amount: toNaira(kobo) })
+  await notifyCustomer(env, ctx.customer.id, 'transfer', 'Transfer sent', `₦${toNaira(kobo)} was sent to ${recipient.account_name}.`, { reference: referenceValue, amount: toNaira(kobo) })
+  await notifyCustomer(env, recipient.customer_id, 'transfer', 'Transfer received', `₦${toNaira(kobo)} was received from ${account.account_name}.`, { reference: referenceValue, amount: toNaira(kobo) })
   return json({ message: 'Sandbox transfer completed.', data: { transaction: presentTransaction(out), account: presentAccount(account) } }, 201, request)
 }
 

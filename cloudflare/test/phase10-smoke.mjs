@@ -56,6 +56,19 @@ const currentUser = await call('/api/user', { jar: customer })
 assert.equal(currentUser.status, 200)
 assert.equal(currentUser.body.user.email, `phase10-smoke-${suffix}@example.ng`)
 
+const welcome = await call('/api/notifications', { jar: customer })
+assert.equal(welcome.status, 200, JSON.stringify(welcome.body))
+assert.ok(welcome.body.data.data.length >= 1)
+assert.ok(welcome.body.unread >= 1)
+assert.equal(welcome.body.data.data[0].type, 'welcome')
+const notificationId = welcome.body.data.data[0].id
+const markRead = await call(`/api/notifications/${notificationId}/read`, { method: 'POST', jar: customer })
+assert.equal(markRead.status, 200, JSON.stringify(markRead.body))
+const readAll = await call('/api/notifications/read-all', { method: 'POST', jar: customer })
+assert.equal(readAll.status, 200)
+const afterRead = await call('/api/notifications?unread=1', { jar: customer })
+assert.equal(afterRead.body.unread, 0)
+
 token = customer.get('XSRF-TOKEN')
 const pin = await call('/api/customer/banking/pin', {
   method: 'POST', jar: customer, csrf: token, body: { current_password: 'TestPass!2026', pin: '2580', pin_confirmation: '2580' },
@@ -119,6 +132,8 @@ token = customer.get('XSRF-TOKEN')
 assert.equal((await call('/api/customer/banking/deposit', {
   method: 'POST', jar: customer, csrf: token, body: { amount: 5000, idempotency_key: `phase10-fund-${suffix}` },
 })).status, 201)
+const depositNotice = await call('/api/notifications?unread=1', { jar: customer })
+assert.equal(depositNotice.body.unread >= 1, true)
 token = customer.get('XSRF-TOKEN')
 const goal = await call('/api/customer/savings-goals', {
   method: 'POST', jar: customer, csrf: token,
@@ -156,5 +171,6 @@ console.log(JSON.stringify({
   customer: { id: customerId, reference: registered.body.user.customer.reference },
   document: { id: documentId, status: reviewed.body.data.status, r2_round_trip: true, admin_download: true },
   compatibility: { user_alias: true, kyc_submit_alias: true, contributions_alias: true, cancel_alias: true },
+  notifications: { welcome: true, mark_read: true, read_all: true, deposit_alert: true },
   reconciliation: { checked: reconciliation.body.data.checked, balanced: reconciliation.body.data.balanced, trial_balanced: reconciliation.body.data.trial_balanced },
 }, null, 2))

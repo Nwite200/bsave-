@@ -11,6 +11,7 @@ import {
   loan as adminLoan, loans as adminLoans, refundDeposit, rejectApplication, repay as repayLoan, reversePayment,
 } from './routes/admin-loans'
 import { verifyKyc } from './routes/staging'
+import { index as notificationsIndex, read as notificationRead, readAll as notificationsReadAll } from './routes/notifications'
 import {
   downloadAdmin as downloadAdminDocument, downloadOwn as downloadOwnDocument, listDocuments,
   reviewDocument, uploadDocument,
@@ -170,6 +171,10 @@ export default {
     if (path === '/api/auth/me' && method === 'GET') return me(env, request)
     if (path === '/api/user' && method === 'GET') return me(env, request)
     if (path === '/api/auth/logout' && method === 'POST') return logout(env, request)
+
+    if (path === '/api/notifications' && method === 'GET') return notificationsIndex(env, request)
+    if (path === '/api/notifications/read-all' && method === 'POST') return notificationsReadAll(env, request)
+    if (path.match(/^\/api\/notifications\/[^/]+\/read$/) && method === 'POST') return notificationRead(env, request, decodeURIComponent(path.split('/')[3]))
 
     if (path === '/api/customer/profile' && method === 'GET') return customerProfile(env, request)
     if (path === '/api/customer/profile' && (method === 'PUT' || method === 'PATCH')) return updateProfile(env, request)

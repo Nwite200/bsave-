@@ -5,6 +5,7 @@ import { isAdminUser, loadUser } from '../auth/users'
 import { customerBankingContext, refreshAccount, recordTransaction, verifyPin } from './banking'
 import { ensureLedgerAccount, ledgerBalance, ledgerPost } from '../banking/ledger'
 import { presentApplication, presentLoan, presentPayment, presentSchedule, toKobo, toNaira } from '../banking/present'
+import { notifyCustomer } from '../notifications'
 
 const LOANS_RECEIVABLE = 'platform:loans_receivable'
 const INTEREST_INCOME = 'platform:interest_income'
@@ -143,6 +144,7 @@ export async function approveApplication(env: Env, request: Request, id: string)
   await env.DB.prepare('INSERT INTO loan_approvals (loan_application_id, level, approver_id, decision, notes, decided_at, created_at, updated_at) VALUES (?, 1, ?, ?, ?, ?, ?, ?)')
     .bind(row.id, ctx.user.id, 'approved', payload.notes ?? null, now, now, now).run()
   await audit(env, request, ctx.user.id, 'application.approved', `Application ${row.reference} approved`, { reference: row.reference })
+  await notifyCustomer(env, row.customer_id, 'loan', 'Application approved', `Application ${row.reference} was approved and is awaiting your acceptance.`, { application_id: row.id, reference: row.reference })
   const updated = await env.DB.prepare('SELECT * FROM loan_applications WHERE id = ?').bind(row.id).first()
   return json({ message: 'Application approved and awaiting customer acceptance.', data: updated }, 200, request)
 }
@@ -292,6 +294,7 @@ export async function disburse(env: Env, request: Request, id: string): Promise<
   await audit(env, request, ctx.user.id, 'loan.disbursed', `Loan ${row.reference} disbursed`, {
     reference: row.reference, disbursement_reference: String(payload.disbursement_reference),
   })
+  await notifyCustomer(env, row.customer_id, 'loan', 'Loan disbursed', `Loan ${row.reference} is active. Your first repayment is due ${row.first_due_date ?? 'soon'}.`, { loan_id: row.id, reference: row.reference })
   const updated = await env.DB.prepare('SELECT * FROM loans WHERE id = ?').bind(row.id).first()
   return json({ message: 'Loan disbursed and posted to the ledger.', data: presentLoan(updated) }, 200, request)
 }
@@ -427,6 +430,7 @@ export async function repay(env: Env, request: Request, id: string): Promise<Res
     metadata: { loan_id: loanRow.id, payment_reference: reference, demo: true }, created_at: now,
   })
   await audit(env, request, ctx.user.id, 'loan.repayment', `Loan repayment ${reference}`, { reference, amount: toNaira(amount), loan: loanRow.reference })
+  await notifyCustomer(env, ctx.customer.id, 'payment', 'Payment received', `We recorded ₦${toNaira(amount)} against loan ${loanRow.reference}. Receipt: ${receipt}.`, { reference, receipt, loan: loanRow.reference })
   const fresh = await env.DB.prepare('SELECT * FROM loans WHERE id = ?').bind(loanRow.id).first()
   return json({
     message: 'Loan repayment confirmed from your sandbox wallet.',
@@ -576,6 +580,7 @@ export async function refundDeposit(env: Env, request: Request, id: string): Pro
   const updated: any = await env.DB.prepare("UPDATE security_deposits SET status = 'refunded', refunded_at = ?, refund_reference = ?, updated_at = ? WHERE id = ? RETURNING *")
     .bind(now, reference, now, deposit.id).first()
   await audit(env, request, ctx.user.id, 'deposit.refunded', `Security deposit ${deposit.reference} refunded`, { reference, amount: toNaira(amount) })
+  await notifyCustomer(env, loan.customer_id, 'deposit', 'Security deposit refunded', `₦${toNaira(amount)} was returned to your wallet.`, { reference, amount: toNaira(amount), loan: loan.reference })
   return json({
     message: 'Security deposit refunded.',
     data: { deposit: { ...updated, amount_required: toNaira(storedKobo(updated.amount_required)), amount_collected: toNaira(storedKobo(updated.amount_collected)) }, transaction },

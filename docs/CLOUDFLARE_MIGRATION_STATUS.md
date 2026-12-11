@@ -221,6 +221,8 @@ table or route. They should not be invented.
 - payment reversal restoring schedules, loan totals and wallet balance
 - security-deposit refund after loan completion
 - collections summary, overdue and upcoming schedules, payment reporting
+- in-app notifications: welcome, deposit, transfer, withdrawal, bill, loan,
+  KYC and deposit-refund alerts, with read and read-all controls
 - trial balance remains balanced
 
 ### Phase 9 — client compatibility (partial)
@@ -337,6 +339,10 @@ POST /api/customer/vip-investments
 GET  /api/customer/vip-investments/:id
 GET  /api/customer/ajo-groups
 POST /api/customer/ajo-groups
+
+GET  /api/notifications
+POST /api/notifications/:id/read
+POST /api/notifications/read-all
 
 GET  /api/customer/alatpay
 POST /api/customer/alatpay/wallet
