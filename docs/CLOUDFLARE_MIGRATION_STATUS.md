@@ -6,8 +6,8 @@
 **Laravel reference app:** Still live on the existing host
 **Cloudflare staging:** Deployed and tested for the ledger foundation
 
-> This is not a completed platform migration. Phases 0–5 and the data
-> foundation are verified on staging. Phases 6–9 and 11–13 are not complete.
+> This is not a completed platform migration. Phases 0–8 and the data
+> foundation are verified on staging. Phases 9–13 are not complete.
 > The live website, portal and Android app still use the existing Laravel API.
 
 ---
@@ -120,9 +120,9 @@ These phases require substantial implementation and are **not** claimed as done:
 | 3 — Authentication, registration, sessions, RBAC, KYC | **Verified on staging** |
 | 4 — Customer banking, balances, transfers, statements, receipts | **Verified on staging** |
 | 5 — Savings, loans, approvals, repayments | **Verified on staging** |
-| 6 — ALATPay and Wema migration | Existing Laravel integrations only; no Worker adapters |
-| 7 — VIP, Ajo, daily savings, bills, cards, dividends | Not started in Workers |
-| 8 — Admin/staff portal API | Not started in Workers |
+| 6 — ALATPay and Wema migration | **ALATPay verified in mock mode; Wema payouts implemented but gated off** |
+| 7 — VIP, Ajo, daily savings, bills, cards, dividends | **Customer features verified; dividends have no source table/route** |
+| 8 — Admin/staff portal API | **Core admin APIs verified** |
 | 9 — Website/portal/Android API cutover | Not started; apps still use Laravel |
 | 10 — Full data/document migration and reconciliation | Partial only |
 | 11 — Full auth, CSRF, rate limiting, Access, monitoring | Staging token only; no app auth/RBAC |
@@ -168,6 +168,56 @@ These phases require substantial implementation and are **not** claimed as done:
 - loan completion, security deposit `refund_pending`, payment receipts
 - maker-checker enforcement (approver cannot disburse the same loan)
 - role denial for staff without `loans.disburse`
+- trial balance remains balanced
+
+### Phase 6 — ALATPay collections and Wema payout gating (verified)
+
+`cloudflare/test/phase6-smoke.mjs` passes against staging:
+
+- ALATPay static wallet overview, KYC/BVN fingerprint gate and consent
+- mock wallet creation and OTP activation, with BVN never returned
+- staging-simulated collection credited to the Durable Object ledger
+- duplicate provider transaction ids do not credit twice
+- invalid webhook signatures are rejected; valid signatures are logged and processed idempotently
+- payout config, bank list and name enquiry remain disabled until Wema is verified
+- payout creation returns 423 while `WEMA_PAYOUT_MODE=disabled`
+- trial balance remains balanced
+
+The Wema payout state machine was additionally exercised in temporary mock mode
+(`pending → processing → successful`, simulated decline with ledger reversal,
+and simulated timeout reconciled on refresh). The deployed staging configuration
+is back to `WEMA_PAYOUT_MODE=disabled`. Live Wema calls still require the official
+payout specification, credentials and `WEMA_PAYOUT_VERIFIED=true`; no live
+payload or encryption scheme has been invented.
+
+### Phase 7 — bills, cards, VIP, Ajo and daily savings (verified)
+
+`cloudflare/test/phase7-smoke.mjs` passes against staging:
+
+- 7 bill categories copied from the Laravel sandbox catalog, identifier validation and sandbox payments
+- airtime, data-plan and prepaid-electricity payments with duplicate protection, tokens and units
+- virtual card create, masked list, PIN-protected details, freeze and termination
+- VIP Investment creation with verified-KYC gate, 2.5% monthly terms and idempotency
+- Ajo group creation with creator membership, unique member phones and pending approval
+- daily savings account summary and history
+- trial balance remains balanced
+
+Dividends are not implemented because the Laravel reference has no dividend
+table or route. They should not be invented.
+
+### Phase 8 — admin/staff API (verified)
+
+`cloudflare/test/phase8-smoke.mjs` passes against staging:
+
+- admin dashboard summary
+- customer search/detail
+- KYC queue, detail, approval and rejection (fingerprints never returned)
+- Ajo approval with schedule generation and rejection
+- daily savings list and idempotent field-officer credit with one-per-day control
+- sandbox account/transaction reporting and trial balance
+- payout, ALATPay and VIP admin lists
+- VIP monthly payout advance through 12 months, principal return and completion
+- portfolio report and worker audit log
 - trial balance remains balanced
 
 ### Worker endpoints currently exposed
@@ -219,8 +269,65 @@ GET  /api/customer/loans/:id
 GET  /api/customer/loans/:id/settlement
 POST /api/customer/loans/:id/repay
 GET  /api/customer/payments
+GET  /api/customer/daily-savings
+GET  /api/customer/cards
+POST /api/customer/cards
+POST /api/customer/cards/:id/details
+PATCH /api/customer/cards/:id
+DELETE /api/customer/cards/:id
+GET  /api/customer/bills/catalog
+POST /api/customer/bills/validate
+POST /api/customer/bills/pay
+GET  /api/customer/bills/payments
+GET  /api/customer/bills/payments/:id
+GET  /api/customer/vip-investments
+POST /api/customer/vip-investments
+GET  /api/customer/vip-investments/:id
+GET  /api/customer/ajo-groups
+POST /api/customer/ajo-groups
+
+GET  /api/customer/alatpay
+POST /api/customer/alatpay/wallet
+POST /api/customer/alatpay/wallet/verify
+POST /api/customer/alatpay/sync
+GET  /api/customer/alatpay/collections
+POST /api/webhooks/alatpay
+
+GET  /api/customer/payouts/config
+GET  /api/customer/payouts/banks
+POST /api/customer/payouts/name-enquiry
+GET  /api/customer/payouts
+POST /api/customer/payouts
+GET  /api/customer/payouts/:id
+POST /api/customer/payouts/:id/refresh
 
 GET  /api/admin/ping
+GET  /api/admin/dashboard
+GET  /api/admin/customers
+GET  /api/admin/customers/:id
+GET  /api/admin/kyc
+GET  /api/admin/kyc/:customerId
+POST /api/admin/kyc/:customerId/verify
+POST /api/admin/kyc/:customerId/reject
+GET  /api/admin/ajo-groups
+POST /api/admin/ajo-groups/:id/approve
+POST /api/admin/ajo-groups/:id/reject
+GET  /api/admin/daily-savings
+POST /api/admin/daily-savings/credit
+GET  /api/admin/banking/accounts
+GET  /api/admin/banking/transactions
+GET  /api/admin/banking/trial-balance
+GET  /api/admin/payouts
+GET  /api/admin/payouts/:id
+POST /api/admin/payouts/:id/reconcile
+GET  /api/admin/alatpay
+POST /api/admin/alatpay/wallets/:id/sync
+GET  /api/admin/vip-investments
+POST /api/admin/vip-investments/:id/advance
+GET  /api/admin/reports/portfolio
+GET /api/admin/reports/trial-balance
+GET  /api/admin/audit-logs
+
 GET  /api/admin/applications
 GET  /api/admin/applications/:id
 POST /api/admin/applications/:id/approve
@@ -231,6 +338,7 @@ POST /api/admin/loans/:id/disburse
 
 POST /api/staging/bootstrap-ledger
 POST /api/staging/customers/:id/kyc/verify   (staging token only)
+POST /api/staging/alatpay/collections        (staging token only)
 
 POST /api/ledger/accounts
 GET  /api/ledger/accounts
@@ -285,6 +393,11 @@ STAGING_TOKEN="$(cat /tmp/bsave-staging-token)" node cloudflare/test/ledger-smok
 node cloudflare/test/phase3-smoke.mjs
 STAGING_TOKEN="$(cat /tmp/bsave-staging-token)" node cloudflare/test/banking-smoke.mjs
 STAGING_TOKEN="$(cat /tmp/bsave-staging-token)" node cloudflare/test/phase5-smoke.mjs
+STAGING_TOKEN="$(cat /tmp/bsave-staging-token)" \
+ALATPAY_WEBHOOK_SECRET="$(cat /tmp/bsave-alatpay-webhook-secret)" \
+  node cloudflare/test/phase6-smoke.mjs
+STAGING_TOKEN="$(cat /tmp/bsave-staging-token)" node cloudflare/test/phase7-smoke.mjs
+STAGING_TOKEN="$(cat /tmp/bsave-staging-token)" node cloudflare/test/phase8-smoke.mjs
 ```
 
 The staging token is **not** in Git. Do not commit it.

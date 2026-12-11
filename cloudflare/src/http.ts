@@ -6,6 +6,25 @@ export interface Env {
   STAGING_TOKEN?: string
   KYC_FINGERPRINT_KEY?: string
   ENVIRONMENT?: string
+  ALATPAY_MODE?: string
+  ALATPAY_BASE_URL?: string
+  ALATPAY_BUSINESS_ID?: string
+  ALATPAY_SECRET_KEY?: string
+  ALATPAY_WEBHOOK_SECRET?: string
+  ALATPAY_BANK_NAME?: string
+  ALATPAY_BANK_CODE?: string
+  WEMA_PAYOUT_MODE?: string
+  WEMA_PAYOUT_VERIFIED?: string
+  WEMA_PAYOUT_ENVIRONMENT?: string
+  WEMA_PAYOUT_BASE_URL?: string
+  WEMA_PAYOUT_USERNAME?: string
+  WEMA_PAYOUT_PASSWORD?: string
+  WEMA_PAYOUT_VENDOR_ID?: string
+  WEMA_PAYOUT_ENCRYPTION_KEY?: string
+  WEMA_PAYOUT_IV?: string
+  WEMA_PAYOUT_MIN_AMOUNT?: string
+  WEMA_PAYOUT_MAX_AMOUNT?: string
+  WEMA_PAYOUT_FEE?: string
 }
 
 const ALLOWED_ORIGINS = new Set([

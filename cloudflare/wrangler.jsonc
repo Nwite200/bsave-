@@ -8,7 +8,16 @@
   "observability": { "enabled": true },
   "vars": {
     "ENVIRONMENT": "staging",
-    "APP_NAME": "Budget S"
+    "APP_NAME": "Budget S",
+    "ALATPAY_MODE": "mock",
+    "ALATPAY_BANK_NAME": "Wema Bank",
+    "ALATPAY_BANK_CODE": "035",
+    "WEMA_PAYOUT_MODE": "disabled",
+    "WEMA_PAYOUT_VERIFIED": "false",
+    "WEMA_PAYOUT_ENVIRONMENT": "sandbox",
+    "WEMA_PAYOUT_MIN_AMOUNT": "100.00",
+    "WEMA_PAYOUT_MAX_AMOUNT": "1000000.00",
+    "WEMA_PAYOUT_FEE": "0.00"
   },
   "d1_databases": [
     {

@@ -11,6 +11,27 @@ import {
   loan as adminLoan, loans as adminLoans, rejectApplication, repay as repayLoan,
 } from './routes/admin-loans'
 import { verifyKyc } from './routes/staging'
+import {
+  advanceVip, alatpayWallets, ajoGroups, approveAjo as approveAjoGroup, auditLogs, bankingAccounts,
+  bankingTransactions as adminBankingTransactions, creditDailySavings, customer as adminCustomer, customers as adminCustomers,
+  dailySavingsList, dashboard as adminDashboard, kycList, kycShow, payout as adminPayout,
+  payouts as adminPayouts, portfolio, reconcilePayoutAdmin, rejectAjo as rejectAjoGroup, rejectKyc,
+  syncAlatpayWallet, vipInvestments as adminVipInvestments, verifyKyc as adminVerifyKyc,
+  adminTrialBalance,
+} from './routes/admin'
+import {
+  ajoIndex, billCatalog, billHistory, billShow, cardDetails, cardsIndex, createAjo, createCard, createVip,
+  dailySavings, destroyCard, payBill, showVip, updateCard, validateBill, vipIndex,
+} from './routes/extras'
+import {
+  collections as alatpayCollections, createWallet as alatpayCreateWallet, overview as alatpayOverview,
+  simulateCollection as stagingAlatpayCollection, sync as alatpaySync, verifyWallet as alatpayVerifyWallet,
+  webhook as alatpayWebhook,
+} from './routes/alatpay'
+import {
+  banks as payoutBanks, config as payoutConfig, enquiry as payoutEnquiry, index as payoutIndex,
+  refresh as payoutRefresh, show as payoutShow, store as payoutStore,
+} from './routes/payouts'
 import { fundGoal, goal as savingsGoal, goals as savingsGoals, storeGoal, updateStatus as updateSavingsStatus, withdrawGoal } from './routes/savings'
 import { bootstrapLedger } from './routes/bootstrap'
 import {
@@ -136,6 +157,7 @@ export default {
     if (path === '/api/public/products') return publicProducts(env, request)
     if (path === '/api/public/quote' && method === 'GET') return publicQuote(env, request)
     if (path === '/sanctum/csrf-cookie' && method === 'GET') return csrfResponse(request)
+    if (path === '/api/webhooks/alatpay' && method === 'POST') return alatpayWebhook(env, request)
 
     if (path === '/api/auth/login' && method === 'POST') return login(env, request)
     if (path === '/api/auth/staff/login' && method === 'POST') return staffLogin(env, request)
@@ -186,6 +208,40 @@ export default {
     if (path.match(/^\/api\/customer\/savings-goals\/\d+$/) && method === 'GET') return savingsGoal(env, request, path.split('/')[4])
 
     if (path === '/api/admin/ping' && method === 'GET') return adminPing(env, request)
+    if (path === '/api/admin/dashboard' && method === 'GET') return adminDashboard(env, request)
+
+    if (path === '/api/admin/customers' && method === 'GET') return adminCustomers(env, request)
+    if (path.match(/^\/api\/admin\/customers\/\d+$/) && method === 'GET') return adminCustomer(env, request, path.split('/')[4])
+
+    if (path === '/api/admin/kyc' && method === 'GET') return kycList(env, request)
+    if (path.match(/^\/api\/admin\/kyc\/\d+\/verify$/) && method === 'POST') return adminVerifyKyc(env, request, path.split('/')[4])
+    if (path.match(/^\/api\/admin\/kyc\/\d+\/reject$/) && method === 'POST') return rejectKyc(env, request, path.split('/')[4])
+    if (path.match(/^\/api\/admin\/kyc\/\d+$/) && method === 'GET') return kycShow(env, request, path.split('/')[4])
+
+    if (path === '/api/admin/ajo-groups' && method === 'GET') return ajoGroups(env, request)
+    if (path.match(/^\/api\/admin\/ajo-groups\/\d+\/approve$/) && method === 'POST') return approveAjoGroup(env, request, path.split('/')[4])
+    if (path.match(/^\/api\/admin\/ajo-groups\/\d+\/reject$/) && method === 'POST') return rejectAjoGroup(env, request, path.split('/')[4])
+
+    if (path === '/api/admin/daily-savings' && method === 'GET') return dailySavingsList(env, request)
+    if (path === '/api/admin/daily-savings/credit' && method === 'POST') return creditDailySavings(env, request)
+
+    if (path === '/api/admin/banking/accounts' && method === 'GET') return bankingAccounts(env, request)
+    if (path === '/api/admin/banking/transactions' && method === 'GET') return adminBankingTransactions(env, request)
+    if (path === '/api/admin/banking/trial-balance' && method === 'GET') return adminTrialBalance(env, request)
+
+    if (path === '/api/admin/payouts' && method === 'GET') return adminPayouts(env, request)
+    if (path.match(/^\/api\/admin\/payouts\/\d+\/reconcile$/) && method === 'POST') return reconcilePayoutAdmin(env, request, path.split('/')[4])
+    if (path.match(/^\/api\/admin\/payouts\/\d+$/) && method === 'GET') return adminPayout(env, request, path.split('/')[4])
+
+    if (path === '/api/admin/alatpay' && method === 'GET') return alatpayWallets(env, request)
+    if (path.match(/^\/api\/admin\/alatpay\/wallets\/\d+\/sync$/) && method === 'POST') return syncAlatpayWallet(env, request, path.split('/')[5])
+
+    if (path === '/api/admin/vip-investments' && method === 'GET') return adminVipInvestments(env, request)
+    if (path.match(/^\/api\/admin\/vip-investments\/\d+\/advance$/) && method === 'POST') return advanceVip(env, request, path.split('/')[4])
+
+    if (path === '/api/admin/reports/portfolio' && method === 'GET') return portfolio(env, request)
+    if (path === '/api/admin/reports/trial-balance' && method === 'GET') return adminTrialBalance(env, request)
+    if (path === '/api/admin/audit-logs' && method === 'GET') return auditLogs(env, request)
     if (path === '/api/admin/applications' && method === 'GET') return adminApplications(env, request)
     if (path.match(/^\/api\/admin\/applications\/\d+\/approve$/) && method === 'POST') return approveApplication(env, request, path.split('/')[4])
     if (path.match(/^\/api\/admin\/applications\/\d+\/reject$/) && method === 'POST') return rejectApplication(env, request, path.split('/')[4])
@@ -194,7 +250,43 @@ export default {
     if (path.match(/^\/api\/admin\/loans\/\d+\/disburse$/) && method === 'POST') return disburseLoan(env, request, path.split('/')[4])
     if (path.match(/^\/api\/admin\/loans\/\d+$/) && method === 'GET') return adminLoan(env, request, path.split('/')[4])
     if (path.match(/^\/api\/customer\/loans\/\d+\/repay$/) && method === 'POST') return repayLoan(env, request, path.split('/')[4])
+    if (path === '/api/customer/alatpay' && method === 'GET') return alatpayOverview(env, request)
+    if (path === '/api/customer/alatpay/wallet' && method === 'POST') return alatpayCreateWallet(env, request)
+    if (path === '/api/customer/alatpay/wallet/verify' && method === 'POST') return alatpayVerifyWallet(env, request)
+    if (path === '/api/customer/alatpay/sync' && method === 'POST') return alatpaySync(env, request)
+    if (path === '/api/customer/alatpay/collections' && method === 'GET') return alatpayCollections(env, request)
+
+    if (path === '/api/customer/payouts/config' && method === 'GET') return payoutConfig(env, request)
+    if (path === '/api/customer/payouts/banks' && method === 'GET') return payoutBanks(env, request)
+    if (path === '/api/customer/payouts/name-enquiry' && method === 'POST') return payoutEnquiry(env, request)
+    if (path === '/api/customer/payouts' && method === 'GET') return payoutIndex(env, request)
+    if (path === '/api/customer/payouts' && method === 'POST') return payoutStore(env, request)
+
+    if (path === '/api/customer/bills/catalog' && method === 'GET') return billCatalog(env, request)
+    if (path === '/api/customer/bills/validate' && method === 'POST') return validateBill(env, request)
+    if (path === '/api/customer/bills/pay' && method === 'POST') return payBill(env, request)
+    if (path === '/api/customer/bills/payments' && method === 'GET') return billHistory(env, request)
+    if (path.match(/^\/api\/customer\/bills\/payments\/\d+$/) && method === 'GET') return billShow(env, request, path.split('/')[5])
+
+    if (path === '/api/customer/cards' && method === 'GET') return cardsIndex(env, request)
+    if (path === '/api/customer/cards' && method === 'POST') return createCard(env, request)
+    if (path.match(/^\/api\/customer\/cards\/\d+\/details$/) && method === 'POST') return cardDetails(env, request, path.split('/')[4])
+    if (path.match(/^\/api\/customer\/cards\/\d+$/) && method === 'PATCH') return updateCard(env, request, path.split('/')[4])
+    if (path.match(/^\/api\/customer\/cards\/\d+$/) && method === 'DELETE') return destroyCard(env, request, path.split('/')[4])
+
+    if (path === '/api/customer/vip-investments' && method === 'GET') return vipIndex(env, request)
+    if (path === '/api/customer/vip-investments' && method === 'POST') return createVip(env, request)
+    if (path.match(/^\/api\/customer\/vip-investments\/\d+$/) && method === 'GET') return showVip(env, request, path.split('/')[4])
+
+    if (path === '/api/customer/ajo-groups' && method === 'GET') return ajoIndex(env, request)
+    if (path === '/api/customer/ajo-groups' && method === 'POST') return createAjo(env, request)
+
+    if (path === '/api/customer/daily-savings' && method === 'GET') return dailySavings(env, request)
+    if (path.match(/^\/api\/customer\/payouts\/\d+\/refresh$/) && method === 'POST') return payoutRefresh(env, request, path.split('/')[4])
+    if (path.match(/^\/api\/customer\/payouts\/\d+$/) && method === 'GET') return payoutShow(env, request, path.split('/')[4])
+
     if (path === '/api/staging/bootstrap-ledger' && method === 'POST') return bootstrapLedger(env, request)
+    if (path === '/api/staging/alatpay/collections' && method === 'POST') return stagingAlatpayCollection(env, request)
     if (path.match(/^\/api\/staging\/customers\/\d+\/kyc\/verify$/) && method === 'POST') return verifyKyc(env, request, path.split('/')[4])
 
     if (path.startsWith('/api/ledger')) return ledger(request, env)
