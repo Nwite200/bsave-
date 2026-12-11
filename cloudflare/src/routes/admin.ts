@@ -1190,3 +1190,188 @@ export async function updateBranch(env: Env, request: Request, id: string): Prom
   await audit(env, request, ctx.user.id, 'branch.updated', `Branch ${existing.name} updated`, { branch_id: existing.id })
   return json({ data: branch }, 200, request)
 }
+
+export async function updateCustomer(env: Env, request: Request, id: string): Promise<Response> {
+  const ctx = await adminContext(env, request, 'customers.manage')
+  if (ctx instanceof Response) return ctx
+  if (!(await authenticatedCsrfValid(request, ctx.session))) return json({ message: 'CSRF token mismatch.' }, 419, request)
+  const existing: any = await env.DB.prepare('SELECT * FROM customers WHERE id = ?').bind(Number(id)).first()
+  if (!existing) return json({ message: 'Customer not found.' }, 404, request)
+  const payload = await body(request)
+  const updates: string[] = []
+  const bindings: any[] = []
+  if (payload.notes !== undefined) { updates.push('notes = ?'); bindings.push(payload.notes ? String(payload.notes).slice(0, 3000) : null) }
+  if (payload.branch_id !== undefined) {
+    const branchId = payload.branch_id ? Number(payload.branch_id) : null
+    if (branchId) {
+      const branch: any = await env.DB.prepare('SELECT id FROM branches WHERE id = ?').bind(branchId).first()
+      if (!branch) return validationError(request, { branch_id: ['Choose a valid branch.'] })
+    }
+    updates.push('branch_id = ?'); bindings.push(branchId)
+  }
+  if (payload.credit_score !== undefined) {
+    const score = Number(payload.credit_score)
+    if (!Number.isInteger(score) || score < 0 || score > 1000) return validationError(request, { credit_score: ['Enter a score between 0 and 1000.'] })
+    updates.push('credit_score = ?'); bindings.push(score)
+  }
+  if (payload.is_blacklisted !== undefined) { updates.push('is_blacklisted = ?'); bindings.push(payload.is_blacklisted ? 1 : 0) }
+  if (!updates.length) return validationError(request, { customer: ['Nothing to update.'] })
+  updates.push('updated_at = ?'); bindings.push(new Date().toISOString()); bindings.push(existing.id)
+  const updated = await env.DB.prepare(`UPDATE customers SET ${updates.join(', ')} WHERE id = ? RETURNING *`).bind(...bindings).first()
+  await audit(env, request, ctx.user.id, 'customer.updated_by_staff', `Customer ${existing.reference} updated`, { customer_reference: existing.reference })
+  return json({ message: 'Customer record updated.', data: updated }, 200, request)
+}
+
+function maskRecipient(channel: string, email: string | null, phone: string | null): string {
+  if ((channel === 'email' || channel === 'whatsapp') && email) {
+    const [name, domain] = email.split('@')
+    return `${name.slice(0, 2)}***@${domain ?? ''}`
+  }
+  if (phone) return `***${phone.slice(-4)}`
+  return '***'
+}
+
+export async function messageCustomer(env: Env, request: Request, id: string): Promise<Response> {
+  const ctx = await adminContext(env, request, 'communications.send')
+  if (ctx instanceof Response) return ctx
+  if (!(await authenticatedCsrfValid(request, ctx.session))) return json({ message: 'CSRF token mismatch.' }, 419, request)
+  const customer: any = await env.DB.prepare(`
+    SELECT c.*, u.email AS user_email FROM customers c LEFT JOIN users u ON u.id = c.user_id WHERE c.id = ?
+  `).bind(Number(id)).first()
+  if (!customer) return json({ message: 'Customer not found.' }, 404, request)
+  const payload = await body(request)
+  const channel = String(payload.channel ?? 'in_app')
+  if (!['in_app', 'email', 'sms', 'whatsapp'].includes(channel)) return validationError(request, { channel: ['Choose a valid channel.'] })
+  const subject = String(payload.subject ?? '').trim().slice(0, 150)
+  const message = String(payload.message ?? '').trim()
+  if (subject.length < 2) return validationError(request, { subject: ['Enter a subject.'] })
+  if (message.length < 10) return validationError(request, { message: ['Enter at least 10 characters.'] })
+  if (channel === 'in_app') {
+    await notifyCustomer(env, customer.id, 'staff_message', subject, message, { channel, staff_id: ctx.user.id })
+  } else {
+    const now = new Date().toISOString()
+    await env.DB.prepare(`
+      INSERT INTO communication_logs (customer_id, channel, template_key, recipient_masked, subject, body, status, provider, metadata, created_at, updated_at)
+      VALUES (?, ?, 'staff_custom_message', ?, ?, ?, 'queued', 'staging', ?, ?, ?)
+    `).bind(customer.id, channel, maskRecipient(channel, customer.user_email ?? customer.email, customer.phone),
+      subject, message, JSON.stringify({ staff_id: ctx.user.id, channel }), now, now).run()
+  }
+  await audit(env, request, ctx.user.id, 'customer.message_sent', `Message sent to ${customer.reference}`, { channel, customer_reference: customer.reference })
+  return json({ message: `Message queued via ${channel}.` }, 200, request)
+}
+
+export async function leads(env: Env, request: Request): Promise<Response> {
+  const ctx = await adminContext(env, request, 'leads.view')
+  if (ctx instanceof Response) return ctx
+  const url = new URL(request.url)
+  const { page, perPage, offset } = pageParams(url)
+  const status = url.searchParams.get('status')
+  const where = status ? 'WHERE status = ?' : ''
+  const bindings = status ? [status] : []
+  const total: any = await env.DB.prepare(`SELECT COUNT(*) AS count FROM leads ${where}`).bind(...bindings).first()
+  const rows = await env.DB.prepare(`SELECT * FROM leads ${where} ORDER BY id DESC LIMIT ? OFFSET ?`).bind(...bindings, perPage, offset).all()
+  return json({
+    data: (rows.results ?? []).map((row: any) => ({ ...row, consent: Boolean(row.consent), metadata: parseJson(row.metadata) })),
+    meta: meta(page, perPage, Number(total?.count ?? 0)),
+  }, 200, request)
+}
+
+export async function updateLead(env: Env, request: Request, id: string): Promise<Response> {
+  const ctx = await adminContext(env, request, 'leads.manage')
+  if (ctx instanceof Response) return ctx
+  if (!(await authenticatedCsrfValid(request, ctx.session))) return json({ message: 'CSRF token mismatch.' }, 419, request)
+  const existing: any = await env.DB.prepare('SELECT * FROM leads WHERE id = ?').bind(Number(id)).first()
+  if (!existing) return json({ message: 'Lead not found.' }, 404, request)
+  const payload = await body(request)
+  const updates: string[] = []
+  const bindings: any[] = []
+  if (payload.status !== undefined) {
+    if (!['new', 'contacted', 'qualified', 'converted', 'lost'].includes(String(payload.status))) return validationError(request, { status: ['Choose a valid lead status.'] })
+    updates.push('status = ?'); bindings.push(String(payload.status))
+  }
+  if (payload.assigned_to !== undefined) { updates.push('assigned_to = ?'); bindings.push(payload.assigned_to ? Number(payload.assigned_to) : null) }
+  if (payload.summary !== undefined) { updates.push('summary = ?'); bindings.push(payload.summary ? String(payload.summary).slice(0, 2000) : null) }
+  if (payload.metadata !== undefined) { updates.push('metadata = ?'); bindings.push(payload.metadata ? JSON.stringify(payload.metadata) : null) }
+  if (!updates.length) return validationError(request, { lead: ['Nothing to update.'] })
+  updates.push('updated_at = ?'); bindings.push(new Date().toISOString()); bindings.push(existing.id)
+  const updated = await env.DB.prepare(`UPDATE leads SET ${updates.join(', ')} WHERE id = ? RETURNING *`).bind(...bindings).first()
+  await audit(env, request, ctx.user.id, 'lead.updated', `Lead ${existing.reference} updated`, { reference: existing.reference })
+  return json({ message: 'Lead updated.', data: updated }, 200, request)
+}
+
+export async function communications(env: Env, request: Request): Promise<Response> {
+  const ctx = await adminContext(env, request, 'communications.view')
+  if (ctx instanceof Response) return ctx
+  const templates = await env.DB.prepare('SELECT * FROM message_templates ORDER BY name').all()
+  const logs = await env.DB.prepare('SELECT * FROM communication_logs ORDER BY id DESC LIMIT 50').all()
+  const counts: any = await env.DB.prepare(`SELECT status, COUNT(*) AS count FROM communication_logs GROUP BY status`).all()
+  return json({
+    data: {
+      templates: templates.results ?? [],
+      recent_logs: (logs.results ?? []).map((row: any) => ({ ...row, metadata: parseJson(row.metadata) })),
+      counts: counts.results ?? [],
+    },
+  }, 200, request)
+}
+
+export async function updateTemplate(env: Env, request: Request, id: string): Promise<Response> {
+  const ctx = await adminContext(env, request, 'communications.send')
+  if (ctx instanceof Response) return ctx
+  if (!(await authenticatedCsrfValid(request, ctx.session))) return json({ message: 'CSRF token mismatch.' }, 419, request)
+  const existing: any = await env.DB.prepare('SELECT * FROM message_templates WHERE id = ?').bind(Number(id)).first()
+  if (!existing) return json({ message: 'Template not found.' }, 404, request)
+  const payload = await body(request)
+  const subject = payload.subject === undefined ? existing.subject : (payload.subject ? String(payload.subject).slice(0, 200) : null)
+  const templateBody = payload.body === undefined ? existing.body : String(payload.body)
+  if (!templateBody || templateBody.length < 5) return validationError(request, { body: ['Enter the template body.'] })
+  const active = payload.is_active === undefined ? existing.is_active : (payload.is_active ? 1 : 0)
+  const updated = await env.DB.prepare('UPDATE message_templates SET subject = ?, body = ?, is_active = ?, updated_at = ? WHERE id = ? RETURNING *')
+    .bind(subject, templateBody, active, new Date().toISOString(), existing.id).first()
+  await audit(env, request, ctx.user.id, 'communication.template_updated', `Template ${existing.key} updated`, { key: existing.key })
+  return json({ message: 'Template updated.', data: updated }, 200, request)
+}
+
+export async function broadcast(env: Env, request: Request): Promise<Response> {
+  const ctx = await adminContext(env, request, 'communications.send')
+  if (ctx instanceof Response) return ctx
+  if (!(await authenticatedCsrfValid(request, ctx.session))) return json({ message: 'CSRF token mismatch.' }, 419, request)
+  const payload = await body(request)
+  const channel = String(payload.channel ?? 'in_app')
+  if (!['in_app', 'email', 'sms', 'whatsapp'].includes(channel)) return validationError(request, { channel: ['Choose a valid channel.'] })
+  const subject = String(payload.subject ?? '').trim().slice(0, 150)
+  const message = String(payload.message ?? '').trim()
+  if (subject.length < 2) return validationError(request, { subject: ['Enter a subject.'] })
+  if (message.length < 10) return validationError(request, { message: ['Enter at least 10 characters.'] })
+  const audience = String(payload.audience ?? 'all')
+  if (!['all', 'kyc_verified', 'active_loans'].includes(audience)) return validationError(request, { audience: ['Choose a valid audience.'] })
+  const where = audience === 'kyc_verified'
+    ? "WHERE c.kyc_status = 'verified'"
+    : audience === 'active_loans'
+      ? "WHERE EXISTS (SELECT 1 FROM loans l WHERE l.customer_id = c.id AND l.status IN ('active','partially_repaid','overdue'))"
+      : ''
+  const rows = await env.DB.prepare(`
+    SELECT c.id, c.reference, c.phone, u.email FROM customers c LEFT JOIN users u ON u.id = c.user_id ${where} ORDER BY c.id LIMIT 500
+  `).all()
+  const recipients = rows.results ?? []
+  const now = new Date().toISOString()
+  let queued = 0
+  for (const recipient of recipients) {
+    if (channel === 'in_app') {
+      await notifyCustomer(env, Number((recipient as any).id), 'broadcast', subject, message, { audience })
+    } else {
+      await env.DB.prepare(`
+        INSERT INTO communication_logs (customer_id, channel, template_key, recipient_masked, subject, body, status, provider, metadata, created_at, updated_at)
+        VALUES (?, ?, 'broadcast', ?, ?, ?, 'queued', 'staging', ?, ?, ?)
+      `).bind((recipient as any).id, channel, maskRecipient(channel, (recipient as any).email, (recipient as any).phone),
+        subject, message, JSON.stringify({ audience, staff_id: ctx.user.id }), now, now).run()
+    }
+    queued++
+  }
+  try {
+    await env.EVENTS.send({ type: 'communication.broadcast', channel, audience, recipients: queued, subject, at: now })
+  } catch {
+    // The log rows remain queued even if the queue binding is unavailable.
+  }
+  await audit(env, request, ctx.user.id, 'communication.broadcast', `Broadcast queued to ${queued} customers`, { channel, audience, recipients: queued })
+  return json({ message: `Broadcast queued for ${queued} customers.`, data: { queued, channel, audience, provider: 'staging' } }, 201, request)
+}

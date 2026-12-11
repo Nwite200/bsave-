@@ -12,6 +12,9 @@ import {
 } from './routes/admin-loans'
 import { verifyKyc } from './routes/staging'
 import {
+  contact as publicContact, complaint as publicComplaint, quote as publicQuotePost, faqs as publicFaqs,
+} from './routes/public'
+import {
   face as kycFace, storeAddress, updateAddress, storeBusiness, storeGuarantor,
 } from './routes/onboarding'
 import { index as notificationsIndex, read as notificationRead, readAll as notificationsReadAll } from './routes/notifications'
@@ -29,7 +32,8 @@ import {
   collectionsOverdue, collectionsUpcoming, settings as adminSettings, updateSettings as adminUpdateSettings,
   products as adminProducts, storeProduct, updateProduct, toggleProduct, collectionsReport,
   securityDeposits, insurance, staff as adminStaff, storeStaff, updateStaff, updateRolePermissions,
-  storeBranch, updateBranch,
+  storeBranch, updateBranch, updateCustomer as adminUpdateCustomer, messageCustomer, leads as adminLeads,
+  updateLead, communications as adminCommunications, updateTemplate, broadcast,
 } from './routes/admin'
 import {
   ajoIndex, billCatalog, billHistory, billShow, cardDetails, cardsIndex, createAjo, createCard, createVip,
@@ -176,6 +180,10 @@ export default {
     if (path === '/api/public/config') return publicConfig(env, request)
     if (path === '/api/public/products') return publicProducts(env, request)
     if (path === '/api/public/quote' && method === 'GET') return publicQuote(env, request)
+    if (path === '/api/public/quote' && method === 'POST') return publicQuotePost(env, request)
+    if (path === '/api/public/contact' && method === 'POST') return publicContact(env, request)
+    if (path === '/api/public/complaints' && method === 'POST') return publicComplaint(env, request)
+    if (path === '/api/public/faqs' && method === 'GET') return publicFaqs(env, request)
     if (path === '/sanctum/csrf-cookie' && method === 'GET') return csrfResponse(request)
     if (path === '/api/webhooks/alatpay' && method === 'POST') return alatpayWebhook(env, request)
 
@@ -255,6 +263,8 @@ export default {
 
     if (path === '/api/admin/customers' && method === 'GET') return adminCustomers(env, request)
     if (path.match(/^\/api\/admin\/customers\/\d+$/) && method === 'GET') return adminCustomer(env, request, path.split('/')[4])
+    if (path.match(/^\/api\/admin\/customers\/\d+$/) && method === 'PUT') return adminUpdateCustomer(env, request, path.split('/')[4])
+    if (path.match(/^\/api\/admin\/customers\/\d+\/message$/) && method === 'POST') return messageCustomer(env, request, path.split('/')[4])
 
     if (path === '/api/admin/kyc' && method === 'GET') return kycList(env, request)
     if (path.match(/^\/api\/admin\/kyc\/\d+\/verify$/) && method === 'POST') return adminVerifyKyc(env, request, path.split('/')[4])
@@ -302,6 +312,11 @@ export default {
     if (path === '/api/admin/reconciliation' && method === 'GET') return reconciliation(env, request)
     if (path === '/api/admin/audit-logs' && method === 'GET') return auditLogs(env, request)
     if (path === '/api/admin/support' && method === 'GET') return adminSupport(env, request)
+    if (path === '/api/admin/leads' && method === 'GET') return adminLeads(env, request)
+    if (path.match(/^\/api\/admin\/leads\/\d+$/) && method === 'PUT') return updateLead(env, request, path.split('/')[4])
+    if (path === '/api/admin/communications' && method === 'GET') return adminCommunications(env, request)
+    if (path.match(/^\/api\/admin\/communications\/templates\/\d+$/) && method === 'PUT') return updateTemplate(env, request, path.split('/')[5])
+    if (path === '/api/admin/communications/broadcast' && method === 'POST') return broadcast(env, request)
     if (path === '/api/admin/staff' && method === 'GET') return adminStaff(env, request)
     if (path === '/api/admin/staff' && method === 'POST') return storeStaff(env, request)
     if (path.match(/^\/api\/admin\/staff\/\d+$/) && method === 'PUT') return updateStaff(env, request, path.split('/')[4])

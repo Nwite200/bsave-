@@ -103,6 +103,61 @@ const insurance = await call('/api/admin/insurance', { jar: admin })
 assert.equal(insurance.status, 200)
 assert.ok(Array.isArray(insurance.body.data))
 
+// Public website compatibility
+const contact = await call('/api/public/contact', {
+  method: 'POST', body: { name: 'Public Visitor', email: 'public@example.ng', subject: 'Website enquiry', message: 'I would like to know more about Budget Save.' },
+})
+assert.equal(contact.status, 201, JSON.stringify(contact.body))
+const publicComplaint = await call('/api/public/complaints', {
+  method: 'POST', body: { name: 'Public Visitor', email: 'public@example.ng', category: 'service', subject: 'Website complaint', description: 'This is a public complaint submitted during the configuration test.' },
+})
+assert.equal(publicComplaint.status, 201, JSON.stringify(publicComplaint.body))
+const publicQuote = await call('/api/public/quote', {
+  method: 'POST', body: { principal: 100000, duration_months: 6, loan_product_id: 1 },
+})
+assert.equal(publicQuote.status, 200, JSON.stringify(publicQuote.body))
+assert.equal(publicQuote.body.data.total_repayment, '143500.00')
+const faqs = await call('/api/public/faqs')
+assert.equal(faqs.status, 200)
+
+// Admin customer update and in-app message
+const customerUpdate = await call('/api/admin/customers/1', {
+  method: 'PUT', jar: admin, csrf: token, body: { notes: 'Configuration test note', credit_score: 720 },
+})
+assert.equal(customerUpdate.status, 200, JSON.stringify(customerUpdate.body))
+const message = await call('/api/admin/customers/1/message', {
+  method: 'POST', jar: admin, csrf: token,
+  body: { channel: 'in_app', subject: 'Configuration test', message: 'This is an in-app staff message from the configuration test.' },
+})
+assert.equal(message.status, 200, JSON.stringify(message.body))
+
+// Leads and communications
+const leads = await call('/api/admin/leads', { jar: admin })
+assert.equal(leads.status, 200)
+if (leads.body.data.length) {
+  const lead = leads.body.data[0]
+  const updatedLead = await call(`/api/admin/leads/${lead.id}`, {
+    method: 'PUT', jar: admin, csrf: token, body: { status: 'contacted', summary: 'Contacted during configuration test.' },
+  })
+  assert.equal(updatedLead.status, 200, JSON.stringify(updatedLead.body))
+}
+const communications = await call('/api/admin/communications', { jar: admin })
+assert.equal(communications.status, 200, JSON.stringify(communications.body))
+assert.ok(Array.isArray(communications.body.data.templates))
+if (communications.body.data.templates.length) {
+  const template = communications.body.data.templates[0]
+  const updatedTemplate = await call(`/api/admin/communications/templates/${template.id}`, {
+    method: 'PUT', jar: admin, csrf: token, body: { subject: template.subject, body: template.body, is_active: Boolean(template.is_active) },
+  })
+  assert.equal(updatedTemplate.status, 200, JSON.stringify(updatedTemplate.body))
+}
+const broadcast = await call('/api/admin/communications/broadcast', {
+  method: 'POST', jar: admin, csrf: token,
+  body: { channel: 'in_app', subject: 'Configuration test broadcast', message: 'This broadcast was queued by the configuration smoke test.', audience: 'all' },
+})
+assert.equal(broadcast.status, 201, JSON.stringify(broadcast.body))
+assert.ok(broadcast.body.data.queued >= 1)
+
 const trial = await call('/api/admin/banking/trial-balance', { jar: admin })
 assert.equal(trial.status, 200)
 assert.equal(trial.body.data.balanced, true)
@@ -112,5 +167,9 @@ console.log(JSON.stringify({
   settings: { groups: Object.keys(settings.body.data.groups), updated: true, blocked_live_lending: true },
   product: { id: productId, slug, updated: updated.body.data.name, active_after_toggle: toggled.body.data.is_active, hidden_publicly: true },
   reports: { collections: true, security_deposits: deposits.body.data.length, insurance: insurance.body.data.length },
+  public: { contact: true, complaint: publicComplaint.body.data.reference, quote: publicQuote.body.data.total_repayment, faqs: true },
+  customer_admin: { updated: true, message: message.body.message },
+  communications: { templates: communications.body.data.templates.length, queued: broadcast.body.data.queued },
+  leads: leads.body.data.length,
   trial_balanced: trial.body.data.balanced,
 }, null, 2))

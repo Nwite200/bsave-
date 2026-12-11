@@ -226,6 +226,9 @@ table or route. They should not be invented.
 - customer addresses, business details, guarantors and private R2 selfie capture
 - savings goal updates, CSV summaries and R2-backed goal images
 - customer complaints and admin support resolution
+- public contact/complaint forms, FAQ and POST loan quote compatibility
+- admin customer notes/score updates and staff messages
+- leads and communication template/broadcast queues (staging provider only)
 - settings read/update with live-lending and regulatory-status guards
 - loan product create/update/toggle and public visibility
 - collections report, security-deposit and insurance listings
@@ -287,6 +290,10 @@ GET  /health
 GET  /api/public/config
 GET  /api/public/products
 GET  /api/public/quote
+POST /api/public/quote
+POST /api/public/contact
+POST /api/public/complaints
+GET  /api/public/faqs
 
 GET  /sanctum/csrf-cookie
 POST /api/auth/login
@@ -382,6 +389,13 @@ GET  /api/admin/ping
 GET  /api/admin/dashboard
 GET  /api/admin/customers
 GET  /api/admin/customers/:id
+PUT  /api/admin/customers/:id
+POST /api/admin/customers/:id/message
+GET  /api/admin/leads
+PUT  /api/admin/leads/:id
+GET  /api/admin/communications
+PUT  /api/admin/communications/templates/:id
+POST /api/admin/communications/broadcast
 GET  /api/admin/kyc
 GET  /api/admin/kyc/:customerId
 POST /api/admin/kyc/:customerId/verify
