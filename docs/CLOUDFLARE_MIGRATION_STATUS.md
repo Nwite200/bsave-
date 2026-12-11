@@ -1,0 +1,260 @@
+# Cloudflare migration status
+
+**Branch:** `migration/cloudflare-native`
+**Date:** 11 December 2026
+**Production changed:** No
+**Laravel reference app:** Still live on the existing host
+**Cloudflare staging:** Deployed and tested for the ledger foundation
+
+> This is not a completed platform migration. Phases 0–2 and the data
+> foundation are verified. Phases 3–9 and 11–13 are not complete. The live
+> website, portal and Android app still use the existing Laravel API.
+
+---
+
+## 1. Completed and verified
+
+### Phase 0 — audit, backup, classification
+
+| Item | Result |
+|---|---|
+| Route inventory | **214 routes** / **208 API routes** captured in `cloudflare/inventory/routes.json` |
+| Table inventory | **74 tables**, **1,010 rows** captured in `cloudflare/inventory/tables.json` |
+| SQLite backup | `~/bsave-backups/2026-12-11/database.sqlite` |
+| PostgreSQL backup | `~/bsave-backups/2026-12-11/budget_s.sql` |
+| SHA-256 | `07028c5904156cd4a8cc50a274ca7552d54704a81f6079e3dabf012055c13f07` |
+| Baseline Laravel tests | **79 passed, 480 assertions** |
+| Data classification | All current records are demo/test/simulation; `is_demo = 1` in D1 |
+| Demo flags | `data_classification` table in D1 |
+| Sensitive exclusions | Sessions, tokens, password resets, webhook payloads, audit/communication logs excluded from staging import |
+
+### Phase 1 — Cloudflare foundation
+
+| Service | Resource |
+|---|---|
+| Worker | `bsave-cloudflare-staging` |
+| Staging URL | `https://bsave-cloudflare-staging.easterntechexpo.workers.dev` |
+| Health | `/health` → 200, D1 `ok` |
+| D1 | `bsave-cloudflare-staging` · `e9c84958-6c5a-411b-88ca-1d8243cde11c` |
+| D1 schema | 74-table Laravel schema + demo classification migration |
+| Durable Object | `LedgerDO` (SQLite-backed, NGN) |
+| R2 | `bsave-documents-staging` (private; put/get verified) |
+| Queue | `bsave-events-staging` with DLQ `bsave-events-dlq`; producer + consumer verified |
+| Cron | `*/5 * * * *` |
+| Secrets | `STAGING_TOKEN` set as a Worker secret; local `.dev.vars` is gitignored |
+| CORS | Budget Save production hosts + localhost:5175 |
+| Production routing | Unchanged |
+
+### Phase 2 — authoritative ledger
+
+Implemented in `cloudflare/src/ledger/LedgerDO.ts`:
+
+- Integer kobo only; no floating-point arithmetic.
+- Append-only journal entries and lines.
+- Balanced double-entry validation.
+- Unique idempotency keys.
+- Account-level currency checks.
+- Negative-balance prevention for asset/liability/equity accounts.
+- Atomic postings through `transactionSync`.
+- Transfers.
+- Reversals as new entries, never edits.
+- Trial balance.
+- Single-threaded Durable Object serialization.
+
+Staging integration test `cloudflare/test/ledger-smoke.mjs` passed:
+
+```json
+{
+  "ok": true,
+  "duplicate": true,
+  "concurrent": [
+    { "status": 200, "error": null },
+    { "status": 400, "error": "insufficient_funds" }
+  ],
+  "wallet_final_kobo": 40000,
+  "trial_balanced": true,
+  "total_debit_kobo": 440000
+}
+```
+
+This proves:
+
+- duplicate idempotency does not post twice
+- insufficient funds are rejected
+- two simultaneous 60,000 debits from a 100,000 balance cannot both succeed
+- reversal restores the balance
+- the trial balance remains balanced
+
+### Phase 10 — data foundation (partial)
+
+- Full SQLite schema applied to D1.
+- Core demo data imported: **657 changes**.
+- Counts match the source for included tables:
+
+```text
+users                    12
+customers                 7
+loans                     3
+loan_schedules           21
+savings_goals             3
+bank_journal_entries     42
+sandbox_transactions     38
+payout_requests           3
+vip_investments           1
+audit_logs                0  (excluded pending PII review)
+```
+
+- Export script: `cloudflare/scripts/export-sqlite.py`.
+- Demo flags and classification table: `cloudflare/migrations/0002_demo_classification.sql`.
+- KYC document files are **not** yet moved to R2; only metadata is imported.
+- No financial reconciliation between Laravel ledger and DO ledger yet.
+
+---
+
+## 2. Not completed
+
+These phases require substantial implementation and are **not** claimed as done:
+
+| Phase | Status |
+|---|---|
+| 3 — Authentication, registration, sessions, RBAC, KYC | Not started in Workers |
+| 4 — Customer banking, balances, transfers, statements, receipts | Not started in Workers |
+| 5 — Savings, loans, approvals, repayments | Not started in Workers |
+| 6 — ALATPay and Wema migration | Existing Laravel integrations only; no Worker adapters |
+| 7 — VIP, Ajo, daily savings, bills, cards, dividends | Not started in Workers |
+| 8 — Admin/staff portal API | Not started in Workers |
+| 9 — Website/portal/Android API cutover | Not started; apps still use Laravel |
+| 10 — Full data/document migration and reconciliation | Partial only |
+| 11 — Full auth, CSRF, rate limiting, Access, monitoring | Staging token only; no app auth/RBAC |
+| 12 — End-to-end platform tests | Ledger smoke only |
+| 13 — Production cutover | Not attempted |
+
+The Cloudflare staging Worker currently exposes only:
+
+```text
+GET  /health
+GET  /api/public/config
+GET  /api/public/products
+POST /api/ledger/accounts
+GET  /api/ledger/accounts
+GET  /api/ledger/accounts/:id/balance
+POST /api/ledger/post
+POST /api/ledger/transfer
+POST /api/ledger/reverse
+GET  /api/ledger/trial-balance
+GET  /api/ledger/entries/:id
+```
+
+It does **not** serve the existing website, portal or Android API contracts.
+
+---
+
+## 3. Why the full migration is not complete
+
+The Laravel reference contains:
+
+- 214 routes
+- 208 API routes
+- 44 controllers
+- 61 models
+- 74 tables
+- 21 services
+- session/CSRF auth, WebAuthn, 2FA, transaction PIN
+- KYC documents and identity workflows
+- two ledger implementations
+- loans, savings, bills, cards, Ajo, daily savings, VIP
+- ALATPay collections and Wema payout state machines
+- admin/staff permissions and reporting
+
+A complete Workers/D1/DO rewrite is a multi-month programme. It cannot be
+honestly completed in one session. The correct next step is to continue the
+phased migration from the tested ledger foundation, not to switch production
+traffic to an incomplete API.
+
+---
+
+## 4. Staging verification commands
+
+```bash
+# Health
+curl https://bsave-cloudflare-staging.easterntechexpo.workers.dev/health
+
+# Public config
+curl https://bsave-cloudflare-staging.easterntechexpo.workers.dev/api/public/config
+
+# Ledger smoke test (token is a Worker secret; local copy is /tmp/bsave-staging-token)
+STAGING_TOKEN="$(cat /tmp/bsave-staging-token)" \
+  node cloudflare/test/ledger-smoke.mjs
+```
+
+The staging token is **not** in Git. Do not commit it.
+
+---
+
+## 5. Security notes
+
+- R2 bucket is private; no public object URL.
+- D1 contains demo/test data only; real records must be imported with
+  `is_demo = 0` after verification.
+- Sessions, personal access tokens, password resets, webhook payloads, audit
+  logs and communication logs were excluded from the staging import.
+- The staging API uses a single staging token, not production authentication.
+- Cloudflare Access is not configured yet.
+- No Wema live payouts; no real-money movement.
+- The production Worker, DNS, Laravel database and APK were not changed.
+
+---
+
+## 6. Remaining blockers
+
+1. **Full rewrite effort.** Phases 3–9 need a dedicated implementation period.
+2. **Wema payout specification.** The public developer portal does not expose
+   the payout schema; live payouts remain disabled.
+3. **Cloudflare Access.** The current API token cannot configure Zero Trust
+   Access; the staff portal still needs an Access application and policy.
+4. **Android verification.** A real-device login/transfer test against staging
+   is still required.
+5. **Financial reconciliation.** The Laravel ledger and the new DO ledger have
+   not been reconciled in shadow mode.
+6. **KYC documents.** Files still live on the Laravel host; they must move to R2
+   with signed access before customer cutover.
+7. **D1/DO performance at scale.** Current tests are functional, not load tests.
+
+---
+
+## 7. Cost estimate
+
+At the current staging scale:
+
+| Service | Estimated |
+|---|---:|
+| Workers | $0–$5 |
+| D1 | < $1 |
+| Durable Objects | $0–$5 |
+| R2 | $0 (under free tier) |
+| Queues | < $1 |
+| Cron | included |
+| **Total** | **~$0–$12/month** |
+
+Production with real traffic should budget **$5–$50/month** before support,
+email/SMS, KYC provider and monitoring costs.
+
+---
+
+## 8. Production cutover checklist
+
+- [ ] Auth/session/RBAC parity
+- [ ] Customer/account APIs
+- [ ] Banking and transfer APIs
+- [ ] Loans/savings/repayments parity
+- [ ] ALATPay webhook parity
+- [ ] Wema payout spec and sandbox tests
+- [ ] Admin/staff APIs and permissions
+- [ ] Website/portal/Android staging tests
+- [ ] Data reconciliation and document migration to R2
+- [ ] Shadow ledger comparison and sign-off
+- [ ] Cloudflare Access and WAF
+- [ ] Backups, restore drill, monitoring
+- [ ] Explicit production approval
+
+Until all of these pass, the Laravel app remains the production reference.

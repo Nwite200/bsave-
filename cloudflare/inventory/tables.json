@@ -1,0 +1,1394 @@
+[
+  {
+    "table": "ai_action_logs",
+    "rows": 0,
+    "columns": [
+      "id",
+      "ai_conversation_id",
+      "user_id",
+      "action",
+      "payload",
+      "status",
+      "result",
+      "ip_address",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "ai_conversations",
+    "rows": 2,
+    "columns": [
+      "id",
+      "user_id",
+      "session_token",
+      "mode",
+      "title",
+      "context",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "ai_messages",
+    "rows": 10,
+    "columns": [
+      "id",
+      "ai_conversation_id",
+      "role",
+      "content",
+      "intent",
+      "metadata",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "ajo_groups",
+    "rows": 1,
+    "columns": [
+      "id",
+      "reference",
+      "creator_id",
+      "name",
+      "contribution_amount",
+      "frequency",
+      "member_limit",
+      "start_date",
+      "status",
+      "payout_order",
+      "schedule",
+      "approved_by",
+      "approved_at",
+      "rejection_reason",
+      "metadata",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "ajo_members",
+    "rows": 3,
+    "columns": [
+      "id",
+      "group_id",
+      "name",
+      "phone",
+      "email",
+      "position",
+      "is_creator",
+      "status",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "alatpay_collections",
+    "rows": 0,
+    "columns": [
+      "id",
+      "alatpay_wallet_id",
+      "customer_id",
+      "provider_transaction_id",
+      "amount",
+      "narration",
+      "channel",
+      "status",
+      "paid_at",
+      "raw",
+      "sandbox_transaction_id",
+      "bank_journal_entry_id",
+      "credited_at",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "alatpay_wallets",
+    "rows": 0,
+    "columns": [
+      "id",
+      "customer_id",
+      "business_id",
+      "static_wallet_id",
+      "otp_tracking_id",
+      "account_number",
+      "account_name",
+      "bank_name",
+      "bank_code",
+      "wallet_type",
+      "status",
+      "last_synced_at",
+      "last_error",
+      "metadata",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "alatpay_webhook_events",
+    "rows": 5,
+    "columns": [
+      "id",
+      "event_type",
+      "signature_valid",
+      "ip",
+      "payload",
+      "headers",
+      "processed_at",
+      "error",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "audit_logs",
+    "rows": 195,
+    "columns": [
+      "id",
+      "user_id",
+      "action",
+      "auditable_type",
+      "auditable_id",
+      "description",
+      "old_values",
+      "new_values",
+      "ip_address",
+      "user_agent",
+      "request_id",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "bank_journal_entries",
+    "rows": 42,
+    "columns": [
+      "id",
+      "reference",
+      "idempotency_key",
+      "type",
+      "description",
+      "amount",
+      "status",
+      "posted_at",
+      "metadata",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "bank_journal_lines",
+    "rows": 84,
+    "columns": [
+      "id",
+      "journal_entry_id",
+      "account_code",
+      "debit",
+      "credit",
+      "memo",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "bank_ledger_accounts",
+    "rows": 15,
+    "columns": [
+      "code",
+      "name",
+      "type",
+      "normal_balance",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "bill_payments",
+    "rows": 8,
+    "columns": [
+      "id",
+      "customer_id",
+      "account_id",
+      "sandbox_transaction_id",
+      "reference",
+      "idempotency_key",
+      "provider_code",
+      "provider_name",
+      "category",
+      "identifier",
+      "identifier_label",
+      "meter_type",
+      "plan_code",
+      "plan_name",
+      "amount",
+      "fee",
+      "status",
+      "token",
+      "units",
+      "customer_name",
+      "narration",
+      "metadata",
+      "paid_at",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "branches",
+    "rows": 2,
+    "columns": [
+      "id",
+      "name",
+      "code",
+      "address",
+      "phone",
+      "is_active",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "businesses",
+    "rows": 1,
+    "columns": [
+      "id",
+      "customer_id",
+      "name",
+      "rc_number",
+      "sector",
+      "address",
+      "monthly_revenue",
+      "years_operating",
+      "employees",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "cache",
+    "rows": 34,
+    "columns": [
+      "key",
+      "value",
+      "expiration"
+    ]
+  },
+  {
+    "table": "cache_locks",
+    "rows": 0,
+    "columns": [
+      "key",
+      "owner",
+      "expiration"
+    ]
+  },
+  {
+    "table": "communication_logs",
+    "rows": 9,
+    "columns": [
+      "id",
+      "customer_id",
+      "loan_id",
+      "channel",
+      "template_key",
+      "recipient_masked",
+      "subject",
+      "body",
+      "status",
+      "provider",
+      "provider_message_id",
+      "error",
+      "scheduled_for",
+      "sent_at",
+      "attempts",
+      "dedupe_key",
+      "metadata",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "complaints",
+    "rows": 1,
+    "columns": [
+      "id",
+      "reference",
+      "customer_id",
+      "name",
+      "email",
+      "phone",
+      "category",
+      "subject",
+      "description",
+      "status",
+      "priority",
+      "resolution",
+      "resolved_by",
+      "resolved_at",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "contact_messages",
+    "rows": 1,
+    "columns": [
+      "id",
+      "name",
+      "email",
+      "phone",
+      "subject",
+      "message",
+      "status",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "customer_addresses",
+    "rows": 6,
+    "columns": [
+      "id",
+      "customer_id",
+      "type",
+      "line1",
+      "line2",
+      "city",
+      "state",
+      "country",
+      "postal_code",
+      "is_primary",
+      "verified_at",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "customer_consents",
+    "rows": 10,
+    "columns": [
+      "id",
+      "customer_id",
+      "type",
+      "version",
+      "granted",
+      "ip_address",
+      "user_agent",
+      "granted_at",
+      "revoked_at",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "customer_documents",
+    "rows": 1,
+    "columns": [
+      "id",
+      "customer_id",
+      "type",
+      "title",
+      "path",
+      "original_name",
+      "mime_type",
+      "size",
+      "status",
+      "reviewed_by",
+      "review_notes",
+      "reviewed_at",
+      "expires_at",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "customer_kyc_records",
+    "rows": 7,
+    "columns": [
+      "id",
+      "customer_id",
+      "nin_last4",
+      "bvn_last4",
+      "nin_status",
+      "bvn_status",
+      "liveness_status",
+      "address_status",
+      "document_status",
+      "overall_status",
+      "provider_reference",
+      "metadata",
+      "reviewed_by",
+      "review_notes",
+      "verified_at",
+      "created_at",
+      "updated_at",
+      "bvn_fingerprint",
+      "nin_fingerprint",
+      "face_captured_at"
+    ]
+  },
+  {
+    "table": "customers",
+    "rows": 7,
+    "columns": [
+      "id",
+      "user_id",
+      "branch_id",
+      "reference",
+      "first_name",
+      "middle_name",
+      "last_name",
+      "date_of_birth",
+      "gender",
+      "marital_status",
+      "phone",
+      "email",
+      "employment_type",
+      "employer_name",
+      "job_title",
+      "employment_started_on",
+      "monthly_income",
+      "other_monthly_income",
+      "business_name",
+      "business_registration_number",
+      "business_sector",
+      "business_address",
+      "kyc_status",
+      "credit_score",
+      "onboarding_step",
+      "next_of_kin_name",
+      "next_of_kin_phone",
+      "next_of_kin_relationship",
+      "notes",
+      "is_blacklisted",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "phone_verified_at"
+    ]
+  },
+  {
+    "table": "daily_officer_customers",
+    "rows": 1,
+    "columns": [
+      "id",
+      "officer_id",
+      "customer_id",
+      "assigned_by",
+      "active",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "daily_remittances",
+    "rows": 0,
+    "columns": [
+      "id",
+      "reference",
+      "officer_id",
+      "business_date",
+      "declared_amount",
+      "verified_amount",
+      "difference",
+      "status",
+      "cashier_id",
+      "notes",
+      "submitted_at",
+      "verified_at",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "daily_savings_accounts",
+    "rows": 1,
+    "columns": [
+      "id",
+      "customer_id",
+      "account_number",
+      "balance",
+      "daily_target",
+      "status",
+      "created_at",
+      "updated_at",
+      "start_date",
+      "cycle_days",
+      "monthly_deduction",
+      "next_settlement_date",
+      "officer_id"
+    ]
+  },
+  {
+    "table": "daily_savings_transactions",
+    "rows": 2,
+    "columns": [
+      "id",
+      "account_id",
+      "customer_id",
+      "agent_id",
+      "reference",
+      "idempotency_key",
+      "amount",
+      "type",
+      "balance_after",
+      "narration",
+      "status",
+      "created_at",
+      "updated_at",
+      "collection_date",
+      "receipt_number",
+      "remittance_id"
+    ]
+  },
+  {
+    "table": "failed_jobs",
+    "rows": 0,
+    "columns": [
+      "id",
+      "uuid",
+      "connection",
+      "queue",
+      "payload",
+      "exception",
+      "failed_at"
+    ]
+  },
+  {
+    "table": "guarantors",
+    "rows": 1,
+    "columns": [
+      "id",
+      "customer_id",
+      "full_name",
+      "phone",
+      "email",
+      "relationship",
+      "occupation",
+      "employer",
+      "address",
+      "id_type",
+      "id_last4",
+      "status",
+      "consent_at",
+      "verified_by",
+      "verification_notes",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "insurance_records",
+    "rows": 3,
+    "columns": [
+      "id",
+      "loan_id",
+      "customer_id",
+      "provider",
+      "policy_number",
+      "premium_amount",
+      "cover_amount",
+      "status",
+      "starts_at",
+      "ends_at",
+      "metadata",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "job_batches",
+    "rows": 0,
+    "columns": [
+      "id",
+      "name",
+      "total_jobs",
+      "pending_jobs",
+      "failed_jobs",
+      "failed_job_ids",
+      "options",
+      "cancelled_at",
+      "created_at",
+      "finished_at"
+    ]
+  },
+  {
+    "table": "jobs",
+    "rows": 0,
+    "columns": [
+      "id",
+      "queue",
+      "payload",
+      "attempts",
+      "reserved_at",
+      "available_at",
+      "created_at"
+    ]
+  },
+  {
+    "table": "leads",
+    "rows": 0,
+    "columns": [
+      "id",
+      "reference",
+      "name",
+      "phone",
+      "email",
+      "interest_type",
+      "message",
+      "preferred_contact",
+      "consent",
+      "source_page",
+      "ai_conversation_id",
+      "summary",
+      "status",
+      "assigned_to",
+      "metadata",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "ledger_accounts",
+    "rows": 9,
+    "columns": [
+      "id",
+      "code",
+      "name",
+      "type",
+      "normal_balance",
+      "is_system",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "ledger_entries",
+    "rows": 35,
+    "columns": [
+      "id",
+      "ledger_transaction_id",
+      "ledger_account_id",
+      "debit",
+      "credit",
+      "memo",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "ledger_transactions",
+    "rows": 10,
+    "columns": [
+      "id",
+      "reference",
+      "idempotency_key",
+      "type",
+      "description",
+      "amount",
+      "currency",
+      "status",
+      "source_type",
+      "source_id",
+      "posted_by",
+      "posted_at",
+      "reversal_of_id",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "is_test"
+    ]
+  },
+  {
+    "table": "loan_applications",
+    "rows": 8,
+    "columns": [
+      "id",
+      "reference",
+      "customer_id",
+      "loan_product_id",
+      "product_name",
+      "category",
+      "principal",
+      "duration_months",
+      "purpose",
+      "status",
+      "pricing_snapshot",
+      "interest_amount",
+      "insurance_amount",
+      "annual_charge_amount",
+      "total_repayment",
+      "security_deposit_amount",
+      "monthly_instalment",
+      "net_disbursement",
+      "requested_first_due_date",
+      "guarantor_id",
+      "business_id",
+      "assigned_officer_id",
+      "submitted_at",
+      "decision_at",
+      "decision_notes",
+      "rejection_reason",
+      "agreement_reference",
+      "agreement_accepted_at",
+      "information_requested_at",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "is_test"
+    ]
+  },
+  {
+    "table": "loan_approvals",
+    "rows": 0,
+    "columns": [
+      "id",
+      "loan_application_id",
+      "level",
+      "approver_id",
+      "decision",
+      "notes",
+      "decided_at",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "loan_products",
+    "rows": 4,
+    "columns": [
+      "id",
+      "name",
+      "slug",
+      "category",
+      "description",
+      "min_amount",
+      "max_amount",
+      "min_duration_months",
+      "max_duration_months",
+      "monthly_interest_rate",
+      "insurance_rate",
+      "annual_charge_rate",
+      "security_deposit_rate",
+      "repayment_frequency",
+      "requires_guarantor",
+      "is_active",
+      "effective_from",
+      "metadata",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "loan_schedules",
+    "rows": 21,
+    "columns": [
+      "id",
+      "loan_id",
+      "installment_no",
+      "due_date",
+      "principal_due",
+      "interest_due",
+      "insurance_due",
+      "annual_charge_due",
+      "total_due",
+      "amount_paid",
+      "status",
+      "paid_at",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "loan_transactions",
+    "rows": 8,
+    "columns": [
+      "id",
+      "loan_id",
+      "customer_id",
+      "type",
+      "amount",
+      "reference",
+      "idempotency_key",
+      "provider",
+      "provider_reference",
+      "status",
+      "posted_by",
+      "posted_at",
+      "reversed_by",
+      "reversal_of_id",
+      "notes",
+      "metadata",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "loans",
+    "rows": 3,
+    "columns": [
+      "id",
+      "reference",
+      "loan_application_id",
+      "customer_id",
+      "loan_product_id",
+      "principal",
+      "pricing_snapshot",
+      "interest_amount",
+      "insurance_amount",
+      "annual_charge_amount",
+      "total_repayment",
+      "security_deposit_amount",
+      "monthly_instalment",
+      "amount_disbursed",
+      "total_paid",
+      "outstanding_balance",
+      "status",
+      "approved_by",
+      "disbursed_by",
+      "disbursement_reference",
+      "disbursed_at",
+      "first_due_date",
+      "maturity_date",
+      "closed_at",
+      "written_off_at",
+      "created_at",
+      "updated_at",
+      "is_test",
+      "environment"
+    ]
+  },
+  {
+    "table": "message_templates",
+    "rows": 12,
+    "columns": [
+      "id",
+      "key",
+      "channel",
+      "name",
+      "subject",
+      "body",
+      "is_active",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "migrations",
+    "rows": 28,
+    "columns": [
+      "id",
+      "migration",
+      "batch"
+    ]
+  },
+  {
+    "table": "notifications",
+    "rows": 27,
+    "columns": [
+      "id",
+      "user_id",
+      "type",
+      "title",
+      "body",
+      "data",
+      "channel",
+      "read_at",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "password_reset_tokens",
+    "rows": 0,
+    "columns": [
+      "email",
+      "token",
+      "created_at"
+    ]
+  },
+  {
+    "table": "payment_records",
+    "rows": 5,
+    "columns": [
+      "id",
+      "loan_id",
+      "customer_id",
+      "reference",
+      "idempotency_key",
+      "amount",
+      "method",
+      "status",
+      "provider",
+      "provider_reference",
+      "paid_at",
+      "confirmed_by",
+      "confirmed_at",
+      "receipt_number",
+      "notes",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "is_test"
+    ]
+  },
+  {
+    "table": "payout_events",
+    "rows": 10,
+    "columns": [
+      "id",
+      "payout_request_id",
+      "event",
+      "from_status",
+      "to_status",
+      "message",
+      "payload",
+      "actor_id",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "payout_requests",
+    "rows": 3,
+    "columns": [
+      "id",
+      "reference",
+      "idempotency_key",
+      "customer_id",
+      "user_id",
+      "sandbox_account_id",
+      "type",
+      "bank_code",
+      "bank_name",
+      "account_number",
+      "account_name",
+      "amount",
+      "fee",
+      "narration",
+      "status",
+      "provider",
+      "provider_reference",
+      "provider_status",
+      "provider_message",
+      "request_payload",
+      "response_payload",
+      "attempts",
+      "reserved_at",
+      "submitted_at",
+      "completed_at",
+      "reversed_at",
+      "wallet_transaction_id",
+      "journal_entry_id",
+      "reversal_transaction_id",
+      "reversal_journal_entry_id",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "permission_role",
+    "rows": 109,
+    "columns": [
+      "role_id",
+      "permission_id"
+    ]
+  },
+  {
+    "table": "permissions",
+    "rows": 32,
+    "columns": [
+      "id",
+      "slug",
+      "name",
+      "group_name",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "personal_access_tokens",
+    "rows": 0,
+    "columns": [
+      "id",
+      "tokenable_type",
+      "tokenable_id",
+      "name",
+      "token",
+      "abilities",
+      "last_used_at",
+      "expires_at",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "phone_verification_codes",
+    "rows": 0,
+    "columns": [
+      "id",
+      "user_id",
+      "phone",
+      "code_hash",
+      "attempts",
+      "expires_at",
+      "consumed_at",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "provider_integrations",
+    "rows": 6,
+    "columns": [
+      "id",
+      "name",
+      "type",
+      "driver",
+      "is_enabled",
+      "environment",
+      "credentials",
+      "config",
+      "supported_checks",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "repayment_allocations",
+    "rows": 39,
+    "columns": [
+      "id",
+      "payment_record_id",
+      "loan_schedule_id",
+      "component",
+      "amount",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "roles",
+    "rows": 7,
+    "columns": [
+      "id",
+      "slug",
+      "name",
+      "description",
+      "is_system",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "sandbox_accounts",
+    "rows": 3,
+    "columns": [
+      "id",
+      "customer_id",
+      "reference",
+      "account_number",
+      "account_name",
+      "currency",
+      "ledger_balance",
+      "available_balance",
+      "status",
+      "is_sandbox",
+      "created_at",
+      "updated_at",
+      "tier",
+      "per_transaction_limit",
+      "daily_out_limit",
+      "monthly_out_limit"
+    ]
+  },
+  {
+    "table": "sandbox_beneficiaries",
+    "rows": 0,
+    "columns": [
+      "id",
+      "customer_id",
+      "name",
+      "account_number",
+      "bank_name",
+      "status",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "sandbox_transactions",
+    "rows": 38,
+    "columns": [
+      "id",
+      "account_id",
+      "reference",
+      "idempotency_key",
+      "type",
+      "direction",
+      "amount",
+      "fee",
+      "balance_after",
+      "status",
+      "counterparty_account_id",
+      "counterparty_name",
+      "counterparty_account_number",
+      "narration",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "bank_journal_entry_id"
+    ]
+  },
+  {
+    "table": "savings_contributions",
+    "rows": 7,
+    "columns": [
+      "id",
+      "savings_goal_id",
+      "customer_id",
+      "amount",
+      "source",
+      "status",
+      "contributed_at",
+      "note",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "savings_goal_images",
+    "rows": 0,
+    "columns": [
+      "id",
+      "savings_goal_id",
+      "path",
+      "original_name",
+      "mime_type",
+      "size",
+      "caption",
+      "sort_order",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "savings_goals",
+    "rows": 3,
+    "columns": [
+      "id",
+      "reference",
+      "customer_id",
+      "name",
+      "category",
+      "target_amount",
+      "contribution_amount",
+      "contribution_frequency",
+      "target_date",
+      "status",
+      "notes",
+      "property_details",
+      "completed_at",
+      "created_at",
+      "updated_at",
+      "sandbox_balance"
+    ]
+  },
+  {
+    "table": "security_deposits",
+    "rows": 3,
+    "columns": [
+      "id",
+      "reference",
+      "loan_id",
+      "customer_id",
+      "amount_required",
+      "amount_collected",
+      "status",
+      "collected_at",
+      "refunded_at",
+      "refund_reference",
+      "ledger_transaction_id",
+      "notes",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "sessions",
+    "rows": 82,
+    "columns": [
+      "id",
+      "user_id",
+      "ip_address",
+      "user_agent",
+      "payload",
+      "last_activity"
+    ]
+  },
+  {
+    "table": "system_settings",
+    "rows": 28,
+    "columns": [
+      "id",
+      "key",
+      "value",
+      "type",
+      "group_name",
+      "label",
+      "description",
+      "is_public",
+      "updated_by",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "two_factor_challenges",
+    "rows": 0,
+    "columns": [
+      "id",
+      "user_id",
+      "token",
+      "code_hash",
+      "channel",
+      "destination_masked",
+      "attempts",
+      "expires_at",
+      "consumed_at",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "users",
+    "rows": 12,
+    "columns": [
+      "id",
+      "name",
+      "email",
+      "email_verified_at",
+      "password",
+      "remember_token",
+      "created_at",
+      "updated_at",
+      "role_id",
+      "branch_id",
+      "phone",
+      "staff_code",
+      "status",
+      "two_factor_enabled",
+      "last_login_at",
+      "transaction_pin_hash",
+      "transaction_pin_set_at"
+    ]
+  },
+  {
+    "table": "verification_requests",
+    "rows": 3,
+    "columns": [
+      "id",
+      "customer_id",
+      "provider_integration_id",
+      "consent_id",
+      "type",
+      "status",
+      "reference",
+      "request_payload",
+      "response_payload",
+      "requested_at",
+      "completed_at",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "vip_investment_payouts",
+    "rows": 0,
+    "columns": [
+      "id",
+      "vip_investment_id",
+      "reference",
+      "kind",
+      "sequence",
+      "amount",
+      "status",
+      "sandbox_transaction_id",
+      "bank_journal_entry_id",
+      "paid_at",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "vip_investments",
+    "rows": 1,
+    "columns": [
+      "id",
+      "reference",
+      "idempotency_key",
+      "customer_id",
+      "sandbox_account_id",
+      "sandbox_transaction_id",
+      "principal",
+      "monthly_rate",
+      "tenor_months",
+      "monthly_payout",
+      "total_return",
+      "total_paid",
+      "payouts_made",
+      "status",
+      "started_at",
+      "maturity_at",
+      "next_payout_at",
+      "principal_returned_at",
+      "completed_at",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "virtual_cards",
+    "rows": 2,
+    "columns": [
+      "id",
+      "customer_id",
+      "account_id",
+      "reference",
+      "name_on_card",
+      "brand",
+      "design",
+      "pan",
+      "last4",
+      "expiry_month",
+      "expiry_year",
+      "cvv",
+      "status",
+      "spend_limit",
+      "currency",
+      "metadata",
+      "frozen_at",
+      "terminated_at",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "table": "webauthn_credentials",
+    "rows": 0,
+    "columns": [
+      "id",
+      "user_id",
+      "name",
+      "credential_id",
+      "public_key",
+      "counter",
+      "aaguid",
+      "transports",
+      "last_used_at",
+      "created_at",
+      "updated_at"
+    ]
+  }
+]

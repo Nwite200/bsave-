@@ -1,0 +1,48 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bsave-cloudflare-staging",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-11",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "vars": {
+    "ENVIRONMENT": "staging",
+    "APP_NAME": "Budget S"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "bsave-cloudflare-staging",
+      "database_id": "e9c84958-6c5a-411b-88ca-1d8243cde11c",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "LEDGER", "class_name": "LedgerDO" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["LedgerDO"] }
+  ],
+  "r2_buckets": [
+    { "binding": "DOCUMENTS", "bucket_name": "bsave-documents-staging" }
+  ],
+  "queues": {
+    "producers": [
+      { "binding": "EVENTS", "queue": "bsave-events-staging" }
+    ],
+    "consumers": [
+      {
+        "queue": "bsave-events-staging",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 5,
+        "dead_letter_queue": "bsave-events-dlq"
+      }
+    ]
+  },
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  }
+}
