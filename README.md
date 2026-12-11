@@ -12,6 +12,10 @@ Read **[docs/banking/README.md](docs/banking/README.md)** first. It contains the
 
 No banking code, fake account numbers, simulated balances or real money movement are added until that pack is reviewed and a licensed partner is selected.
 
+## Hosting
+
+The website, portal and API proxy are on Cloudflare. Laravel still runs on the Mac behind a named Cloudflare Tunnel. To run with the Mac off, deploy the backend using **[docs/HOSTING_CUTOVER.md](docs/HOSTING_CUTOVER.md)** (`render.yaml` and `backend/Dockerfile` are included).
+
 ## Live deployment
 
 | Interface | URL |

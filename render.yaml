@@ -1,0 +1,97 @@
+databases:
+  - name: bsave-postgres
+    databaseName: budget_s
+    user: budget_s
+    plan: free
+
+services:
+  - type: web
+    name: bsave-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /up
+    envVars:
+      - key: APP_ENV
+        value: staging
+      - key: APP_DEBUG
+        value: false
+      - key: APP_URL
+        value: https://api.budgetsavebank.com
+      - key: APP_KEY
+        sync: false
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_HOST
+        fromDatabase:
+          name: bsave-postgres
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: bsave-postgres
+          property: port
+      - key: DB_DATABASE
+        fromDatabase:
+          name: bsave-postgres
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: bsave-postgres
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: bsave-postgres
+          property: password
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: SEED_DATABASE
+        value: true
+      - key: SANCTUM_STATEFUL_DOMAINS
+        value: localhost,localhost:5180,127.0.0.1:5180,localhost:8000,api.budgetsavebank.com,budgetsavebank.com,www.budgetsavebank.com,portal.budgetsavebank.com
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://budgetsavebank.com,https://www.budgetsavebank.com,https://portal.budgetsavebank.com,https://api.budgetsavebank.com,http://localhost:5180,http://127.0.0.1:5180
+      - key: STAGING_ACCESS_USER
+        sync: false
+      - key: STAGING_ACCESS_PASSWORD
+        sync: false
+      - key: ALATPAY_ENABLED
+        value: true
+      - key: ALATPAY_BUSINESS_ID
+        sync: false
+      - key: ALATPAY_SECRET_KEY
+        sync: false
+      - key: ALATPAY_PUBLIC_KEY
+        sync: false
+      - key: ALATPAY_WEBHOOK_SECRET
+        sync: false
+      - key: ALATPAY_WEBHOOK_URL
+        value: https://api.budgetsavebank.com/api/webhooks/alatpay
+      - key: ALATPAY_MOCK
+        value: false
+      - key: WEMA_PAYOUT_ENABLED
+        value: true
+      - key: WEMA_PAYOUT_VERIFIED
+        value: false
+      - key: WEMA_PAYOUT_MOCK
+        value: true
+      - key: WEMA_PAYOUT_BASE_URL
+        sync: false
+      - key: WEMA_PAYOUT_USERNAME
+        sync: false
+      - key: WEMA_PAYOUT_PASSWORD
+        sync: false
+      - key: WEMA_PAYOUT_VENDOR_ID
+        sync: false
+      - key: WEMA_PAYOUT_ENCRYPTION_KEY
+        sync: false
+      - key: WEMA_PAYOUT_IV
+        sync: false
+      - key: WEMA_PAYOUT_ENVIRONMENT
+        value: sandbox
